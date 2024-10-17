@@ -1,7 +1,9 @@
 package com.example.multidevicechessapp;
 
 import android.content.Intent;
+import android.content.pm.ApplicationInfo;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 
@@ -10,6 +12,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+
+import com.example.multidevicechessapp.btConnector.bluetoothConnectionPage;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -34,7 +38,8 @@ public class MainActivity extends AppCompatActivity {
         multiplayerButton.setOnClickListener(new View.OnClickListener(){
             @Override
             public void onClick(View v){
-                startActivity(new Intent(MainActivity.this, bluetoothConnectionPage.class));
+                Log.i("Test", getPackageName());
+                startActivity(new Intent(MainActivity.this, com.example.multidevicechessapp.btConnector.bluetoothConnectionPage.class));
                 //setContentView(R.layout.activity_bluetooth_connection_page);
             }
         });

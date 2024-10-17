@@ -1,13 +1,13 @@
-package com.example.multidevicechessapp;
+package com.example.multidevicechessapp.btConnector;
+
+
 
 import android.annotation.SuppressLint;
-import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothServerSocket;
 import android.bluetooth.BluetoothSocket;
 import android.util.Log;
 
 import java.io.IOException;
-import java.util.UUID;
 
 
 public class HostBluetoothThread extends Thread {
@@ -17,10 +17,10 @@ public class HostBluetoothThread extends Thread {
     public boolean active = false;
 
     @SuppressLint("MissingPermission")
-    public HostBluetoothThread(BluetoothAdapter btA, UUID uuid){
+    public HostBluetoothThread(bluetoothConnectionPage hostProcess){
         BluetoothServerSocket tmp = null;
         try {
-            tmp = btA.listenUsingRfcommWithServiceRecord(("Chess Host "+"Abc"), uuid);
+            tmp = hostProcess.btAdapter.listenUsingRfcommWithServiceRecord(("Chess Host "+"Abc"), hostProcess.uuid);
         } catch (IOException e) {
             Log.e(TAG, "Socket's listen() method failed", e);
         }
@@ -32,9 +32,16 @@ public class HostBluetoothThread extends Thread {
         setName("acceptThread");
         BluetoothSocket socket = null;
         active = true;
-        while (socket==null){
+
+        if (btServerSocket==null){
+            Log.e(TAG, "Bluetooth Server Socket is Null");
+            return;
+        }
+
+        while (socket==null && active){
             try {
                 socket = btServerSocket.accept();
+                Log.i(TAG, "Trying to accept");
             } catch (IOException e) {
                 Log.e(TAG, "Socket's accept() method failed", e);
                 break;
@@ -51,8 +58,8 @@ public class HostBluetoothThread extends Thread {
 
     public void cancel(){
         try {
-            btServerSocket.close();
             active = false;
+            btServerSocket.close();
         } catch (IOException e){
             Log.e(TAG, "Could not close the connect socket", e);
         }

@@ -1,4 +1,4 @@
-package com.example.multidevicechessapp;
+package com.example.multidevicechessapp.btConnector;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
@@ -11,13 +11,11 @@ import android.companion.AssociationRequest;
 import android.companion.BluetoothDeviceFilter;
 import android.companion.CompanionDeviceManager;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.IntentSender;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.os.ParcelUuid;
 import android.util.Log;
-import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 
@@ -28,19 +26,24 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.multidevicechessapp.R;
+
 import java.util.UUID;
 import java.util.concurrent.Executor;
 import java.util.regex.Pattern;
 
 public class bluetoothConnectionPage extends AppCompatActivity {
 
+    private final bluetoothConnectionPage self = this;
     private Button hostButton;
     private Button joinButton;
 
     private LinearLayout btDisplay;
 
-    BluetoothAdapter btAdapter;
-    private UUID uuid = UUID.fromString("fa87c0d0-afac-11de-8a39-0800200c9a66");
+    protected BluetoothManager btManager;
+    protected BluetoothAdapter btAdapter;
+    protected UUID uuid = UUID.fromString("fa87c0d0-afac-11de-8a39-0800200c9a66");
+
 
     private int btMode = 0;
 
@@ -55,8 +58,9 @@ public class bluetoothConnectionPage extends AppCompatActivity {
             return insets;
         });
 
-        BluetoothManager btManager = getSystemService(BluetoothManager.class);
+        btManager = getSystemService(BluetoothManager.class);
         btAdapter = btManager.getAdapter();
+
 
         //Device does not support Bluetooth
         if (btAdapter == null) {
@@ -64,7 +68,7 @@ public class bluetoothConnectionPage extends AppCompatActivity {
         }
 
 
-        if (!BluetoothEnabled()){
+        if (true){
             String[] permissions = new String[] {
                     "android.permission.BLUETOOTH_SCAN",
                     "android.permission.BLUETOOTH_ADVERTISE",
@@ -82,25 +86,17 @@ public class bluetoothConnectionPage extends AppCompatActivity {
         hostButton = (Button) findViewById(R.id.bt_hostButton);
         joinButton = (Button) findViewById(R.id.bt_joinButton);
 
-        HostBluetoothThread hoster = new HostBluetoothThread(btAdapter, uuid);
+        HostBluetoothThread hoster = new HostBluetoothThread(this);
 
-        hostButton.setOnClickListener(new View.OnClickListener(){
-            @Override
-            public void onClick(View v){
-                if (hoster.active){
-                    hoster.cancel();
-                } else {
-                    hoster.start();
-                }
+        hostButton.setOnClickListener(v -> {
+            if (hoster.active){
+                hoster.cancel();
+            } else {
+                hoster.start();
             }
         });
 
-        joinButton.setOnClickListener(new View.OnClickListener(){
-            @Override
-            public void onClick(View v){
-                clientConnect();
-            }
-        });
+        joinButton.setOnClickListener(v -> clientConnect());
 
     }
 
@@ -118,12 +114,7 @@ public class bluetoothConnectionPage extends AppCompatActivity {
         new AlertDialog.Builder(this)
                 .setTitle(title)
                 .setMessage(message)
-                .setNeutralButton(android.R.string.ok, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        finish();
-                    }
-                }).show();
+                .setNeutralButton(android.R.string.ok, (dialog, which) -> finish()).show();
     }
 
     @SuppressLint("NewApi")
@@ -161,8 +152,8 @@ public class bluetoothConnectionPage extends AppCompatActivity {
             public void onAssociationCreated(AssociationInfo associationInfo) {
                 // An association is created.
                 BluetoothDevice btD = associationInfo.getAssociatedDevice().getBluetoothDevice();
-                ConnectBluetoothThread conn = new ConnectBluetoothThread(btAdapter, btD, uuid);
-                conn.run();
+                ConnectBluetoothThread conn = new ConnectBluetoothThread(self, btD);
+                conn.start();
             }
 
             @Override
@@ -173,4 +164,6 @@ public class bluetoothConnectionPage extends AppCompatActivity {
         });
     }
 }
+
+
 

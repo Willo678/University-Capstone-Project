@@ -1,4 +1,4 @@
-package com.example.multidevicechessapp;
+package com.example.multidevicechessapp.btConnector;
 
 import android.annotation.SuppressLint;
 import android.bluetooth.BluetoothAdapter;
@@ -7,7 +7,6 @@ import android.bluetooth.BluetoothSocket;
 import android.util.Log;
 
 import java.io.IOException;
-import java.util.UUID;
 
 public class ConnectBluetoothThread extends Thread{
 
@@ -19,12 +18,12 @@ public class ConnectBluetoothThread extends Thread{
     private final String TAG = "Bluetooth Client";
 
     @SuppressLint("MissingPermission")
-    public ConnectBluetoothThread(BluetoothAdapter bta, BluetoothDevice device, UUID uuid){
+    public ConnectBluetoothThread(bluetoothConnectionPage hostProcess, BluetoothDevice device){
         this.device = device;
-        this.btAdapter = bta;
+        this.btAdapter = hostProcess.btAdapter;
         BluetoothSocket tmp = null;
         try {
-            tmp = device.createRfcommSocketToServiceRecord(uuid);
+            tmp = device.createRfcommSocketToServiceRecord(hostProcess.uuid);
         } catch (IOException e) {
             Log.e(TAG, "Error creating Bluetooth Socket");
         }
