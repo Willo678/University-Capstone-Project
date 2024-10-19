@@ -10,7 +10,10 @@ import android.util.Log;
 import java.io.IOException;
 
 
-public class HostBluetoothThread extends Thread {
+public class HostBluetoothThread extends Thread implements btThread {
+
+    private final bluetoothConnectionPage hostProcess;
+
     private final BluetoothServerSocket btServerSocket;
     private final String TAG = "Bluetooth Host";
 
@@ -18,6 +21,7 @@ public class HostBluetoothThread extends Thread {
 
     @SuppressLint("MissingPermission")
     public HostBluetoothThread(bluetoothConnectionPage hostProcess){
+        this.hostProcess = hostProcess;
         BluetoothServerSocket tmp = null;
         try {
             tmp = hostProcess.btAdapter.listenUsingRfcommWithServiceRecord(("Chess Host "+"Abc"), hostProcess.uuid);
@@ -26,6 +30,7 @@ public class HostBluetoothThread extends Thread {
         }
         btServerSocket = tmp;
     }
+
 
     @Override
     public void run() {
@@ -38,12 +43,14 @@ public class HostBluetoothThread extends Thread {
             return;
         }
 
-        while (socket==null && active){
+        while (active && socket==null){
+
             try {
                 socket = btServerSocket.accept();
                 Log.i(TAG, "Trying to accept");
             } catch (IOException e) {
-                Log.e(TAG, "Socket's accept() method failed", e);
+                if (!active) {Log.i(TAG, "Socket's accept() method failed due to 'close()' method call");}
+                else {Log.e(TAG, "Socket's accept() method failed", e);}
                 break;
             }
 
@@ -63,5 +70,6 @@ public class HostBluetoothThread extends Thread {
         } catch (IOException e){
             Log.e(TAG, "Could not close the connect socket", e);
         }
+        Log.i(TAG, ("Active:" + active + ", closed"));
     }
 }

@@ -26,7 +26,35 @@
         android:layout_width="match_parent"
         android:layout_height="600dp"
         android:layout_weight="1"
-        android:orientation="horizontal" />
+        android:orientation="vertical">
+
+      <LinearLayout
+          android:id="@+id/loadingDisplay"
+          android:layout_width="match_parent"
+          android:layout_height="match_parent"
+          android:orientation="vertical"
+          android:visibility="gone">
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="200dp" />
+
+        <TextView
+            android:id="@+id/loadingText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Loading..."
+            android:textAlignment="center"
+            android:textSize="24sp" />
+
+        <ProgressBar
+            android:id="@+id/loadingSpinner"
+            style="?android:attr/progressBarStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+      </LinearLayout>
+
+    </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -42,6 +70,7 @@
           android:layout_width="match_parent"
           android:layout_height="wrap_content"
           android:layout_weight="1"
+          android:backgroundTint="@color/button_unpressed"
           android:gravity="center|center_vertical"
           android:text="@string/bt_hostButton" />
 
@@ -54,8 +83,10 @@
           android:layout_width="match_parent"
           android:layout_height="wrap_content"
           android:layout_weight="1"
+          android:backgroundTint="@color/button_unpressed"
           android:gravity="center|center_vertical"
           android:text="@string/bt_joinButton" />
+
 
     </LinearLayout>
   </LinearLayout>

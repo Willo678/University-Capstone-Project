@@ -11,13 +11,16 @@ import android.companion.AssociationRequest;
 import android.companion.BluetoothDeviceFilter;
 import android.companion.CompanionDeviceManager;
 import android.content.Context;
+import android.content.Intent;
 import android.content.IntentSender;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.os.ParcelUuid;
 import android.util.Log;
+import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -28,6 +31,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.example.multidevicechessapp.R;
 
+import java.util.ArrayList;
 import java.util.UUID;
 import java.util.concurrent.Executor;
 import java.util.regex.Pattern;
@@ -36,7 +40,9 @@ public class bluetoothConnectionPage extends AppCompatActivity {
 
     private final bluetoothConnectionPage self = this;
     private Button hostButton;
-    private Button joinButton;
+    private Button clientButton;
+    private LinearLayout loadingDisplay;
+    private TextView loadingText;
 
     private LinearLayout btDisplay;
 
@@ -44,9 +50,12 @@ public class bluetoothConnectionPage extends AppCompatActivity {
     protected BluetoothAdapter btAdapter;
     protected UUID uuid = UUID.fromString("fa87c0d0-afac-11de-8a39-0800200c9a66");
 
+    private ArrayList<btThread> threadList = new ArrayList<>();
 
-    private int btMode = 0;
 
+    public int btMode = 0;
+
+    @SuppressLint("MissingPermission")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -76,6 +85,7 @@ public class bluetoothConnectionPage extends AppCompatActivity {
                     "android.permission.BLUETOOTH_ADMIN"
             };
             requestPermissions(permissions, 1);
+            startActivity(new Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE));
         }
         if (!BluetoothEnabled()){
             showDialogue("Please Enable Bluetooth", "This part of the app requires Bluetooth functionality. Please enable Bluetooth to proceed.");
@@ -83,23 +93,51 @@ public class bluetoothConnectionPage extends AppCompatActivity {
 
 
         btDisplay = (LinearLayout) findViewById(R.id.btDisplay);
+        loadingDisplay = (LinearLayout) findViewById(R.id.loadingDisplay);
+        loadingText = (TextView) findViewById(R.id.loadingText);
         hostButton = (Button) findViewById(R.id.bt_hostButton);
-        joinButton = (Button) findViewById(R.id.bt_joinButton);
+        clientButton = (Button) findViewById(R.id.bt_joinButton);
 
-        HostBluetoothThread hoster = new HostBluetoothThread(this);
 
-        hostButton.setOnClickListener(v -> {
-            if (hoster.active){
-                hoster.cancel();
-            } else {
-                hoster.start();
-            }
-        });
 
-        joinButton.setOnClickListener(v -> clientConnect());
+
+        hostButton.setOnClickListener(v -> buttonPress(1));
+        clientButton.setOnClickListener(v -> buttonPress(2));
 
     }
 
+    @SuppressLint("MissingPermission")
+    private void buttonPress(int source){
+        killallThreads();
+        switch (source){
+            default:
+                btMode = 0;
+                break;
+            case 1:
+                if (btMode == 1){btMode = 0;} else {btMode = 1;}
+                break;
+            case 2:
+                if (btMode == 2){btMode = 0;} else {btMode = 2;}
+                break;
+        }
+
+        loadingDisplay.setVisibility(View.GONE);
+        hostButton.setPressed(false);
+        clientButton.setPressed(false);
+
+        if (btMode == 1) {
+            loadingDisplay.setVisibility(View.VISIBLE);
+            loadingText.setText("Hosting, waiting for client");
+            hostButton.setPressed(true);
+            bt_Host();
+            Log.i("Bluetooth Visibility", String.valueOf(btAdapter.isEnabled()));
+        } else if (btMode == 2) {
+            loadingDisplay.setVisibility(View.VISIBLE);
+            loadingText.setText("Searching for a match");
+            clientButton.setPressed(true);
+            bt_Client();
+        }
+    }
 
     private boolean BluetoothEnabled(){
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED){
@@ -117,8 +155,15 @@ public class bluetoothConnectionPage extends AppCompatActivity {
                 .setNeutralButton(android.R.string.ok, (dialog, which) -> finish()).show();
     }
 
+
+    private void bt_Host(){
+        int index = threadList.size();
+        threadList.add(new HostBluetoothThread(self));
+        threadList.get(index).start();
+    }
+
     @SuppressLint("NewApi")
-    private void clientConnect(){
+    private void bt_Client(){
         BluetoothDeviceFilter dv = new BluetoothDeviceFilter.Builder()
                 .setNamePattern(Pattern.compile("Chess Host"))
                 .addServiceUuid(new ParcelUuid(uuid), null)
@@ -152,16 +197,31 @@ public class bluetoothConnectionPage extends AppCompatActivity {
             public void onAssociationCreated(AssociationInfo associationInfo) {
                 // An association is created.
                 BluetoothDevice btD = associationInfo.getAssociatedDevice().getBluetoothDevice();
-                ConnectBluetoothThread conn = new ConnectBluetoothThread(self, btD);
-                conn.start();
+                killallThreads();
+                int index = threadList.size();
+                threadList.add(new ConnectBluetoothThread(self, btD));
+                threadList.get(index).start();
             }
 
             @Override
             public void onFailure(CharSequence errorMessage) {
                 // To handle the failure.
+                buttonPress(0);
             }
 
         });
+    }
+
+    private void killallThreads(){
+        for (btThread t : threadList){
+            t.cancel();
+        }
+        threadList = new ArrayList<>();
+    }
+
+    //to be called by a thread upon successful creation and takes an instance of the socket
+    public void successfulConnection(){
+
     }
 }
 

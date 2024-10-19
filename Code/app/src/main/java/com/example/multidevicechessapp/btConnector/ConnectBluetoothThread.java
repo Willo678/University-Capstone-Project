@@ -8,7 +8,7 @@ import android.util.Log;
 
 import java.io.IOException;
 
-public class ConnectBluetoothThread extends Thread{
+public class ConnectBluetoothThread extends Thread implements btThread {
 
     private final BluetoothDevice device;
     private final BluetoothSocket socket;
@@ -41,8 +41,15 @@ public class ConnectBluetoothThread extends Thread{
             Log.e(TAG, "Connection Failed");
             try {
                 socket.close();
-            } catch (IOException e2) {}
+            } catch (IOException e2) {Log.e(TAG, "Failed to close socket");}
         }
         Log.i(TAG, "CONNECTED?");
+    }
+
+    @Override
+    public void cancel() {
+        try {
+            socket.close();
+        } catch (IOException e) {Log.e(TAG, "Failed to close socket on 'cancel()'");}
     }
 }
