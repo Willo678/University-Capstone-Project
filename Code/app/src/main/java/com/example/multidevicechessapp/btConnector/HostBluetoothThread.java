@@ -3,6 +3,8 @@ package com.example.multidevicechessapp.btConnector;
 
 
 import android.annotation.SuppressLint;
+import android.app.Application;
+import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothServerSocket;
 import android.bluetooth.BluetoothSocket;
 import android.util.Log;
@@ -19,16 +21,20 @@ public class HostBluetoothThread extends Thread implements btThread {
 
     public boolean active = false;
 
+    public BluetoothDevice connection;
+
     @SuppressLint("MissingPermission")
-    public HostBluetoothThread(bluetoothConnectionPage hostProcess){
+    public HostBluetoothThread(bluetoothConnectionPage hostProcess){ //Sets up bluetooth server socket
         this.hostProcess = hostProcess;
         BluetoothServerSocket tmp = null;
         try {
-            tmp = hostProcess.btAdapter.listenUsingRfcommWithServiceRecord(("Chess Host "+"Abc"), hostProcess.uuid);
+            tmp = hostProcess.btAdapter.listenUsingRfcommWithServiceRecord(("Chess Host"), hostProcess.uuid);
+            Log.i(TAG, tmp.toString());
         } catch (IOException e) {
             Log.e(TAG, "Socket's listen() method failed", e);
         }
         btServerSocket = tmp;
+        Log.i(TAG, tmp.toString());
     }
 
 
@@ -46,8 +52,9 @@ public class HostBluetoothThread extends Thread implements btThread {
         while (active && socket==null){
 
             try {
-                socket = btServerSocket.accept();
                 Log.i(TAG, "Trying to accept");
+                socket = btServerSocket.accept();
+                Log.i(TAG, "Accepted");
             } catch (IOException e) {
                 if (!active) {Log.i(TAG, "Socket's accept() method failed due to 'close()' method call");}
                 else {Log.e(TAG, "Socket's accept() method failed", e);}
@@ -57,6 +64,7 @@ public class HostBluetoothThread extends Thread implements btThread {
             if (socket!=null){
                 //Manage connection
                 Log.i(TAG, "Successfully connected maybe?");
+                hostProcess.successfulConnection(socket.getRemoteDevice());
                 cancel();
                 break;
             }

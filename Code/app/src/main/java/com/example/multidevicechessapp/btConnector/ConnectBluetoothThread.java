@@ -14,12 +14,16 @@ public class ConnectBluetoothThread extends Thread implements btThread {
     private final BluetoothSocket socket;
 
     private final BluetoothAdapter btAdapter;
+    private final bluetoothConnectionPage hostProcess;
 
     private final String TAG = "Bluetooth Client";
+
+    public BluetoothDevice connection;
 
     @SuppressLint("MissingPermission")
     public ConnectBluetoothThread(bluetoothConnectionPage hostProcess, BluetoothDevice device){
         this.device = device;
+        this.hostProcess = hostProcess;
         this.btAdapter = hostProcess.btAdapter;
         BluetoothSocket tmp = null;
         try {
@@ -44,6 +48,9 @@ public class ConnectBluetoothThread extends Thread implements btThread {
             } catch (IOException e2) {Log.e(TAG, "Failed to close socket");}
         }
         Log.i(TAG, "CONNECTED?");
+        connection = socket.getRemoteDevice();
+        hostProcess.successfulConnection(connection);
+
     }
 
     @Override

@@ -29,7 +29,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.multidevicechessapp.MainActivity;
 import com.example.multidevicechessapp.R;
+import com.example.multidevicechessapp.btApplication;
 
 import java.util.ArrayList;
 import java.util.UUID;
@@ -48,7 +50,7 @@ public class bluetoothConnectionPage extends AppCompatActivity {
 
     protected BluetoothManager btManager;
     protected BluetoothAdapter btAdapter;
-    protected UUID uuid = UUID.fromString("fa87c0d0-afac-11de-8a39-0800200c9a66");
+    protected static UUID uuid = UUID.fromString("fa87c0d0-afac-11de-8a39-0800200c9a66");
 
     private ArrayList<btThread> threadList = new ArrayList<>();
 
@@ -169,7 +171,7 @@ public class bluetoothConnectionPage extends AppCompatActivity {
                 .addServiceUuid(new ParcelUuid(uuid), null)
                 .build();
         AssociationRequest pairingRequest = new AssociationRequest.Builder()
-                .addDeviceFilter(dv)
+                //.addDeviceFilter(dv)
                 .build();
 
         CompanionDeviceManager deviceManager = (CompanionDeviceManager) getSystemService(Context.COMPANION_DEVICE_SERVICE);
@@ -192,6 +194,7 @@ public class bluetoothConnectionPage extends AppCompatActivity {
                     Log.e("MainActivity", "Failed to send intent");
                 }
             }
+
 
             @Override
             public void onAssociationCreated(AssociationInfo associationInfo) {
@@ -220,8 +223,16 @@ public class bluetoothConnectionPage extends AppCompatActivity {
     }
 
     //to be called by a thread upon successful creation and takes an instance of the socket
-    public void successfulConnection(){
-
+    public void successfulConnection(btThread bt){
+        successfulConnection(bt.connection);
+    }
+    public void successfulConnection(BluetoothDevice device) {
+        btApplication app = (btApplication) getApplication();
+        if (device != null) {
+            app.setBtConnection(device);
+            //showDialogue("Successful connection", "Connection made!");
+            startActivity(new Intent(bluetoothConnectionPage.this, com.example.multidevicechessapp.multiplayerGame.btConnTest.class));
+        } else {Log.e("btConnectionPage - Success", "btDevice was null");}
     }
 }
 
