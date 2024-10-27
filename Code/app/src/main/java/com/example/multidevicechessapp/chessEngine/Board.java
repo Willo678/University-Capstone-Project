@@ -1,4 +1,4 @@
-package com.example.multidevicechessapp.chessEngine;
+package chessEngine;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -37,16 +37,39 @@ public class Board {
     }
 
     //Getters and setters for mailbox
-    public Point mailbox_Get(int x, int y){return mailbox.get(x + (8*y));}
+    public Point mailbox_Get(int x, int y){if (x<8 && x>=0 && y<8 && y>=0) {return mailbox.get(x + (8*y));} else{ return null;}}
     public void mailbox_Set(int x, int y, Point p){mailbox.set((x+(8*y)), p);}
-    public void mailbox_SetPiece(int x, int y, Piece p){mailbox_Get(x, y).holding = p;}
+    public void mailbox_SetPiece(int x, int y, Piece p){p.setXY(x, y); mailbox_Get(x, y).holding = p; }
     public void mailbox_SetPiece(Piece p){mailbox_Get(p.x, p.y).holding = p;}
     public void mailbox_SetType(int x, int y, Type t){mailbox_Get(x,y).setType(t);}
+    public void mailbox_EmptySpace(int x, int y){mailbox_Get(x,y).holding = null;}
 
     //Getters and setters for piece list
     public Piece pieceList_Get(int index){return pieceList.get(index);}
     public void pieceList_Set(int index, Piece p){pieceList.set(index, p);}
+    public void pieceList_SetXY(int index, int x, int y){pieceList.get(index).setXY(x, y);}
     public void pieceList_SetType(int index, Type t){pieceList_Get(index).type = t;}
+
+
+
+
+    public void makeMove(int x1, int y1, int x2, int y2){
+         Point start = mailbox_Get(x1, y1);
+         Point end = mailbox_Get(x2, y2);
+
+         if (start==null || start.holding == null){System.out.println("Invalid move start position {"+(x1+1)+","+(y1+1)+"}"); return;}
+
+         if (end!=null){
+             System.out.println("Moved to {"+(x2+1)+","+(y2+1)+"}, originally occupied by: "+end.holding);
+             mailbox_SetPiece(x2, y2, start.holding);
+             pieceList_SetXY(start.holding.ID, x2, y2);
+             mailbox_EmptySpace(x1, y1);
+         }
+    }
+
+    public void makeMove(Point p1, Point p2){
+        makeMove(p1.x, p1.y, p2.x, p2.y);
+    }
 
 
 
@@ -95,6 +118,7 @@ public class Board {
     public String toString(){
         String out = "";
         for (int y=7; y>=0; y--){
+            out += (y+1) + " |  ";
             for (int x=0; x<8; x++){
                 int index = x + (8*y);
                 Piece val = mailbox.get(index).holding;
@@ -103,8 +127,10 @@ public class Board {
                 entry = new Formatter().format("%6s", entry).toString();
                 out += entry + "   ";
             }
-            out += "\n\n\n";
+            if (y!=0){out += "\n  |\n  |\n";}
         }
+        out+="\n\n    ";
+        for (int i=0; i<8; i++){out+="----"+(i+1)+"----";}
         return out;
     }
 }

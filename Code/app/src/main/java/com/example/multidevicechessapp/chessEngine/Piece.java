@@ -1,11 +1,12 @@
-package com.example.multidevicechessapp.chessEngine;
+package chessEngine;
 
 public class Piece {
 
-    int ID;
+    int ID = -1; //White = 0-15, black 16-31
 
     Type type;
 
+    boolean moved = false;
     int x;
     int y;
 
@@ -34,9 +35,18 @@ public class Piece {
         }
     }
 
+    public boolean isWhite(){
+        return (ID<16);
+    }
+
     @Override
     public String toString() {
-        return type.name();
+        String team = (isWhite()) ? "W" : "B";
+        return team + type.name();
+    }
+
+    public String print(){
+        return type.name() + " {"+(x+1)+","+(y+1)+"}";
     }
 
     public int getY() {return y;}
@@ -48,4 +58,6 @@ public class Piece {
     public void setX(int x) {this.x = x;}
 
     public void setXY(int x, int y){setX(x); setY(y);}
+
+
 }

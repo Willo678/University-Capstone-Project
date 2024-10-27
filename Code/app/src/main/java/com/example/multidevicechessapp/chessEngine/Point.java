@@ -1,4 +1,4 @@
-package com.example.multidevicechessapp.chessEngine;
+package chessEngine;
 
 public class Point {
     public int x;
@@ -22,8 +22,38 @@ public class Point {
         else {holding.type = t;}
     }
 
-    public boolean equals(Point p){
-        return (this.x == p.x) && (this.y == p.y);
+    @Override
+    public boolean equals(Object obj) {
+        if (obj instanceof Point) {return (this.x == ((Point) obj).x) && (this.y == ((Point) obj).y);}
+        return super.equals(obj);
     }
 
+
+    public boolean canMoveTo(boolean onWhiteTeam){
+        if (holding == null){
+            return true;
+        } else {
+            return (onWhiteTeam ^ holding.ID<16);
+        }
+    }
+
+    public boolean canTake(boolean onWhiteTeam){
+        if (holding == null){
+            return false;
+        } else {
+            return (onWhiteTeam ^ holding.ID<16);
+        }
+
+    }
+
+
+    @Override
+    public String toString(){
+        return "{"+(x+1)+","+(y+1)+"}";
+    }
+
+    public String print(){
+        String h = (holding==null) ? "Empty" : holding.toString();
+        return h + " at: " + "{"+(x+1)+","+(y+1)+"}";
+    }
 }

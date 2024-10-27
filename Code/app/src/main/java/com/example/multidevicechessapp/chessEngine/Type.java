@@ -1,4 +1,4 @@
-package com.example.multidevicechessapp.chessEngine;
+package chessEngine;
 
 public enum Type {
     PAWN,
