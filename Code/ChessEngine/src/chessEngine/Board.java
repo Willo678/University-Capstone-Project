@@ -61,20 +61,42 @@ public class Board {
 
          if (end!=null){
              boolean isWhite = start.holding.isWhite();
-             start.holding.moved = true;
-             System.out.println("Moved to {"+(x2+1)+","+(y2+1)+"}, originally occupied by: "+end.holding);
-             mailbox_SetPiece(x2, y2, start.holding);
-             pieceList_SetXY(start.holding.ID, x2, y2);
-             mailbox_EmptySpace(x1, y1);
+             if (moveType!=2) {
+                 start.holding.moved = true;
+                 System.out.println("Moved to {" + (x2 + 1) + "," + (y2 + 1) + "}, originally occupied by: " + end.holding);
+                 mailbox_SetPiece(x2, y2, start.holding);
+                 pieceList_SetXY(start.holding.ID, x2, y2);
+                 mailbox_EmptySpace(x1, y1);
 
-             if (passant!=null){
-                 if (passant[0].holding.type == Type.PASSANT) {passant[0].holding = null;}
-                 else {passant[1].holding = null;}
-                 passant=null;}
-             if (moveType == 1) {
-                 mailbox_SetPiece(((x1+x2)/2), ((y1+y2)/2), new Piece(isWhite ? -1 : 32, ((x1+x2)/2), ((y1+y2)/2), Type.PASSANT));
-                 passant = new Point[] {mailbox_Get(((x1+x2)/2), ((y1+y2)/2)), mailbox_Get(x2, y2)};
+                 if (passant!=null){
+                     if (passant[0].holding.type == Type.PASSANT) {passant[0].holding = null;}
+                     else if (passant[0].holding.isWhite()==isWhite) {}
+                     else {passant[1].holding = null;}
+                     passant=null;}
+                 if (moveType == 1) {
+                     mailbox_SetPiece(((x1+x2)/2), ((y1+y2)/2), new Piece(isWhite ? -1 : 32, ((x1+x2)/2), ((y1+y2)/2), Type.PASSANT));
+                     passant = new Point[] {mailbox_Get(((x1+x2)/2), ((y1+y2)/2)), mailbox_Get(x2, y2)};
+                 }
+
+             } else {
+                 start.holding.moved = true;
+                 end.holding.moved = true;
+                 int modifier = (start.x<end.x) ? 1 : -1;
+
+                 int x1b = x1 + (2*modifier);
+                 int x2b = x2 - (2*modifier);
+                 if (modifier==-1){x2b++;}
+
+                 mailbox_SetPiece(x1b, y1, start.holding);
+                 pieceList_SetXY(start.holding.ID, x1b, y1);
+                 mailbox_EmptySpace(x1, y1);
+
+                 mailbox_SetPiece(x2b, y2, end.holding);
+                 pieceList_SetXY(end.holding.ID, x2b, y2);
+                 mailbox_EmptySpace(x2, y2);
              }
+
+
 
          }
     }

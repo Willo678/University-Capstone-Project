@@ -1,6 +1,7 @@
 package chessEngine;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 
 public class MoveGenerator {
     public static ArrayList<Move> getPossibleMoves(Board b, int x, int y){
@@ -25,10 +26,10 @@ public class MoveGenerator {
 
         Point leftTake = b.mailbox_Get(p.x-1, p.y+modifier); if (leftTake!=null && leftTake.canTake(isWhite)){moves.add(new Move(p, leftTake));}
         Point rightTake = b.mailbox_Get(p.x+1, p.y+modifier); if (rightTake!=null && rightTake.canTake(isWhite)){moves.add(new Move(p, rightTake));}
-        Point forward1 = b.mailbox_Get(p.x, p.y+modifier); if (forward1.canMoveTo(isWhite)){moves.add(new Move(p, forward1));}
-        Point forward2 = b.mailbox_Get(p.x, p.y+(modifier*2)); if (forward1.canMoveTo(isWhite) && forward2.canMoveTo(isWhite) && !p.holding.moved){moves.add(new Move(p, forward2, 1));}
+        Point forward1 = b.mailbox_Get(p.x, p.y+modifier); if (forward1 != null &&forward1.canMoveTo(isWhite)){moves.add(new Move(p, forward1));}
+        Point forward2 = b.mailbox_Get(p.x, p.y+(modifier*2)); if (forward2 != null && forward1.canMoveTo(isWhite) && forward2.canMoveTo(isWhite) && !p.holding.moved){moves.add(new Move(p, forward2, 1));}
 
-        while(moves.remove(null)){};
+
         return moves;
 
     }
@@ -46,11 +47,10 @@ public class MoveGenerator {
         };
 
         for (int[] move : toCheck){
-            moves.add(new Move(p, validateMove(b, move[0], move[1], isWhite)));
+            Point moveTo = validateMove(b, move[0], move[1], isWhite);
+            if (moveTo!=null){moves.add(new Move(p, moveTo));}
         }
 
-
-        while(moves.remove(null)){};
         return moves;
 
     }
@@ -69,7 +69,7 @@ public class MoveGenerator {
             Point checking = validateMove(b, (p.x+(vector[0]*count)), (p.y+(vector[1]*count)), isWhite);
             while (checking!=null) {
                 checking = validateMove(b, (p.x+(vector[0]*count)), (p.y+(vector[1]*count)), isWhite);
-                moves.add(new Move(p, checking));
+                if (checking!=null){moves.add(new Move(p, checking));}
                 count++;
             }
         }
@@ -94,7 +94,7 @@ public class MoveGenerator {
             Point checking = validateMove(b, (p.x+(vector[0]*count)), (p.y+(vector[1]*count)), isWhite);
             while (checking!=null && checking.holding==null) {
                 checking = validateMove(b, (p.x+(vector[0]*count)), (p.y+(vector[1]*count)), isWhite);
-                moves.add(new Move(p, checking));
+                if (checking!=null){moves.add(new Move(p, checking));}
                 count++;
             }
         }
@@ -120,7 +120,7 @@ public class MoveGenerator {
             Point checking = validateMove(b, (p.x+(vector[0]*count)), (p.y+(vector[1]*count)), isWhite);
             while (checking!=null) {
                 checking = validateMove(b, (p.x+(vector[0]*count)), (p.y+(vector[1]*count)), isWhite);
-                moves.add(new Move(p, checking));
+                if (checking!=null){moves.add(new Move(p, checking));}
                 count++;
             }
         }
@@ -142,8 +142,11 @@ public class MoveGenerator {
         };
 
         for (int[] move : toCheck){
-            moves.add(new Move(p, validateMove(b, move[0], move[1], isWhite)));
+            Point moveTo = validateMove(b, move[0], move[1], isWhite);
+            if (moveTo!=null){moves.add(new Move(p, moveTo));}
         }
+
+        moves.addAll(Arrays.asList(canCastle(b, p)));
 
         while(moves.remove(null)){};
         return moves;
@@ -154,16 +157,44 @@ public class MoveGenerator {
         Point p = b.mailbox_Get(x, y); if (p!=null && p.canMoveTo(isWhite)){return p;} else {return null;}
     }
 
+    public static Move[] canCastle(Board b, Point p){
+        boolean isWhite = p.holding.ID < 16;
+        int row = (isWhite) ? 0 : 7;
 
-    public static boolean isLegal(Board b){
-        return !(isWhiteCheck(b) || isBlackCheck(b));
+        Move[] moves = new Move[2];
+
+        if (p.holding.moved){return moves;}
+        Point leftRook = b.mailbox_Get(0,row);
+        if (leftRook.holding!=null && !leftRook.holding.moved){
+            boolean valid = true;
+            for (int i=1; i<p.x; i++){
+                Piece piece = b.mailbox_Get(i, row).holding;
+                if (piece != null && piece.type!=Type.PASSANT){valid=false; break;}
+            }
+            if (valid){moves[0]=new Move(p, leftRook, 2);}
+        }
+        Point rightRook = b.mailbox_Get(7,row);
+        if (rightRook.holding!=null && !rightRook.holding.moved){
+            boolean valid = true;
+            for (int i=6; i>p.x; i--){
+                if (b.mailbox_Get(i, row).holding != null){valid=false; break;}
+            }
+            if (valid){moves[1]=new Move(p, rightRook, 2);}
+        }
+
+        return moves;
     }
 
-    private static boolean isWhiteCheck(Board b){
+
+    public static boolean isLegal(Board b){
+        return !(isWhiteChecked(b) || isBlackChecked(b));
+    }
+
+    private static boolean isWhiteChecked(Board b){
         return true;
     }
 
-    private static boolean isBlackCheck(Board b){
+    private static boolean isBlackChecked(Board b){
         return true;
     }
 }

@@ -30,7 +30,7 @@ public class Point {
 
 
     public boolean canMoveTo(boolean onWhiteTeam){
-        if (holding == null){
+        if (holding == null || holding.type==Type.PASSANT){
             return true;
         } else {
             return (onWhiteTeam ^ holding.ID<16);
