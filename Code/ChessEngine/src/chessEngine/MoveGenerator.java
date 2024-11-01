@@ -66,8 +66,8 @@ public class MoveGenerator {
 
         for (int[] vector : toCheck){
             int count = 1;
-            Point checking = validateMove(b, (p.x+(vector[0]*count)), (p.y+(vector[1]*count)), isWhite);
-            while (checking!=null) {
+            Point checking = p;
+            while (checking!=null && (checking.holding==null||checking==p)) {
                 checking = validateMove(b, (p.x+(vector[0]*count)), (p.y+(vector[1]*count)), isWhite);
                 if (checking!=null){moves.add(new Move(p, checking));}
                 count++;
@@ -91,8 +91,8 @@ public class MoveGenerator {
 
         for (int[] vector : toCheck){
             int count = 1;
-            Point checking = validateMove(b, (p.x+(vector[0]*count)), (p.y+(vector[1]*count)), isWhite);
-            while (checking!=null && checking.holding==null) {
+            Point checking = p;
+            while (checking!=null && (checking.holding==null||checking==p)) {
                 checking = validateMove(b, (p.x+(vector[0]*count)), (p.y+(vector[1]*count)), isWhite);
                 if (checking!=null){moves.add(new Move(p, checking));}
                 count++;
@@ -117,8 +117,8 @@ public class MoveGenerator {
 
         for (int[] vector : toCheck){
             int count = 1;
-            Point checking = validateMove(b, (p.x+(vector[0]*count)), (p.y+(vector[1]*count)), isWhite);
-            while (checking!=null) {
+            Point checking = p;
+            while (checking!=null && (checking.holding==null||checking==p)) {
                 checking = validateMove(b, (p.x+(vector[0]*count)), (p.y+(vector[1]*count)), isWhite);
                 if (checking!=null){moves.add(new Move(p, checking));}
                 count++;
@@ -191,10 +191,12 @@ public class MoveGenerator {
     }
 
     private static boolean isWhiteChecked(Board b){
-        return true;
+
+        return false;
     }
 
     private static boolean isBlackChecked(Board b){
-        return true;
+
+        return false;
     }
 }
