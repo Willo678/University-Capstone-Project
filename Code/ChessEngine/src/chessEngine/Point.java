@@ -1,8 +1,8 @@
 package chessEngine;
 
 public class Point {
-    public int x;
-    public int y;
+    protected int x;
+    protected int y;
 
     public Piece holding = null;
 
@@ -45,6 +45,13 @@ public class Point {
         }
 
     }
+
+    public boolean blocking() {
+        if (holding == null || holding.type==Type.PASSANT){
+            return false;
+        } else {return true;}
+    }
+
 
 
     @Override

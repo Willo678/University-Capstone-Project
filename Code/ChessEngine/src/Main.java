@@ -47,6 +47,7 @@ public class Main {
             b.makeMove(m);
             System.out.println("\n\n\n");
             System.out.println(b);
+            System.out.println("Is legal: " + b.isLegal());
             System.out.print("Enter your next start move - ");
             input = scanner.nextLine();
         }

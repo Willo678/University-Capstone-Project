@@ -7,8 +7,8 @@ public class Piece {
     Type type;
 
     boolean moved = false;
-    int x;
-    int y;
+    protected int x;
+    protected int y;
 
     public Piece(int ID, int x, int y, Type type) {
         this.ID = ID;
@@ -50,19 +50,8 @@ public class Piece {
         return team + type.name();
     }
 
-    public int getY() {return y;}
 
-
-    public void setY(int y) {this.y = y;}
-
-
-    public int getX() {return x;}
-
-
-    public void setX(int x) {this.x = x;}
-
-
-    public void setXY(int x, int y){setX(x); setY(y);}
+    public void setXY(int x, int y){this.x=x; this.y=y;}
 
 
 }

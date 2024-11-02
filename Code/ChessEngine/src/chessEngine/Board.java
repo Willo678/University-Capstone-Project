@@ -20,10 +20,12 @@ public class Board {
 
     */
     List<Piece> pieceList = new ArrayList<>(32); //List of each piece, with location and other info
-    Point[] passant = null;
 
     //0-7 first row, 8-15 second row, etc.
     List<Point> mailbox = new ArrayList<>(Collections.nCopies(64, null)); //Array of board
+
+    Point[] passant = null; //First index is passant piece, 2nd is parent pawn
+    List<Integer> promotionList = new ArrayList<>(); //List of each pawn index which has been promoted
 
     public Board(){
         for (int y=0; y<8; y++){
@@ -59,45 +61,53 @@ public class Board {
 
          if (start==null || start.holding == null){System.out.println("Invalid move start position {"+(x1+1)+","+(y1+1)+"}"); return;}
 
-         if (end!=null){
-             boolean isWhite = start.holding.isWhite();
-             if (moveType!=2) {
-                 start.holding.moved = true;
-                 System.out.println("Moved to {" + (x2 + 1) + "," + (y2 + 1) + "}, originally occupied by: " + end.holding);
-                 mailbox_SetPiece(x2, y2, start.holding);
-                 pieceList_SetXY(start.holding.ID, x2, y2);
-                 mailbox_EmptySpace(x1, y1);
+         boolean isWhite = start.holding.isWhite();
 
-                 if (passant!=null){
-                     if (passant[0].holding.type == Type.PASSANT) {passant[0].holding = null;}
-                     else if (passant[0].holding.isWhite()==isWhite) {}
-                     else {passant[1].holding = null;}
-                     passant=null;}
-                 if (moveType == 1) {
+         if (end!=null){
+             switch (moveType){
+                 default:
+                     start.holding.moved = true;
+                     System.out.println("Moved to {" + (x2 + 1) + "," + (y2 + 1) + "}, originally occupied by: " + end.holding);
+                     mailbox_SetPiece(x2, y2, start.holding);
+                     pieceList_SetXY(start.holding.ID, x2, y2);
+                     mailbox_EmptySpace(x1, y1);
+                     break;
+                 case 1:
+                     start.holding.moved = true;
+                     System.out.println("Moved to {" + (x2 + 1) + "," + (y2 + 1) + "}, originally occupied by: " + end.holding);
+                     mailbox_SetPiece(x2, y2, start.holding);
+                     pieceList_SetXY(start.holding.ID, x2, y2);
+                     mailbox_EmptySpace(x1, y1);
                      mailbox_SetPiece(((x1+x2)/2), ((y1+y2)/2), new Piece(isWhite ? -1 : 32, ((x1+x2)/2), ((y1+y2)/2), Type.PASSANT));
                      passant = new Point[] {mailbox_Get(((x1+x2)/2), ((y1+y2)/2)), mailbox_Get(x2, y2)};
-                 }
+                     break;
+                 case 2:
+                     start.holding.moved = true;
+                     end.holding.moved = true;
+                     int modifier = (start.x<end.x) ? 1 : -1;
 
-             } else {
-                 start.holding.moved = true;
-                 end.holding.moved = true;
-                 int modifier = (start.x<end.x) ? 1 : -1;
+                     int x1b = x1 + (2*modifier);
+                     int x2b = x2 - (2*modifier);
+                     if (modifier==-1){x2b++;}
 
-                 int x1b = x1 + (2*modifier);
-                 int x2b = x2 - (2*modifier);
-                 if (modifier==-1){x2b++;}
+                     mailbox_SetPiece(x1b, y1, start.holding);
+                     pieceList_SetXY(start.holding.ID, x1b, y1);
+                     mailbox_EmptySpace(x1, y1);
 
-                 mailbox_SetPiece(x1b, y1, start.holding);
-                 pieceList_SetXY(start.holding.ID, x1b, y1);
-                 mailbox_EmptySpace(x1, y1);
-
-                 mailbox_SetPiece(x2b, y2, end.holding);
-                 pieceList_SetXY(end.holding.ID, x2b, y2);
-                 mailbox_EmptySpace(x2, y2);
+                     mailbox_SetPiece(x2b, y2, end.holding);
+                     pieceList_SetXY(end.holding.ID, x2b, y2);
+                     mailbox_EmptySpace(x2, y2);
+                     break;
              }
-
-
-
+             if (passant!=null){
+                 if (passant[0].holding.type == Type.PASSANT) {passant[0].holding = null;}
+                 else if (passant[0].holding.isWhite()==isWhite);
+                 else {passant[1].holding = null;}
+                 passant=null;
+             }
+             if (end.holding.type == Type.PAWN && (end.y == ((isWhite) ? 7 : 0))){
+                promotePawn(end, Type.QUEEN); //In app, add option to choose between knight or queen
+             }
          }
     }
 
@@ -109,6 +119,107 @@ public class Board {
         makeMove(m.start, m.end, m.moveType);
     }
 
+    private void promotePawn(Point p, Type t){
+        mailbox_Get(p.x, p.y).holding.type = t;
+        pieceList_SetType(p.holding.ID, t);
+        promotionList.add(p.holding.ID);
+    }
+
+    public boolean isLegal(){
+        return !(isChecked(true) || isChecked(false));
+    }
+
+    private boolean isChecked(boolean isWhite){
+        Piece king = pieceList_Get((isWhite) ? 0 : 16);
+
+        List<Piece> diagonalChecks = new ArrayList<>();
+        {
+            int start = (isWhite) ? 17 : 1;
+            int end = (isWhite) ? 20 : 4;
+            for (int i = start; i < end; i++) {diagonalChecks.add(pieceList_Get(i));} // Queen and both Bishops
+            for (int i : promotionList) {if (pieceList_Get(i).isWhite()!=isWhite && pieceList_Get(i).type == Type.QUEEN) {diagonalChecks.add(pieceList_Get(i));}} //Promoted Queens
+        }
+
+
+        for (Piece p : diagonalChecks){
+            if ((p.x+p.y)%2 == (king.x+king.y)%2) { //can only be taken diagonally if on same colour square
+                if (Math.abs(p.x- king.x) == Math.abs(p.y- king.y)){ //Must be on same diagonal to take
+                    int xMod = (p.x < king.x) ? 1 : -1;
+                    int yMod = (p.y < king.y) ? 1 : -1;
+                    boolean checked = true;
+                    for (int i=1; i<Math.abs(p.x-king.x); i++){
+                        if (mailbox_Get((p.x+(i*xMod)), (p.y+(i*yMod))).blocking()){
+                            checked = false;
+                            break;
+                        }
+                    }
+                    if (checked) {return true;}
+                }
+            }
+        }
+
+        List<Piece> horizontalChecks = new ArrayList<>();
+        horizontalChecks.add(pieceList_Get((isWhite) ? 17 : 1)); // Queen
+        horizontalChecks.add(pieceList_Get((isWhite) ? 22 : 6)); // Rook 1
+        horizontalChecks.add(pieceList_Get((isWhite) ? 23 : 7)); // Rook 2
+        for (int i : promotionList){if (pieceList_Get(i).isWhite()!=isWhite && pieceList_Get(i).type==Type.QUEEN){horizontalChecks.add(pieceList_Get(i));}} //Promoted black Queens
+        for (Piece p : horizontalChecks){
+            if (p.y == king.y) { //can only be taken horizontally if on same row
+                    int xMod = (p.x < king.x) ? 1 : -1;
+                    boolean checked = true;
+                    for (int i=1; i<Math.abs(p.x-king.x); i++){
+                        if (mailbox_Get((p.x+(i*xMod)), (p.y)).blocking()){
+                            checked = false;
+                            break;
+                        }
+                    }
+                    if (checked) {return true;}
+            }
+            if (p.x == king.x) { //can only be taken vertically if on same column
+                int yMod = (p.y < king.y) ? 1 : -1;
+                boolean checked = true;
+                for (int i=1; i<Math.abs(p.y-king.y); i++){
+                    if (mailbox_Get((p.x), (p.y+(i*yMod))).blocking()){
+                        checked = false;
+                        break;
+                    }
+                }
+                if (checked) {return true;}
+            }
+        }
+
+        //Knight Checking
+        int[][] toCheck = new int[][] {
+                {king.x-2, king.y+1}, {king.x-1, king.y+2},
+                {king.x+1, king.y+2}, {king.x+2, king.y+1},
+                {king.x-2, king.y-1}, {king.x-1, king.y-2},
+                {king.x+1, king.y-2}, {king.x+2, king.y-1}
+        };
+
+        for (int[] move : toCheck){
+            Point checking = mailbox_Get(move[0], move[1]);
+            if (checking==null) {continue;}
+            if (checking.holding==null) {continue;}
+            if ((move[0]+move[1])%2 == (king.x+king.y)%2) {continue;} //Pieces must be on different coloured tiles
+            if (checking.holding.type==Type.KNIGHT && checking.holding.isWhite()!=isWhite){
+                return true;
+            }
+        }
+
+        //Pawn Checking
+        toCheck = new int[][] {{king.x-1, king.y-1}, {king.x+1, king.y-1}};
+
+        for (int[] move : toCheck){
+            Point checking = mailbox_Get(move[0], move[1]);
+            if (checking==null) {continue;}
+            if (checking.holding==null) {continue;}
+            if (checking.holding.type==Type.PAWN && checking.holding.isWhite()!=isWhite){
+                return true;
+            }
+        }
+
+        return false;
+    }
 
 
     public void init_Board(){
