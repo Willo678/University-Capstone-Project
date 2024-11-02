@@ -44,12 +44,21 @@ public class Main {
                 continue;
             }
             Move m = possibleMoves.get(moveIndex);
-            b.makeMove(m);
-            System.out.println("\n\n\n");
-            System.out.println(b);
-            System.out.println("Is legal: " + b.isLegal());
-            System.out.print("Enter your next start move - ");
-            input = scanner.nextLine();
+            if (!b.checkMoveLegal(m)){
+                b.makeMove(m);
+                System.out.println("\n\n\n");
+                System.out.println(b);
+                System.out.println("Is a king checked: " + !b.isLegalState());
+                System.out.print("Enter your next start move - ");
+                input = scanner.nextLine();
+            } else {
+                System.out.println("Invalid move - would place king in Check");
+                System.out.println("\n\n\n");
+                System.out.println(b);
+                System.out.print("Enter your next start move - ");
+                input = scanner.nextLine();
+                continue;
+            }
         }
 
 

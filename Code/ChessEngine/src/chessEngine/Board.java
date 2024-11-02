@@ -43,10 +43,18 @@ public class Board {
         this.pieceList = new ArrayList<>(32);
         this.mailbox = new ArrayList<>(Collections.nCopies(64, null));
 
+        for (int y=0; y<8; y++){
+            for (int x=0; x<8; x++){
+                int index = x + (8*y);
+                mailbox.set(index, new Point(x, y));
+            }
+        }
+
+        int index = 0;
         for (Piece p : b.pieceList) {
-            int i = p.ID;
             this.pieceList.add(new Piece(p));
-            this.mailbox_SetPiece(this.pieceList_Get(i));
+            this.mailbox_SetPiece(this.pieceList_Get(index));
+            index++;
         }
 
         if (b.passant != null){
@@ -84,6 +92,14 @@ public class Board {
          boolean isWhite = start.holding.isWhite();
 
          if (end!=null){
+
+             if (passant!=null){
+                 if (passant[0].holding.type == Type.PASSANT) {passant[0].holding = null;}
+                 else if (passant[0].holding.isWhite()==isWhite);
+                 else {passant[1].holding = null;}
+                 passant=null;
+             }
+
              switch (moveType){
                  default:
                      start.holding.moved = true;
@@ -98,8 +114,9 @@ public class Board {
                      mailbox_SetPiece(x2, y2, start.holding);
                      pieceList_SetXY(start.holding.ID, x2, y2);
                      mailbox_EmptySpace(x1, y1);
-                     mailbox_SetPiece(((x1+x2)/2), ((y1+y2)/2), new Piece(isWhite ? -1 : 32, ((x1+x2)/2), ((y1+y2)/2), Type.PASSANT));
-                     passant = new Point[] {mailbox_Get(((x1+x2)/2), ((y1+y2)/2)), mailbox_Get(x2, y2)};
+                     int mod = (isWhite) ? -1 : 1;
+                     mailbox_SetPiece(((x1+x2)/2), ((y1+y2)/2), new Piece(isWhite ? -1 : 32, x2, y2+mod, Type.PASSANT));
+                     passant = new Point[] {mailbox_Get(x2, y2+mod), mailbox_Get(x2, y2)};
                      break;
                  case 2:
                      start.holding.moved = true;
@@ -119,12 +136,6 @@ public class Board {
                      mailbox_EmptySpace(x2, y2);
                      break;
              }
-             if (passant!=null){
-                 if (passant[0].holding.type == Type.PASSANT) {passant[0].holding = null;}
-                 else if (passant[0].holding.isWhite()==isWhite);
-                 else {passant[1].holding = null;}
-                 passant=null;
-             }
              if (end.holding.type == Type.PAWN && (end.y == ((isWhite) ? 7 : 0))){
                 promotePawn(end, Type.QUEEN); //In app, add option to choose between knight or queen
              }
@@ -139,17 +150,24 @@ public class Board {
         makeMove(m.start, m.end, m.moveType);
     }
 
+    public boolean checkMoveLegal(Move m){
+        boolean isWhite = m.start.holding.isWhite();
+        Board testBoard = new Board(this);
+        testBoard.makeMove(m);
+        return testBoard.isChecked(isWhite);
+    }
+
     private void promotePawn(Point p, Type t){
         mailbox_Get(p.x, p.y).holding.type = t;
         pieceList_SetType(p.holding.ID, t);
         promotionList.add(p.holding.ID);
     }
 
-    public boolean isLegal(){
+    public boolean isLegalState(){
         return !(isChecked(true) || isChecked(false));
     }
 
-    private boolean isChecked(boolean isWhite){
+    public boolean isChecked(boolean isWhite){
         Piece king = pieceList_Get((isWhite) ? 0 : 16);
 
         List<Piece> diagonalChecks = new ArrayList<>();
@@ -261,7 +279,7 @@ public class Board {
 
         //Bishops
         pieceList_Set(2, new Piece(2, 2, 0, Type.BISHOP)); mailbox_SetPiece(pieceList_Get(2));
-        pieceList_Set(3, new Piece(5, 5, 0, Type.BISHOP)); mailbox_SetPiece(pieceList_Get(3));
+        pieceList_Set(3, new Piece(3, 5, 0, Type.BISHOP)); mailbox_SetPiece(pieceList_Get(3));
         pieceList_Set(18, new Piece(18, 2, 7, Type.BISHOP)); mailbox_SetPiece(pieceList_Get(18));
         pieceList_Set(19, new Piece(19, 5, 7, Type.BISHOP)); mailbox_SetPiece(pieceList_Get(19));
 
