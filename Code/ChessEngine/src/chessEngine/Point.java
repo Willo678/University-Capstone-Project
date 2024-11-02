@@ -17,6 +17,11 @@ public class Point {
         this.x = x; this.y = y;
     }
 
+    public Point(Point p){ //Copy constructor
+        this.x = p.x; this.y = p.y;
+        this.holding = new Piece(p.holding);
+    }
+
     public void setType(Type t){
         if (holding==null){holding = new Piece(-1, x, y, t.ordinal());}
         else {holding.type = t;}

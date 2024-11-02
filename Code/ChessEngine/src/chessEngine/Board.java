@@ -39,6 +39,26 @@ public class Board {
         }
     }
 
+    public Board(Board b){ //Copy constructor
+        this.pieceList = new ArrayList<>(32);
+        this.mailbox = new ArrayList<>(Collections.nCopies(64, null));
+
+        for (Piece p : b.pieceList) {
+            int i = p.ID;
+            this.pieceList.add(new Piece(p));
+            this.mailbox_SetPiece(this.pieceList_Get(i));
+        }
+
+        if (b.passant != null){
+            this.passant = new Point[2];
+            this.passant[0] = new Point(b.passant[0]);
+            this.passant[1] = new Point(b.passant[1]);
+        }
+
+        this.promotionList.addAll(b.promotionList);
+    }
+
+
     //Getters and setters for mailbox
     public Point mailbox_Get(int x, int y){if (x<8 && x>=0 && y<8 && y>=0) {return mailbox.get(x + (8*y));} else{ return null;}}
     public void mailbox_Set(int x, int y, Point p){mailbox.set((x+(8*y)), p);}

@@ -35,6 +35,16 @@ public class Piece {
         }
     }
 
+    public Piece(Piece p) { //Copy constructor
+        this.ID = p.ID;
+
+        this.x = p.x;
+        this.y = p.y;
+
+        this.type = p.type;
+        this.moved = p.moved;
+    }
+
 
     public boolean isWhite(){
         return (ID<16);
