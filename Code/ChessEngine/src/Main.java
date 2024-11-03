@@ -16,17 +16,36 @@ public class Main {
         System.out.println(b);
 
 
-        System.out.print("Enter your start move - ");
-        String input = scanner.nextLine();
 
-        while (input!=""){
+
+
+        String input;
+        String tmpMessage = "";
+        boolean whiteTurn = true;
+
+        while (true){
+            System.out.println("\n\n\n");
+            System.out.println(b);
+
+            String turnColour = (whiteTurn) ? "White" : "Black";
+
+            if (!tmpMessage.isEmpty()){System.out.println(tmpMessage);tmpMessage = "";}
+            System.out.print(turnColour+" turn, enter your start move - ");
+            input = scanner.nextLine();
+
+            if (input.isEmpty()){break;}
+
             int x1 = Integer.valueOf(input.substring(0,1))-1; int y1 = Integer.valueOf(input.substring(1,2))-1;
+
+            Point start = b.mailbox_Get(x1, y1);
+            if (start.holding == null || start.holding.isWhite()!=whiteTurn) {
+                tmpMessage = "Must move a "+turnColour+" piece";
+                continue;
+            }
             ArrayList<Move> possibleMoves =  MoveGenerator.getPossibleMoves(b, x1, y1);
             System.out.println(b.mailbox_Get(x1, y1).print() + " Possible moves: " + possibleMoves);
             if (possibleMoves.isEmpty()){
-                System.out.println("No possible moves");
-                System.out.print("Enter another start move - ");
-                input = scanner.nextLine();
+                tmpMessage = "No possible moves, enter another move";
                 continue;
             }
 
@@ -36,33 +55,18 @@ public class Main {
 
             int moveIndex = possibleMoves.indexOf(new Move(new Point(0,0), new Point(x2, y2)));
             if (moveIndex == -1) {
-                System.out.println("Invalid move");
-                System.out.println("\n\n\n");
-                System.out.println(b);
-                System.out.print("Enter your next start move - ");
-                input = scanner.nextLine();
+                tmpMessage = "Invalid move, enter another move";
                 continue;
             }
             Move m = possibleMoves.get(moveIndex);
             if (!b.checkMoveLegal(m)){
                 b.makeMove(m);
-                System.out.println("\n\n\n");
-                System.out.println(b);
-                System.out.println("Is a king checked: " + !b.isLegalState());
-                System.out.print("Enter your next start move - ");
-                input = scanner.nextLine();
+                tmpMessage = "Is a king checked: " + !b.isLegalState();
+                whiteTurn = !whiteTurn;
             } else {
-                System.out.println("Invalid move - would place king in Check");
-                System.out.println("\n\n\n");
-                System.out.println(b);
-                System.out.print("Enter your next start move - ");
-                input = scanner.nextLine();
+                tmpMessage = "Invalid move - would place king in Check; enter another move";
                 continue;
             }
         }
-
-
-
-
     }
 }
