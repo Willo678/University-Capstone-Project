@@ -7,8 +7,8 @@ public class Piece {
     Type type;
 
     boolean moved = false;
-    int x;
-    int y;
+    protected int x;
+    protected int y;
 
     public Piece(int ID, int x, int y, Type type) {
         this.ID = ID;
@@ -35,29 +35,33 @@ public class Piece {
         }
     }
 
+    public Piece(Piece p) { //Copy constructor
+        this.ID = p.ID;
+
+        this.x = p.x;
+        this.y = p.y;
+
+        this.type = p.type;
+        this.moved = p.moved;
+    }
+
+
     public boolean isWhite(){
         return (ID<16);
     }
 
-    @Override
-    public String toString() {
-        String team = (isWhite()) ? "W" : "B";
-        return team + type.name();
-    }
 
     public String print(){
         return type.name() + " {"+(x+1)+","+(y+1)+"}";
     }
 
-    public int getY() {return y;}
+    public String toString() {
+        String team = (isWhite()) ? "W" : "B";
+        return team + type.name();
+    }
 
-    public void setY(int y) {this.y = y;}
 
-    public int getX() {return x;}
-
-    public void setX(int x) {this.x = x;}
-
-    public void setXY(int x, int y){setX(x); setY(y);}
+    public void setXY(int x, int y){this.x=x; this.y=y;}
 
 
 }

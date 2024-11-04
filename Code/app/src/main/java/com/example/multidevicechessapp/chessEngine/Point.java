@@ -1,8 +1,8 @@
 package chessEngine;
 
 public class Point {
-    public int x;
-    public int y;
+    protected int x;
+    protected int y;
 
     public Piece holding = null;
 
@@ -15,6 +15,11 @@ public class Point {
     public Point(int x, int y, Piece holding){
         this.holding = holding;
         this.x = x; this.y = y;
+    }
+
+    public Point(Point p){ //Copy constructor
+        this.x = p.x; this.y = p.y;
+        this.holding = new Piece(p.holding);
     }
 
     public void setType(Type t){
@@ -30,7 +35,7 @@ public class Point {
 
 
     public boolean canMoveTo(boolean onWhiteTeam){
-        if (holding == null){
+        if (holding == null || holding.type==Type.PASSANT){
             return true;
         } else {
             return (onWhiteTeam ^ holding.ID<16);
@@ -45,6 +50,13 @@ public class Point {
         }
 
     }
+
+    public boolean blocking() {
+        if (holding == null || holding.type==Type.PASSANT){
+            return false;
+        } else {return true;}
+    }
+
 
 
     @Override
