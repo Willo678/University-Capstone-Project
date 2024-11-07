@@ -1,8 +1,7 @@
-package chessEngine;
+package com.example.multidevicechessapp.chessEngine;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Formatter;
 import java.util.List;
 
 
@@ -72,14 +71,14 @@ public class Board {
     public void mailbox_Set(int x, int y, Point p){mailbox.set((x+(8*y)), p);}
     public void mailbox_SetPiece(int x, int y, Piece p){p.setXY(x, y); mailbox_Get(x, y).holding = p; }
     public void mailbox_SetPiece(Piece p){mailbox_Get(p.x, p.y).holding = p;}
-    public void mailbox_SetType(int x, int y, Type t){mailbox_Get(x,y).setType(t);}
+    public void mailbox_SetType(int x, int y, ChessType t){mailbox_Get(x,y).setType(t);}
     public void mailbox_EmptySpace(int x, int y){mailbox_Get(x,y).holding = null;}
 
     //Getters and setters for piece list
     public Piece pieceList_Get(int index){return pieceList.get(index);}
     public void pieceList_Set(int index, Piece p){pieceList.set(index, p);}
     public void pieceList_SetXY(int index, int x, int y){pieceList.get(index).setXY(x, y);}
-    public void pieceList_SetType(int index, Type t){pieceList_Get(index).type = t;}
+    public void pieceList_SetType(int index, ChessType t){pieceList_Get(index).type = t;}
 
 
 
@@ -94,7 +93,7 @@ public class Board {
          if (end!=null){
 
              if (passant!=null){
-                 if (passant[0].holding.type == Type.PASSANT) {passant[0].holding = null;}
+                 if (passant[0].holding.type == ChessType.PASSANT) {passant[0].holding = null;}
                  else if (passant[0].holding.isWhite()==isWhite);
                  else {passant[1].holding = null;}
                  passant=null;
@@ -115,7 +114,7 @@ public class Board {
                      pieceList_SetXY(start.holding.ID, x2, y2);
                      mailbox_EmptySpace(x1, y1);
                      int mod = (isWhite) ? -1 : 1;
-                     mailbox_SetPiece(((x1+x2)/2), ((y1+y2)/2), new Piece(isWhite ? -1 : 32, x2, y2+mod, Type.PASSANT));
+                     mailbox_SetPiece(((x1+x2)/2), ((y1+y2)/2), new Piece(isWhite ? -1 : 32, x2, y2+mod, ChessType.PASSANT));
                      passant = new Point[] {mailbox_Get(x2, y2+mod), mailbox_Get(x2, y2)};
                      break;
                  case 2:
@@ -136,8 +135,8 @@ public class Board {
                      mailbox_EmptySpace(x2, y2);
                      break;
              }
-             if (end.holding.type == Type.PAWN && (end.y == ((isWhite) ? 7 : 0))){
-                promotePawn(end, Type.QUEEN); //In app, add option to choose between knight or queen
+             if (end.holding.type == ChessType.PAWN && (end.y == ((isWhite) ? 7 : 0))){
+                promotePawn(end, ChessType.QUEEN); //In app, add option to choose between knight or queen
              }
          }
     }
@@ -157,7 +156,7 @@ public class Board {
         return testBoard.isChecked(isWhite);
     }
 
-    private void promotePawn(Point p, Type t){
+    private void promotePawn(Point p, ChessType t){
         mailbox_Get(p.x, p.y).holding.type = t;
         pieceList_SetType(p.holding.ID, t);
         promotionList.add(p.holding.ID);
@@ -175,7 +174,7 @@ public class Board {
             int start = (isWhite) ? 17 : 1;
             int end = (isWhite) ? 20 : 4;
             for (int i = start; i < end; i++) {diagonalChecks.add(pieceList_Get(i));} // Queen and both Bishops
-            for (int i : promotionList) {if (pieceList_Get(i).isWhite()!=isWhite && pieceList_Get(i).type == Type.QUEEN) {diagonalChecks.add(pieceList_Get(i));}} //Promoted Queens
+            for (int i : promotionList) {if (pieceList_Get(i).isWhite()!=isWhite && pieceList_Get(i).type == ChessType.QUEEN) {diagonalChecks.add(pieceList_Get(i));}} //Promoted Queens
         }
 
 
@@ -200,7 +199,7 @@ public class Board {
         horizontalChecks.add(pieceList_Get((isWhite) ? 17 : 1)); // Queen
         horizontalChecks.add(pieceList_Get((isWhite) ? 22 : 6)); // Rook 1
         horizontalChecks.add(pieceList_Get((isWhite) ? 23 : 7)); // Rook 2
-        for (int i : promotionList){if (pieceList_Get(i).isWhite()!=isWhite && pieceList_Get(i).type==Type.QUEEN){horizontalChecks.add(pieceList_Get(i));}} //Promoted black Queens
+        for (int i : promotionList){if (pieceList_Get(i).isWhite()!=isWhite && pieceList_Get(i).type==ChessType.QUEEN){horizontalChecks.add(pieceList_Get(i));}} //Promoted black Queens
         for (Piece p : horizontalChecks){
             if (p.y == king.y) { //can only be taken horizontally if on same row
                     int xMod = (p.x < king.x) ? 1 : -1;
@@ -239,7 +238,7 @@ public class Board {
             if (checking==null) {continue;}
             if (checking.holding==null) {continue;}
             if ((move[0]+move[1])%2 == (king.x+king.y)%2) {continue;} //Pieces must be on different coloured tiles
-            if (checking.holding.type==Type.KNIGHT && checking.holding.isWhite()!=isWhite){
+            if (checking.holding.type==ChessType.KNIGHT && checking.holding.isWhite()!=isWhite){
                 return true;
             }
         }
@@ -251,7 +250,7 @@ public class Board {
             Point checking = mailbox_Get(move[0], move[1]);
             if (checking==null) {continue;}
             if (checking.holding==null) {continue;}
-            if (checking.holding.type==Type.PAWN && checking.holding.isWhite()!=isWhite){
+            if (checking.holding.type==ChessType.PAWN && checking.holding.isWhite()!=isWhite){
                 return true;
             }
         }
@@ -270,34 +269,34 @@ public class Board {
         }
 
         //Kings
-        pieceList_Set(0, new Piece(0, 4, 0, Type.KING)); mailbox_SetPiece(pieceList_Get(0));
-        pieceList_Set(16, new Piece(16, 4, 7, Type.KING)); mailbox_SetPiece(pieceList_Get(16));
+        pieceList_Set(0, new Piece(0, 4, 0, ChessType.KING)); mailbox_SetPiece(pieceList_Get(0));
+        pieceList_Set(16, new Piece(16, 4, 7, ChessType.KING)); mailbox_SetPiece(pieceList_Get(16));
 
         //Queens
-        pieceList_Set(1, new Piece(1, 3, 0, Type.QUEEN)); mailbox_SetPiece(pieceList_Get(1));
-        pieceList_Set(17, new Piece(17, 3, 7, Type.QUEEN)); mailbox_SetPiece(pieceList_Get(17));
+        pieceList_Set(1, new Piece(1, 3, 0, ChessType.QUEEN)); mailbox_SetPiece(pieceList_Get(1));
+        pieceList_Set(17, new Piece(17, 3, 7, ChessType.QUEEN)); mailbox_SetPiece(pieceList_Get(17));
 
         //Bishops
-        pieceList_Set(2, new Piece(2, 2, 0, Type.BISHOP)); mailbox_SetPiece(pieceList_Get(2));
-        pieceList_Set(3, new Piece(3, 5, 0, Type.BISHOP)); mailbox_SetPiece(pieceList_Get(3));
-        pieceList_Set(18, new Piece(18, 2, 7, Type.BISHOP)); mailbox_SetPiece(pieceList_Get(18));
-        pieceList_Set(19, new Piece(19, 5, 7, Type.BISHOP)); mailbox_SetPiece(pieceList_Get(19));
+        pieceList_Set(2, new Piece(2, 2, 0, ChessType.BISHOP)); mailbox_SetPiece(pieceList_Get(2));
+        pieceList_Set(3, new Piece(3, 5, 0, ChessType.BISHOP)); mailbox_SetPiece(pieceList_Get(3));
+        pieceList_Set(18, new Piece(18, 2, 7, ChessType.BISHOP)); mailbox_SetPiece(pieceList_Get(18));
+        pieceList_Set(19, new Piece(19, 5, 7, ChessType.BISHOP)); mailbox_SetPiece(pieceList_Get(19));
 
         //Knights
-        pieceList_Set(4, new Piece(4, 1, 0, Type.KNIGHT)); mailbox_SetPiece(pieceList_Get(4));
-        pieceList_Set(5, new Piece(5, 6, 0, Type.KNIGHT)); mailbox_SetPiece(pieceList_Get(5));
-        pieceList_Set(20, new Piece(20, 1, 7, Type.KNIGHT)); mailbox_SetPiece(pieceList_Get(20));
-        pieceList_Set(21, new Piece(21, 6, 7, Type.KNIGHT)); mailbox_SetPiece(pieceList_Get(21));
+        pieceList_Set(4, new Piece(4, 1, 0, ChessType.KNIGHT)); mailbox_SetPiece(pieceList_Get(4));
+        pieceList_Set(5, new Piece(5, 6, 0, ChessType.KNIGHT)); mailbox_SetPiece(pieceList_Get(5));
+        pieceList_Set(20, new Piece(20, 1, 7, ChessType.KNIGHT)); mailbox_SetPiece(pieceList_Get(20));
+        pieceList_Set(21, new Piece(21, 6, 7, ChessType.KNIGHT)); mailbox_SetPiece(pieceList_Get(21));
 
         //Rooks
-        pieceList_Set(6, new Piece(6, 0, 0, Type.ROOK)); mailbox_SetPiece(pieceList_Get(6));
-        pieceList_Set(7, new Piece(7, 7, 0, Type.ROOK)); mailbox_SetPiece(pieceList_Get(7));
-        pieceList_Set(22, new Piece(22, 0, 7, Type.ROOK)); mailbox_SetPiece(pieceList_Get(22));
-        pieceList_Set(23, new Piece(23, 7, 7, Type.ROOK)); mailbox_SetPiece(pieceList_Get(23));
+        pieceList_Set(6, new Piece(6, 0, 0, ChessType.ROOK)); mailbox_SetPiece(pieceList_Get(6));
+        pieceList_Set(7, new Piece(7, 7, 0, ChessType.ROOK)); mailbox_SetPiece(pieceList_Get(7));
+        pieceList_Set(22, new Piece(22, 0, 7, ChessType.ROOK)); mailbox_SetPiece(pieceList_Get(22));
+        pieceList_Set(23, new Piece(23, 7, 7, ChessType.ROOK)); mailbox_SetPiece(pieceList_Get(23));
 
         //Pawns
-        for (int x=8; x<16; x++){pieceList_Set(x, new Piece(x, x-8, 1, Type.PAWN)); mailbox_SetPiece(pieceList_Get(x));}
-        for (int x=24; x<32; x++){pieceList_Set(x, new Piece(x, x-24, 6, Type.PAWN)); mailbox_SetPiece(pieceList_Get(x));}
+        for (int x=8; x<16; x++){pieceList_Set(x, new Piece(x, x-8, 1, ChessType.PAWN)); mailbox_SetPiece(pieceList_Get(x));}
+        for (int x=24; x<32; x++){pieceList_Set(x, new Piece(x, x-24, 6, ChessType.PAWN)); mailbox_SetPiece(pieceList_Get(x));}
     }
 
 
@@ -311,8 +310,8 @@ public class Board {
                 Piece val = mailbox.get(index).holding;
                 String entry = "NULL";
                 if (val!=null){entry= val.toString();}
-                entry = new Formatter().format("%6s", entry).toString();
-                out += entry + "   ";
+                while (entry.length()<10){entry+=" ";}
+                out += entry;
             }
             if (y!=0){out += "\n  |\n  |\n";}
         }

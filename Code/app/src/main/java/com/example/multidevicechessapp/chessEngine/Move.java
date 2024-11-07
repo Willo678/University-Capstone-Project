@@ -1,4 +1,4 @@
-package chessEngine;
+package com.example.multidevicechessapp.chessEngine;
 
 public class Move {
     Point start;

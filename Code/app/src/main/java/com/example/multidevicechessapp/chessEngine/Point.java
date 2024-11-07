@@ -1,4 +1,4 @@
-package chessEngine;
+package com.example.multidevicechessapp.chessEngine;
 
 public class Point {
     protected int x;
@@ -22,7 +22,7 @@ public class Point {
         this.holding = new Piece(p.holding);
     }
 
-    public void setType(Type t){
+    public void setType(ChessType t){
         if (holding==null){holding = new Piece(-1, x, y, t.ordinal());}
         else {holding.type = t;}
     }
@@ -35,7 +35,7 @@ public class Point {
 
 
     public boolean canMoveTo(boolean onWhiteTeam){
-        if (holding == null || holding.type==Type.PASSANT){
+        if (holding == null || holding.type==ChessType.PASSANT){
             return true;
         } else {
             return (onWhiteTeam ^ holding.ID<16);
@@ -52,7 +52,7 @@ public class Point {
     }
 
     public boolean blocking() {
-        if (holding == null || holding.type==Type.PASSANT){
+        if (holding == null || holding.type==ChessType.PASSANT){
             return false;
         } else {return true;}
     }
@@ -67,5 +67,10 @@ public class Point {
     public String print(){
         String h = (holding==null) ? "Empty" : holding.toString();
         return h + " at: " + "{"+(x+1)+","+(y+1)+"}";
+    }
+
+    public String printPiece(){
+        String h = (holding==null) ? "Empty" : holding.toString();
+        return String.format("%6s", h);
     }
 }

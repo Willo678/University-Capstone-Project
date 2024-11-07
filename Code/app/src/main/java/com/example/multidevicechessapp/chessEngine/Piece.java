@@ -1,16 +1,19 @@
-package chessEngine;
+package com.example.multidevicechessapp.chessEngine;
+
+
+import androidx.annotation.NonNull;
 
 public class Piece {
 
     int ID = -1; //White = 0-15, black 16-31
 
-    Type type;
+    ChessType type;
 
     boolean moved = false;
     protected int x;
     protected int y;
 
-    public Piece(int ID, int x, int y, Type type) {
+    public Piece(int ID, int x, int y, ChessType type) {
         this.ID = ID;
 
         this.x = x;
@@ -25,13 +28,13 @@ public class Piece {
         this.x = x; this.y = y;
 
         switch (type){
-            default:
-            case 0: this.type = Type.PAWN; break;
-            case 1: this.type = Type.ROOK; break;
-            case 2: this.type = Type.KNIGHT; break;
-            case 3: this.type = Type.BISHOP; break;
-            case 4: this.type = Type.QUEEN; break;
-            case 5: this.type = Type.KING; break;
+            default: break;
+            case 0: this.type = ChessType.PAWN; break;
+            case 1: this.type = ChessType.ROOK; break;
+            case 2: this.type = ChessType.KNIGHT; break;
+            case 3: this.type = ChessType.BISHOP; break;
+            case 4: this.type = ChessType.QUEEN; break;
+            case 5: this.type = ChessType.KING; break;
         }
     }
 
@@ -55,6 +58,8 @@ public class Piece {
         return type.name() + " {"+(x+1)+","+(y+1)+"}";
     }
 
+    @NonNull
+    @Override
     public String toString() {
         String team = (isWhite()) ? "W" : "B";
         return team + type.name();

@@ -1,4 +1,4 @@
-package chessEngine;
+package com.example.multidevicechessapp.chessEngine;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -7,15 +7,22 @@ public class MoveGenerator {
     public static ArrayList<Move> getPossibleMoves(Board b, int x, int y){
         Point p = b.mailbox_Get(x, y);
         if (p.holding == null) {return new ArrayList<>();}
-        return switch (p.holding.type) {
-            default -> new ArrayList<>();
-            case PAWN -> getPawnMoves(b, p);
-            case KNIGHT -> getKnightMoves(b, p);
-            case BISHOP -> getBishopMoves(b, p);
-            case ROOK -> getRookMoves(b, p);
-            case QUEEN -> getQueenMoves(b, p);
-            case KING -> getKingMoves(b, p);
-        };
+        switch (p.holding.type) {
+            default:
+                return new ArrayList<>();
+            case PAWN:
+                return getPawnMoves(b, p);
+            case KNIGHT:
+                return getKnightMoves(b, p);
+            case BISHOP:
+                return getBishopMoves(b, p);
+            case ROOK:
+                return getRookMoves(b, p);
+            case QUEEN:
+                return getQueenMoves(b, p);
+            case KING:
+                return getKingMoves(b, p);
+        }
     }
 
     private static ArrayList<Move> getPawnMoves(Board b, Point p){
@@ -169,7 +176,7 @@ public class MoveGenerator {
             boolean valid = true;
             for (int i=1; i<p.x; i++){
                 Piece piece = b.mailbox_Get(i, row).holding;
-                if (piece != null && piece.type!=Type.PASSANT){valid=false; break;}
+                if (piece != null && piece.type!=ChessType.PASSANT){valid=false; break;}
             }
             if (valid){moves[0]=new Move(p, leftRook, 2);}
         }
@@ -186,5 +193,7 @@ public class MoveGenerator {
     }
 
 
-
+    public static ArrayList<Move> getPossibleMoves(Board b, Point p) {
+        return getPossibleMoves(b, p.x, p.y);
+    }
 }

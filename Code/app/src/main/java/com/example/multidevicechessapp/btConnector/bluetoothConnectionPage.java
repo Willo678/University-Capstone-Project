@@ -231,7 +231,7 @@ public class bluetoothConnectionPage extends AppCompatActivity {
         if (device != null) {
             app.setBtConnection(device);
             //showDialogue("Successful connection", "Connection made!");
-            startActivity(new Intent(bluetoothConnectionPage.this, com.example.multidevicechessapp.multiplayerGame.btConnTest.class));
+            startActivity(new Intent(bluetoothConnectionPage.this, com.example.multidevicechessapp.multiplayerGame.btChessGame.class));
         } else {Log.e("btConnectionPage - Success", "btDevice was null");}
     }
 }
