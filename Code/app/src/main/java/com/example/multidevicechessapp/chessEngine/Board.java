@@ -79,6 +79,7 @@ public class Board {
     public void pieceList_Set(int index, Piece p){pieceList.set(index, p);}
     public void pieceList_SetXY(int index, int x, int y){pieceList.get(index).setXY(x, y);}
     public void pieceList_SetType(int index, ChessType t){pieceList_Get(index).type = t;}
+    public void pieceList_EmptySpace(int index){pieceList.get(index).setXY(-1,-1);}
 
 
 
@@ -103,6 +104,7 @@ public class Board {
                  default:
                      start.holding.moved = true;
                      System.out.println("Moved to {" + (x2 + 1) + "," + (y2 + 1) + "}, originally occupied by: " + end.holding);
+                     pieceList_EmptySpace(end.holding.ID);
                      mailbox_SetPiece(x2, y2, start.holding);
                      pieceList_SetXY(start.holding.ID, x2, y2);
                      mailbox_EmptySpace(x1, y1);
@@ -110,6 +112,7 @@ public class Board {
                  case 1:
                      start.holding.moved = true;
                      System.out.println("Moved to {" + (x2 + 1) + "," + (y2 + 1) + "}, originally occupied by: " + end.holding);
+                     pieceList_EmptySpace(end.holding.ID);
                      mailbox_SetPiece(x2, y2, start.holding);
                      pieceList_SetXY(start.holding.ID, x2, y2);
                      mailbox_EmptySpace(x1, y1);
