@@ -28,6 +28,9 @@
             android:name=".multiplayerGame.btChessGame"
             android:exported="false" />
         <activity
+            android:name=".multiplayerGame.btChessGameTest"
+            android:exported="false" />
+        <activity
             android:name=".multiplayerGame.btConnTest"
             android:exported="true">
             <intent-filter>

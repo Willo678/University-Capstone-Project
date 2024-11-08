@@ -29,9 +29,10 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.example.multidevicechessapp.MainActivity;
 import com.example.multidevicechessapp.R;
 import com.example.multidevicechessapp.btApplication;
+import com.example.multidevicechessapp.multiplayerGame.btChessGame;
+import com.example.multidevicechessapp.multiplayerGame.btChessGameTest;
 
 import java.util.ArrayList;
 import java.util.UUID;
@@ -230,8 +231,7 @@ public class bluetoothConnectionPage extends AppCompatActivity {
         btApplication app = (btApplication) getApplication();
         if (device != null) {
             app.setBtConnection(device);
-            //showDialogue("Successful connection", "Connection made!");
-            startActivity(new Intent(bluetoothConnectionPage.this, com.example.multidevicechessapp.multiplayerGame.btChessGame.class));
+            startActivity(new Intent(bluetoothConnectionPage.this, btChessGame.class));
         } else {Log.e("btConnectionPage - Success", "btDevice was null");}
     }
 }

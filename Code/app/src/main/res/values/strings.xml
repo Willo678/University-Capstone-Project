@@ -7,4 +7,6 @@
 
     <string name="bt_hostButton">Host Match</string>
     <string name="bt_joinButton">Join Match</string>
+
+    <string name="chess_turnIndicator">My Turn</string>
 </resources>

@@ -2,14 +2,14 @@ package com.example.multidevicechessapp.multiplayerGame;
 
 import android.annotation.SuppressLint;
 import android.bluetooth.BluetoothDevice;
-import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.MotionEvent;
 import android.view.View;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.TableLayout;
-import android.widget.TableRow;
+import android.view.ViewGroup;
+import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
@@ -18,17 +18,16 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.example.multidevicechessapp.MainActivity;
 import com.example.multidevicechessapp.R;
 import com.example.multidevicechessapp.btApplication;
 import com.example.multidevicechessapp.chessEngine.Board;
 import com.example.multidevicechessapp.chessEngine.Move;
-import com.example.multidevicechessapp.chessEngine.MoveGenerator;
 import com.example.multidevicechessapp.chessEngine.Point;
 
-import org.w3c.dom.Text;
-
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 
 public class btChessGame extends AppCompatActivity {
 
@@ -37,17 +36,26 @@ public class btChessGame extends AppCompatActivity {
 
 
 
-    Board b = new Board();
-    TextView opponentInfo;
-    TableLayout chessDisplay;
-    Button makeMoveButton;
-    EditText inputField;
-    TextView movePreview;
 
+    TextView opponentInfo;
+    LinearLayout selfInfo;
+    ImageView boardDisplay;
+    ImageView boardSelection;
+    Map<Integer, ImageButton> boardPieces = new HashMap<>(32);
+
+
+
+
+    Board b = new Board();
     boolean isWhiteTurn = true;
+    int boardSize = 0;
+    int squareSize = 0;
+    int[] boardXY = new int[2];
     int inputMode = 0;
     Point start;
     ArrayList<Move> possibleMoves;
+
+
 
 
     @SuppressLint("MissingInflatedId")
@@ -65,79 +73,32 @@ public class btChessGame extends AppCompatActivity {
 
         app = (btApplication) getApplication();
         device = app.btDevice;
-
-
         b.init_Board();
 
-        opponentInfo = (TextView) findViewById(R.id.tmpOpponentInfo);
-        opponentInfo.setText(device.getAddress());
 
-        chessDisplay = (TableLayout) findViewById(R.id.ChessView);
+        opponentInfo = (TextView) findViewById(R.id.tmpOpponentInfo); opponentInfo.setText(device.getAddress());
+        selfInfo = (LinearLayout) findViewById(R.id.selfInfo);
 
+
+        boardDisplay = (ImageView) findViewById(R.id.boardImage);
+        boardSelection = (ImageView) findViewById(R.id.boardSelection); boardSelection.setVisibility(View.VISIBLE);
+
+
+        updateTurnDisplay();
         displayBoard();
 
-        makeMoveButton = (Button) findViewById(R.id.tmpMoveSubmit);
-        inputField = (EditText) findViewById(R.id.tmpMoveInput2);
-        movePreview = (TextView) findViewById(R.id.movePreview);
-
-        makeMoveButton.setOnClickListener(new View.OnClickListener(){
-            @Override
-            public void onClick(View v){
-                submitInput();
-            }
-        });
     }
 
 
-    @SuppressLint("SetTextI18n")
-    private void submitInput(){
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
 
-        String input = inputField.getText().toString();
-        inputField.setText("");
-        Log.i("Chess Input", input);
-        try {
-            assert(input.length()==2);
-            String c1 = input.substring(0, 1); String c2 = input.substring(1);
-            int i1 = Integer.parseInt(c1); int i2 = Integer.parseInt(c2);
-            Log.i("Chess Input Values", (i1 + ", " + i2));
-            assert(i1>0 && i1<9 && i2>0 && i2<9);
-        } catch (AssertionError e){
-            displayError("Error: input must be a two digit number, with each digit in range 1-8");
-            return;
-        }
+        boardSize = boardDisplay.getMeasuredWidth();
+        boardDisplay.getLocationOnScreen(boardXY);
+        squareSize = (int) ((boardSize/8));
+        boardSelection.setLayoutParams(new ViewGroup.LayoutParams(squareSize, squareSize));
 
-        if (inputMode==0) {
-            start = b.mailbox_Get(Integer.parseInt(input.substring(0,1)) - 1, Integer.valueOf(input.substring(1)) - 1);
-            if (start.holding==null || start.holding.isWhite()!=isWhiteTurn){
-                displayError("Error: select a piece of your colour");
-                return;
-            }
-            possibleMoves = MoveGenerator.getPossibleMoves(b, start);
-            if (possibleMoves.isEmpty()){
-                displayError("Error: No possible moves; enter another move");
-                return;
-            }
-            movePreview.setText("Available moves: " + possibleMoves);
-            inputMode = 1;
-        }
-        else if (inputMode==1) {
-            Point end = b.mailbox_Get(Integer.parseInt(input.substring(0,1)) - 1, Integer.valueOf(input.substring(1)) - 1);
-            int moveIndex = possibleMoves.indexOf(new Move(start, end));
-            if (moveIndex==-1){
-                displayError("Error: chosen destination is not within possible moves");
-                return;
-            }
-            Move m = possibleMoves.get(moveIndex);
-            if (!b.checkMoveLegal(m)){
-                b.makeMove(m);
-                isWhiteTurn=!isWhiteTurn;
-                inputField.setText((isWhiteTurn ? "White" : "Black") + " turn, enter start move");
-                displayBoard();
-            } else {
-                displayError("Error: illegal move");
-            }
-
-        }
 
 
 
@@ -145,50 +106,49 @@ public class btChessGame extends AppCompatActivity {
 
     }
 
-    private void displayError(String message){
-        inputMode = 0;
-        movePreview.setText(message);
-        inputField.setText((isWhiteTurn ? "White" : "Black") + " turn, enter start move");
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        Log.i("Touch Location", event.getX()+", "+event.getY());
+
+        int xSquare;
+        int ySquare;
+        if (boardSize!=0 && squareSize!=0){
+            if (event.getY()<boardXY[1] || event.getY()>(boardXY[1]+boardSize)){return super.onTouchEvent(event);}
+            xSquare = (int) (event.getX()-boardXY[0])/squareSize;
+            ySquare = (int) (event.getY()-boardXY[1])/squareSize;
+
+
+            Log.i("Click Square", ("{"+xSquare+","+ySquare+"}"));
+
+
+            inputEvent(xSquare, ySquare);
+        }
+
+        return super.onTouchEvent(event);
+    }
+
+    private void updateTurnDisplay(){
+        TextView opponentIndicator = (TextView) findViewById(R.id.opponent_turnIndicator);
+        TextView selfIndicator = (TextView) findViewById(R.id.self_turnIndicator);
+
+        int g = View.GONE;
+        int v = View.VISIBLE;
+
+        opponentIndicator.setVisibility((isWhiteTurn) ? g : v);
+        selfIndicator.setVisibility((isWhiteTurn) ? v : g);
+
     }
 
 
     private void displayBoard(){
 
-        int textSize = 8;
 
-        chessDisplay.removeAllViews();
+    }
 
-        for (int y=0; y<8; y++){
-            TableRow row = new TableRow(this);
-            for (int x=0; x<9; x++){
-                String t = "";
-                TextView text = new TextView(this);
-                if (x==0){t = (8-y) + " |   ";}
-                else {
-                    t = b.mailbox_Get(x-1, 7-y).printPiece();
-                    t = String.format("%10s", t);
-                }
-                text.setText(t);
-                text.setTextSize(textSize);
-                row.addView(text);
-            }
-            chessDisplay.addView(row);
-        }
 
-        TableRow headerRow = new TableRow(this);
-        for (int i=0; i<9; i++) {
-            String t = "";
-            TextView text = new TextView(this);
-            if (i>0){
-                t = (Integer.toString(i));
-                while (t.length()<10){t = " "+t+" ";}
-            }
-            text.setText(t);
-            text.setTextSize(textSize);
-            headerRow.addView(text);
-        }
-        chessDisplay.addView(headerRow);
-
+    private void inputEvent(int xSquare, int ySquare){
+        boardSelection.setX(boardXY[0]+(squareSize*(xSquare)));
+        boardSelection.setY(boardXY[1]+(squareSize*(ySquare)));
     }
 
 }
