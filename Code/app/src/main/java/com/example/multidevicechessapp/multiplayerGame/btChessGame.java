@@ -22,6 +22,7 @@ import com.example.multidevicechessapp.R;
 import com.example.multidevicechessapp.btApplication;
 import com.example.multidevicechessapp.chessEngine.Board;
 import com.example.multidevicechessapp.chessEngine.Move;
+import com.example.multidevicechessapp.chessEngine.MoveGenerator;
 import com.example.multidevicechessapp.chessEngine.Point;
 
 import org.w3c.dom.Text;
@@ -53,7 +54,7 @@ public class btChessGame extends AppCompatActivity {
     int boardSize = 0;
     int squareSize = 0;
     int[] boardXY = new int[2];
-    int inputMode = 0;
+    boolean selectingSelf = true;
     Point start;
     ArrayList<Move> possibleMoves;
 
@@ -83,10 +84,7 @@ public class btChessGame extends AppCompatActivity {
 
 
         boardDisplay = (ImageView) findViewById(R.id.boardImage);
-        boardSelection = (ImageView) findViewById(R.id.boardSelection); boardSelection.setVisibility(View.VISIBLE);
-
-
-        updateTurnDisplay();
+        boardSelection = (ImageView) findViewById(R.id.boardSelection);
 
 
     }
@@ -101,27 +99,20 @@ public class btChessGame extends AppCompatActivity {
         squareSize = (int) ((boardSize/8));
         boardSelection.setLayoutParams(new ViewGroup.LayoutParams(squareSize, squareSize));
 
-
+        updateTurnDisplay();
         displayBoard();
     }
 
+
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-        Log.i("Touch Location", event.getX()+", "+event.getY());
 
-        int xSquare;
-        int ySquare;
-        if (boardSize!=0 && squareSize!=0){
+        if (boardSize!=0 && squareSize!=0 && event.getAction()==MotionEvent.ACTION_DOWN){
             if (event.getY()<boardXY[1] || event.getY()>(boardXY[1]+boardSize)){return super.onTouchEvent(event);}
-            xSquare = (int) (event.getX()-boardXY[0])/squareSize;
-            ySquare = (int) (event.getY()-boardXY[1])/squareSize;
-
-
-            Log.i("Click Square", ("{"+xSquare+","+ySquare+"}"));
-
+            int xSquare = (int) (event.getX()-boardXY[0])/squareSize;
+            int ySquare = (int) (event.getY()-boardXY[1])/squareSize;
 
             inputEvent(xSquare, ySquare);
-            displayBoard();
         }
 
         return super.onTouchEvent(event);
@@ -196,8 +187,43 @@ public class btChessGame extends AppCompatActivity {
 
 
     private void inputEvent(int xSquare, int ySquare){
-        boardSelection.setX(boardXY[0]+(squareSize*(xSquare)));
-        boardSelection.setY(boardXY[1]+(squareSize*(ySquare)));
+
+        Log.i("MoveInfo", "WhiteTurn: "+isWhiteTurn + ", selectingSelf: " + selectingSelf);
+
+
+        int x = xSquare;
+        int y = 7-ySquare;
+        Log.i("Square", x+":"+y);
+
+        Point p = b.mailbox_Get(x, y);
+        boolean isSelfSelection = true;
+        if (p.holding == null || p.holding.isWhite()!= isWhiteTurn){isSelfSelection=false;}
+
+            if (isSelfSelection == selectingSelf) {
+                Log.i("Debugging click", "correct piece selected");
+                boardSelection.setX(boardXY[0] + (squareSize * (xSquare)));
+                boardSelection.setY(boardXY[1] + (squareSize * (ySquare)));
+                boardSelection.setVisibility(View.VISIBLE);
+
+                if (selectingSelf) {
+                    start = p;
+                    possibleMoves = MoveGenerator.getPossibleMoves(b, x, y);
+                    selectingSelf = false;
+                } else {
+                    int moveIndex = possibleMoves.indexOf(new Move(start, p));
+                    if (moveIndex!=-1){
+                        b.makeMove(possibleMoves.get(moveIndex));
+                        selectingSelf = true;
+                        isWhiteTurn = !isWhiteTurn;
+                    } else {selectingSelf = true;}
+                }
+            } else {
+                boardSelection.setVisibility(View.GONE);
+            }
+
+
+        updateTurnDisplay();
+        displayBoard();
     }
 
 }

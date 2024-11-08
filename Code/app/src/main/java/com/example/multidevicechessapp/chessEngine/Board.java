@@ -104,7 +104,7 @@ public class Board {
                  default:
                      start.holding.moved = true;
                      System.out.println("Moved to {" + (x2 + 1) + "," + (y2 + 1) + "}, originally occupied by: " + end.holding);
-                     pieceList_EmptySpace(end.holding.ID);
+                     if (end.holding!=null){pieceList_EmptySpace(end.holding.ID);}
                      mailbox_SetPiece(x2, y2, start.holding);
                      pieceList_SetXY(start.holding.ID, x2, y2);
                      mailbox_EmptySpace(x1, y1);
@@ -112,7 +112,7 @@ public class Board {
                  case 1:
                      start.holding.moved = true;
                      System.out.println("Moved to {" + (x2 + 1) + "," + (y2 + 1) + "}, originally occupied by: " + end.holding);
-                     pieceList_EmptySpace(end.holding.ID);
+                     if (end.holding!=null){pieceList_EmptySpace(end.holding.ID);}
                      mailbox_SetPiece(x2, y2, start.holding);
                      pieceList_SetXY(start.holding.ID, x2, y2);
                      mailbox_EmptySpace(x1, y1);
