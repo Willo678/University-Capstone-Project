@@ -29,6 +29,7 @@ import org.w3c.dom.Text;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -45,6 +46,7 @@ public class btChessGame extends AppCompatActivity {
     ImageView boardDisplay;
     ImageView boardSelection;
     Map<Integer, ImageView> boardPieces = new HashMap<>(32);
+    ArrayList<ImageView> boardMoves = new ArrayList<>();
 
 
 
@@ -186,6 +188,35 @@ public class btChessGame extends AppCompatActivity {
     }
 
 
+
+    private void displayMoves(){
+
+        if (boardMoves.isEmpty()){
+            for (int i=0; i<32; i++){
+                boardMoves.add(new ImageView(this));
+                this.addContentView(boardMoves.get(i), new ViewGroup.LayoutParams(squareSize, squareSize));
+                boardMoves.get(i).setImageResource(R.drawable.possiblemove_0);
+            }
+        }
+
+        for (ImageView v : boardMoves){
+            v.setVisibility(View.GONE);
+        }
+
+        if (!selectingSelf) {
+            for (int i=0; i<possibleMoves.size(); i++){
+
+                Move m = possibleMoves.get(i);
+                boardMoves.get(i).setX(boardXY[0] + (squareSize * (m.end.x)));
+                boardMoves.get(i).setY(boardXY[1] + (squareSize * (7-m.end.y)));
+                boardMoves.get(i).setVisibility(View.VISIBLE);
+            }
+        }
+
+
+    }
+
+
     private void inputEvent(int xSquare, int ySquare){
 
         Log.i("MoveInfo", "WhiteTurn: "+isWhiteTurn + ", selectingSelf: " + selectingSelf);
@@ -207,19 +238,24 @@ public class btChessGame extends AppCompatActivity {
 
                 if (selectingSelf) {
                     start = p;
-                    possibleMoves = MoveGenerator.getPossibleMoves(b, x, y);
-                    selectingSelf = false;
+                    possibleMoves = MoveGenerator.getPossibleLegalMoves(b, x, y);
+                    if (!possibleMoves.isEmpty()) {
+                        selectingSelf = false;
+                    }
                 } else {
                     int moveIndex = possibleMoves.indexOf(new Move(start, p));
                     if (moveIndex!=-1){
                         b.makeMove(possibleMoves.get(moveIndex));
-                        selectingSelf = true;
                         isWhiteTurn = !isWhiteTurn;
-                    } else {selectingSelf = true;}
+                    }
+                    selectingSelf = true;
                 }
             } else {
                 boardSelection.setVisibility(View.GONE);
+                selectingSelf = true;
+                possibleMoves = new ArrayList<>();
             }
+        displayMoves();
 
 
         updateTurnDisplay();

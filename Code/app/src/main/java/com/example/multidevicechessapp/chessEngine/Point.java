@@ -1,8 +1,8 @@
 package com.example.multidevicechessapp.chessEngine;
 
 public class Point {
-    protected int x;
-    protected int y;
+    public int x;
+    public int y;
 
     public Piece holding = null;
 

@@ -196,4 +196,24 @@ public class MoveGenerator {
     public static ArrayList<Move> getPossibleMoves(Board b, Point p) {
         return getPossibleMoves(b, p.x, p.y);
     }
+
+    public static ArrayList<Move> getPossibleLegalMoves(Board b, int x, int y) {
+        ArrayList<Move> legalMoves = new ArrayList<>();
+        for (Move m : getPossibleMoves(b, x, y)){
+            if (b.checkMoveLegal(m)){
+                legalMoves.add(m);
+            }
+        }
+        return legalMoves;
+    }
+
+    public static ArrayList<Move> getPossibleLegalMoves(Board b, Point p) {
+        ArrayList<Move> legalMoves = new ArrayList<>();
+        for (Move m : getPossibleMoves(b, p.x, p.y)){
+            if (b.checkMoveLegal(m)){
+                legalMoves.add(m);
+            }
+        }
+        return legalMoves;
+    }
 }

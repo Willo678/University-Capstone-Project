@@ -1,8 +1,8 @@
 package com.example.multidevicechessapp.chessEngine;
 
 public class Move {
-    Point start;
-    Point end;
+    public Point start;
+    public Point end;
 
     int moveType; //0=normal, 1=passant, 2=castling
 

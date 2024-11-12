@@ -69,8 +69,8 @@ public class Board {
     //Getters and setters for mailbox
     public Point mailbox_Get(int x, int y){if (x<8 && x>=0 && y<8 && y>=0) {return mailbox.get(x + (8*y));} else{ return null;}}
     public void mailbox_Set(int x, int y, Point p){mailbox.set((x+(8*y)), p);}
-    public void mailbox_SetPiece(int x, int y, Piece p){p.setXY(x, y); mailbox_Get(x, y).holding = p; }
-    public void mailbox_SetPiece(Piece p){mailbox_Get(p.x, p.y).holding = p;}
+    public void mailbox_SetPiece(int x, int y, Piece p){if (x<8 && x>=0 && y<8 && y>=0) {p.setXY(x, y); mailbox_Get(x, y).holding = p; }}
+    public void mailbox_SetPiece(Piece p){if (p!=null){mailbox_SetPiece(p.x, p.y, p);}}
     public void mailbox_SetType(int x, int y, ChessType t){mailbox_Get(x,y).setType(t);}
     public void mailbox_EmptySpace(int x, int y){mailbox_Get(x,y).holding = null;}
 
@@ -156,7 +156,7 @@ public class Board {
         boolean isWhite = m.start.holding.isWhite();
         Board testBoard = new Board(this);
         testBoard.makeMove(m);
-        return testBoard.isChecked(isWhite);
+        return !testBoard.isChecked(isWhite);
     }
 
     private void promotePawn(Point p, ChessType t){
