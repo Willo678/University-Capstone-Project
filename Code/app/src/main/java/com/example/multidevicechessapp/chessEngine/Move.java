@@ -4,7 +4,7 @@ public class Move {
     public Point start;
     public Point end;
 
-    int moveType; //0=normal, 1=passant, 2=castling
+    public int moveType; //0=normal, 1=passant, 2=castling
 
     public Move(Point p1, Point p2){
         start = p1;

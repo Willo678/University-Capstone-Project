@@ -33,8 +33,8 @@ public class MoveGenerator {
 
         Point leftTake = b.mailbox_Get(p.x-1, p.y+modifier); if (leftTake!=null && leftTake.canTake(isWhite)){moves.add(new Move(p, leftTake));}
         Point rightTake = b.mailbox_Get(p.x+1, p.y+modifier); if (rightTake!=null && rightTake.canTake(isWhite)){moves.add(new Move(p, rightTake));}
-        Point forward1 = b.mailbox_Get(p.x, p.y+modifier); if (forward1 != null && forward1.canMoveTo(isWhite)){moves.add(new Move(p, forward1));}
-        Point forward2 = b.mailbox_Get(p.x, p.y+(modifier*2)); if (forward1 != null && forward2 != null && forward1.canMoveTo(isWhite) && forward2.canMoveTo(isWhite) && !p.holding.moved){moves.add(new Move(p, forward2, 1));}
+        Point forward1 = b.mailbox_Get(p.x, p.y+modifier); if (forward1 != null && !forward1.blocking()){moves.add(new Move(p, forward1));}
+        Point forward2 = b.mailbox_Get(p.x, p.y+(modifier*2)); if (forward1 != null && forward2 != null && !forward1.blocking() && !forward2.blocking() && !p.holding.moved){moves.add(new Move(p, forward2, 1));}
 
 
         return moves;

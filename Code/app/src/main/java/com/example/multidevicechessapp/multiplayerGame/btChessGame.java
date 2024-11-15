@@ -1,13 +1,12 @@
 package com.example.multidevicechessapp.multiplayerGame;
 
 import android.annotation.SuppressLint;
-import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothSocket;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -25,28 +24,36 @@ import com.example.multidevicechessapp.chessEngine.Move;
 import com.example.multidevicechessapp.chessEngine.MoveGenerator;
 import com.example.multidevicechessapp.chessEngine.Point;
 
-import org.w3c.dom.Text;
-
+import java.io.PrintWriter;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Scanner;
 
 public class btChessGame extends AppCompatActivity {
 
     btApplication app;
-    BluetoothDevice device;
+    BluetoothSocket socket;
+    Thread commThread = new Thread(new btThread());
 
 
 
+    // Info follows format:
+    // Name, isHost, isWhite, etc.
+    boolean playingAsWhite = true;
+    String[] selfInfo = new String[10];
+    String[] opponentInfo = new String[10];
 
-    TextView opponentInfo;
-    LinearLayout selfInfo;
+
+
+    TextView opponentInfoView;
+    LinearLayout selfInfoView;
     ImageView boardDisplay;
     ImageView boardSelection;
     Map<Integer, ImageView> boardPieces = new HashMap<>(32);
     ArrayList<ImageView> boardMoves = new ArrayList<>();
+
 
 
 
@@ -75,14 +82,20 @@ public class btChessGame extends AppCompatActivity {
             return insets;
         });
 
-
         app = (btApplication) getApplication();
-        device = app.btDevice;
+        socket = app.getBtConnection();
         b.init_Board();
 
+        selfInfo = new String[] {
+                app.username,
+                String.valueOf(app.isHost),
+                String.valueOf(app.isHost)
+        };
 
-        opponentInfo = (TextView) findViewById(R.id.tmpOpponentInfo); opponentInfo.setText(device.getAddress());
-        selfInfo = (LinearLayout) findViewById(R.id.selfInfo);
+
+
+        opponentInfoView = (TextView) findViewById(R.id.tmpOpponentInfo); opponentInfoView.setText(socket.getRemoteDevice().getAddress());
+        selfInfoView = (LinearLayout) findViewById(R.id.selfInfo);
 
 
         boardDisplay = (ImageView) findViewById(R.id.boardImage);
@@ -100,6 +113,11 @@ public class btChessGame extends AppCompatActivity {
         boardDisplay.getLocationOnScreen(boardXY);
         squareSize = (int) ((boardSize/8));
         boardSelection.setLayoutParams(new ViewGroup.LayoutParams(squareSize, squareSize));
+
+        Log.i("Starting Thread", "Starting");
+        commThread.start();
+        Log.i("Starting Thread", "Started");
+
 
         updateTurnDisplay();
         displayBoard();
@@ -127,8 +145,8 @@ public class btChessGame extends AppCompatActivity {
         int g = View.GONE;
         int v = View.VISIBLE;
 
-        opponentIndicator.setVisibility((isWhiteTurn) ? g : v);
-        selfIndicator.setVisibility((isWhiteTurn) ? v : g);
+        opponentIndicator.setVisibility((isWhiteTurn==playingAsWhite) ? g : v);
+        selfIndicator.setVisibility((isWhiteTurn==playingAsWhite) ? v : g);
 
     }
 
@@ -179,7 +197,7 @@ public class btChessGame extends AppCompatActivity {
 
 
             boardPieces.get(i).setX(boardXY[0]+(squareSize*(x)));
-            boardPieces.get(i).setY(boardXY[1]+(squareSize*(7-y)));
+            boardPieces.get(i).setY(boardXY[1]+(squareSize*((playingAsWhite) ? 7-y : y)));
             boardPieces.get(i).bringToFront();
             boardPieces.get(i).setVisibility(View.VISIBLE);
 
@@ -208,7 +226,7 @@ public class btChessGame extends AppCompatActivity {
 
                 Move m = possibleMoves.get(i);
                 boardMoves.get(i).setX(boardXY[0] + (squareSize * (m.end.x)));
-                boardMoves.get(i).setY(boardXY[1] + (squareSize * (7-m.end.y)));
+                boardMoves.get(i).setY(boardXY[1] + (squareSize * ((playingAsWhite) ? 7-m.end.y : m.end.y)));
                 boardMoves.get(i).setVisibility(View.VISIBLE);
             }
         }
@@ -219,19 +237,16 @@ public class btChessGame extends AppCompatActivity {
 
     private void inputEvent(int xSquare, int ySquare){
 
-        Log.i("MoveInfo", "WhiteTurn: "+isWhiteTurn + ", selectingSelf: " + selectingSelf);
-
 
         int x = xSquare;
-        int y = 7-ySquare;
-        Log.i("Square", x+":"+y);
+        int y = (playingAsWhite) ? 7-ySquare : ySquare;
 
         Point p = b.mailbox_Get(x, y);
         boolean isSelfSelection = true;
         if (p.holding == null || p.holding.isWhite()!= isWhiteTurn){isSelfSelection=false;}
 
             if (isSelfSelection == selectingSelf) {
-                Log.i("Debugging click", "correct piece selected");
+
                 boardSelection.setX(boardXY[0] + (squareSize * (xSquare)));
                 boardSelection.setY(boardXY[1] + (squareSize * (ySquare)));
                 boardSelection.setVisibility(View.VISIBLE);
@@ -262,4 +277,73 @@ public class btChessGame extends AppCompatActivity {
         displayBoard();
     }
 
+    public void updateInfo(){
+        Log.i("Updating info", opponentInfo[1]);
+        if (Objects.equals(opponentInfo[1], String.valueOf(true))){
+            Log.i("Updating info", "Changed playingAsWhite to: " + opponentInfo[2]);
+            playingAsWhite = !Boolean.parseBoolean(opponentInfo[2]);
+        }
+    }
+
+
+
+    private class btThread implements Runnable{
+
+        public btThread(){}
+
+
+        public void run() {
+
+            Log.i("Debugging", "1");
+
+            try (Scanner reader = new Scanner(socket.getInputStream());
+                 PrintWriter writer = new PrintWriter(socket.getOutputStream(), true))
+            {
+                Log.i("Debugging", "2");
+                try {
+                    Log.i("Debugging", "3");
+                    for (String s : selfInfo){
+                        writer.println(s);
+                        Log.i("Debugging", "3.05");
+                    }
+                    Log.i("Debugging", "3.1");
+                    ArrayList<String> tmpInfo = new ArrayList<>();
+                    for (String s : selfInfo) {
+                        tmpInfo.add(reader.nextLine());
+                    }
+                    Log.i("Debugging", "3.2");
+                    opponentInfo = tmpInfo.toArray(new String[0]);
+
+
+                    updateInfo();
+                    displayBoard();
+
+                    Log.i("Debugging", "4");
+                    while (!Thread.currentThread().isInterrupted()){
+
+
+
+
+
+
+                    }
+                    Log.i("Debugging", "5");
+                } catch (Exception e) {
+                    writer.println("ERROR "+ e.getMessage());
+                }
+            } catch (Exception e){
+                Log.e("Bluetooth Thread", e.toString());}
+            finally {
+                Log.i("Bluetooth Thread", "Thread ended");
+            }
+        }
+
+
+    }
+
+
+
+
+
 }
+

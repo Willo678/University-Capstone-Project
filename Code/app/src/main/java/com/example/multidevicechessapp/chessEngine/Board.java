@@ -95,8 +95,7 @@ public class Board {
 
              if (passant!=null){
                  if (passant[0].holding.type == ChessType.PASSANT) {passant[0].holding = null;}
-                 else if (passant[0].holding.isWhite()==isWhite);
-                 else {passant[1].holding = null;}
+                 else if (passant[0].holding.isWhite()==isWhite) {mailbox_EmptySpace(passant[1].x, passant[1].y);}
                  passant=null;
              }
 
@@ -165,9 +164,7 @@ public class Board {
         promotionList.add(p.holding.ID);
     }
 
-    public boolean isLegalState(){
-        return !(isChecked(true) || isChecked(false));
-    }
+
 
     public boolean isChecked(boolean isWhite){
         Piece king = pieceList_Get((isWhite) ? 0 : 16);

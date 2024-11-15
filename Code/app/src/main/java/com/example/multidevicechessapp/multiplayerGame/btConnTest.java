@@ -2,6 +2,7 @@ package com.example.multidevicechessapp.multiplayerGame;
 
 import android.annotation.SuppressLint;
 import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothSocket;
 import android.os.Bundle;
 import android.widget.TextView;
 
@@ -14,13 +15,11 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.multidevicechessapp.R;
 import com.example.multidevicechessapp.btApplication;
 
-import org.w3c.dom.Text;
-
 public class btConnTest extends AppCompatActivity {
 
     TextView text;
     btApplication app;
-    BluetoothDevice device;
+    BluetoothSocket device;
 
     @SuppressLint("MissingPermission")
     @Override
@@ -36,8 +35,9 @@ public class btConnTest extends AppCompatActivity {
 
         text = (TextView) findViewById(R.id.test_conn);
         app = (btApplication) getApplication();
-        device = app.btDevice;
+        device = app.getBtConnection();
 
-        text.setText(device.getAddress());
+
+        text.setText(device.getRemoteDevice().getAddress());
     }
 }

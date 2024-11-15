@@ -11,14 +11,14 @@ import java.io.IOException;
 public class ConnectBluetoothThread extends Thread implements btThread {
 
     private final BluetoothDevice device;
-    private final BluetoothSocket socket;
+    private final BluetoothSocket btClientSocket;
 
     private final BluetoothAdapter btAdapter;
     private final bluetoothConnectionPage hostProcess;
 
     private final String TAG = "Bluetooth Client";
 
-    public BluetoothDevice connection;
+    public BluetoothSocket connection;
 
     @SuppressLint("MissingPermission")
     public ConnectBluetoothThread(bluetoothConnectionPage hostProcess, BluetoothDevice device){
@@ -31,7 +31,7 @@ public class ConnectBluetoothThread extends Thread implements btThread {
         } catch (IOException e) {
             Log.e(TAG, "Error creating Bluetooth Socket");
         }
-        socket = tmp;
+        btClientSocket = tmp;
     }
 
     @SuppressLint("MissingPermission")
@@ -40,15 +40,15 @@ public class ConnectBluetoothThread extends Thread implements btThread {
         btAdapter.cancelDiscovery();
 
         try {
-            socket.connect();
+            btClientSocket.connect();
         } catch (IOException e) {
             Log.e(TAG, "Connection Failed");
             try {
-                socket.close();
+                btClientSocket.close();
             } catch (IOException e2) {Log.e(TAG, "Failed to close socket");}
         }
         Log.i(TAG, "CONNECTED?");
-        connection = socket.getRemoteDevice();
+        connection = btClientSocket;
         hostProcess.successfulConnection(connection);
 
     }
@@ -56,7 +56,8 @@ public class ConnectBluetoothThread extends Thread implements btThread {
     @Override
     public void cancel() {
         try {
-            socket.close();
-        } catch (IOException e) {Log.e(TAG, "Failed to close socket on 'cancel()'");}
+            btClientSocket.close();
+            Log.i(TAG, "Closed clientSocket");
+        } catch (IOException e) {Log.e(TAG, "Failed to close client socket on 'cancel()'");}
     }
 }

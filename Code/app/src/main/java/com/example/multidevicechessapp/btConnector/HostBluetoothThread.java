@@ -9,11 +9,14 @@ import android.bluetooth.BluetoothServerSocket;
 import android.bluetooth.BluetoothSocket;
 import android.util.Log;
 
+import com.example.multidevicechessapp.btApplication;
+
 import java.io.IOException;
 
 
 public class HostBluetoothThread extends Thread implements btThread {
 
+    btApplication app;
     private final bluetoothConnectionPage hostProcess;
 
     private final BluetoothServerSocket btServerSocket;
@@ -21,12 +24,13 @@ public class HostBluetoothThread extends Thread implements btThread {
 
     public boolean active = false;
 
-    public BluetoothDevice connection;
+    public BluetoothSocket connection;
 
     @SuppressLint("MissingPermission")
     public HostBluetoothThread(bluetoothConnectionPage hostProcess){ //Sets up bluetooth server socket
         this.hostProcess = hostProcess;
         BluetoothServerSocket tmp = null;
+        app = (btApplication) hostProcess.getApplication();
         try {
             tmp = hostProcess.btAdapter.listenUsingRfcommWithServiceRecord(("Chess Host"), hostProcess.uuid);
             Log.i(TAG, tmp.toString());
@@ -64,9 +68,8 @@ public class HostBluetoothThread extends Thread implements btThread {
             if (socket!=null){
                 //Manage connection
                 Log.i(TAG, "Successfully connected maybe?");
-                hostProcess.successfulConnection(socket.getRemoteDevice());
-                cancel();
-                break;
+                connection = socket;
+                hostProcess.successfulConnection(connection);
             }
         }
     }
@@ -75,9 +78,9 @@ public class HostBluetoothThread extends Thread implements btThread {
         try {
             active = false;
             btServerSocket.close();
+            Log.i(TAG, "Closed serverSocket");
         } catch (IOException e){
-            Log.e(TAG, "Could not close the connect socket", e);
+            Log.e(TAG, "Failed to close host socket on 'cancel()'", e);
         }
-        Log.i(TAG, ("Active:" + active + ", closed"));
     }
 }

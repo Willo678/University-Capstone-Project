@@ -6,6 +6,7 @@ import android.app.AlertDialog;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothManager;
+import android.bluetooth.BluetoothSocket;
 import android.companion.AssociationInfo;
 import android.companion.AssociationRequest;
 import android.companion.BluetoothDeviceFilter;
@@ -32,7 +33,6 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.multidevicechessapp.R;
 import com.example.multidevicechessapp.btApplication;
 import com.example.multidevicechessapp.multiplayerGame.btChessGame;
-import com.example.multidevicechessapp.multiplayerGame.btChessGameTest;
 
 import java.util.ArrayList;
 import java.util.UUID;
@@ -40,6 +40,8 @@ import java.util.concurrent.Executor;
 import java.util.regex.Pattern;
 
 public class bluetoothConnectionPage extends AppCompatActivity {
+
+    private btApplication app;
 
     private final bluetoothConnectionPage self = this;
     private Button hostButton;
@@ -73,6 +75,7 @@ public class bluetoothConnectionPage extends AppCompatActivity {
         btManager = getSystemService(BluetoothManager.class);
         btAdapter = btManager.getAdapter();
 
+        app = (btApplication) getApplication();
 
         //Device does not support Bluetooth
         if (btAdapter == null) {
@@ -129,12 +132,17 @@ public class bluetoothConnectionPage extends AppCompatActivity {
         clientButton.setPressed(false);
 
         if (btMode == 1) {
+            app.username = "Host";
+            app.isHost = true;
             loadingDisplay.setVisibility(View.VISIBLE);
             loadingText.setText("Hosting, waiting for client");
             hostButton.setPressed(true);
             bt_Host();
             Log.i("Bluetooth Visibility", String.valueOf(btAdapter.isEnabled()));
+
         } else if (btMode == 2) {
+            app.username = "Client";
+            app.isHost = false;
             loadingDisplay.setVisibility(View.VISIBLE);
             loadingText.setText("Searching for a match");
             clientButton.setPressed(true);
@@ -227,10 +235,9 @@ public class bluetoothConnectionPage extends AppCompatActivity {
     public void successfulConnection(btThread bt){
         successfulConnection(bt.connection);
     }
-    public void successfulConnection(BluetoothDevice device) {
-        btApplication app = (btApplication) getApplication();
-        if (device != null) {
-            app.setBtConnection(device);
+    public void successfulConnection(BluetoothSocket socket) {
+        if (socket != null) {
+            app.setBtConnection(socket);
             startActivity(new Intent(bluetoothConnectionPage.this, btChessGame.class));
         } else {Log.e("btConnectionPage - Success", "btDevice was null");}
     }
