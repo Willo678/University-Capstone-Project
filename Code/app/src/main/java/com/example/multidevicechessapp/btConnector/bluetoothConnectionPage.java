@@ -55,7 +55,7 @@ public class bluetoothConnectionPage extends AppCompatActivity {
     protected BluetoothAdapter btAdapter;
     protected static UUID uuid = UUID.fromString("fa87c0d0-afac-11de-8a39-0800200c9a66");
 
-    private ArrayList<btThread> threadList = new ArrayList<>();
+    private btThread thread;
 
 
     public int btMode = 0;
@@ -168,9 +168,11 @@ public class bluetoothConnectionPage extends AppCompatActivity {
 
 
     private void bt_Host(){
-        int index = threadList.size();
-        threadList.add(new HostBluetoothThread(self));
-        threadList.get(index).start();
+        try {
+            thread.cancel();
+        } catch (Exception e){Log.i("Error closing thread", e.getMessage());}
+        thread = new HostBluetoothThread(self);
+        thread.start();
     }
 
     @SuppressLint("NewApi")
@@ -210,9 +212,11 @@ public class bluetoothConnectionPage extends AppCompatActivity {
                 // An association is created.
                 BluetoothDevice btD = associationInfo.getAssociatedDevice().getBluetoothDevice();
                 killallThreads();
-                int index = threadList.size();
-                threadList.add(new ConnectBluetoothThread(self, btD));
-                threadList.get(index).start();
+                try {
+                    thread.cancel();
+                } catch (Exception e){Log.i("Error closing thread", e.getMessage());}
+                thread = new ConnectBluetoothThread(self, btD);
+                thread.start();
             }
 
             @Override
@@ -225,10 +229,10 @@ public class bluetoothConnectionPage extends AppCompatActivity {
     }
 
     private void killallThreads(){
-        for (btThread t : threadList){
-            t.cancel();
-        }
-        threadList = new ArrayList<>();
+        try {
+            thread.cancel();
+        } catch (Exception e){Log.i("Error closing thread", e.getMessage());}
+        thread = null;
     }
 
     //to be called by a thread upon successful creation and takes an instance of the socket

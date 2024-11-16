@@ -41,16 +41,15 @@ public class ConnectBluetoothThread extends Thread implements btThread {
 
         try {
             btClientSocket.connect();
+            Log.i(TAG, "CONNECTED?");
+            connection = btClientSocket;
+            hostProcess.successfulConnection(connection);
         } catch (IOException e) {
             Log.e(TAG, "Connection Failed");
             try {
                 btClientSocket.close();
             } catch (IOException e2) {Log.e(TAG, "Failed to close socket");}
         }
-        Log.i(TAG, "CONNECTED?");
-        connection = btClientSocket;
-        hostProcess.successfulConnection(connection);
-
     }
 
     @Override
