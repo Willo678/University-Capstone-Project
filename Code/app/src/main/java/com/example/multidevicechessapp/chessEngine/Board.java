@@ -83,11 +83,17 @@ public class Board {
 
 
 
-    public void makeMove(int x1, int y1, int x2, int y2, int moveType){
+    public String makeMove(int x1, int y1, int x2, int y2, int moveType){
          Point start = mailbox_Get(x1, y1);
          Point end = mailbox_Get(x2, y2);
 
-         if (start==null || start.holding == null){System.out.println("Invalid move start position {"+(x1+1)+","+(y1+1)+"}"); return;}
+         String returnVal = "";
+         if (end.holding!=null){
+             returnVal+= (end.holding.isWhite()) ? "W " : "B ";
+             returnVal+=end.holding.type.toString();
+         }
+
+         if (start==null || start.holding == null){System.out.println("Invalid move start position {"+(x1+1)+","+(y1+1)+"}"); return "";}
 
          boolean isWhite = start.holding.isWhite();
 
@@ -139,6 +145,7 @@ public class Board {
                 promotePawn(end, ChessType.QUEEN); //In app, add option to choose between knight or queen
              }
          }
+         return returnVal;
     }
 
     public void makeMove(Point p1, Point p2, int moveType){

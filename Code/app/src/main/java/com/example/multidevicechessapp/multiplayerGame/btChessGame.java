@@ -2,6 +2,7 @@ package com.example.multidevicechessapp.multiplayerGame;
 
 import android.annotation.SuppressLint;
 import android.bluetooth.BluetoothSocket;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.MotionEvent;
@@ -13,6 +14,8 @@ import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.constraintlayout.widget.ConstraintLayout;
+import androidx.constraintlayout.widget.ConstraintSet;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -59,10 +62,11 @@ public class btChessGame extends AppCompatActivity {
 
 
 
-    TextView opponentInfoView;
-    LinearLayout selfInfoView;
+    ConstraintLayout opponentInfoView;
+    ConstraintLayout selfInfoView;
     ImageView opponentImage;
     ImageView selfImage;
+    Map<String, Integer> takenPieces = new HashMap<>();
 
 
 
@@ -107,8 +111,8 @@ public class btChessGame extends AppCompatActivity {
 
 
 
-        opponentInfoView = (TextView) findViewById(R.id.tmpOpponentInfo); opponentInfoView.setText(socket.getRemoteDevice().getAddress());
-        selfInfoView = (LinearLayout) findViewById(R.id.selfInfo);
+        opponentInfoView = (ConstraintLayout) findViewById(R.id.opponentInfo);
+        selfInfoView = (ConstraintLayout) findViewById(R.id.selfInfo);
         opponentImage = (ImageView) findViewById(R.id.OpponentImage);
         selfImage = (ImageView) findViewById(R.id.SelfImage);
 
@@ -314,10 +318,62 @@ public class btChessGame extends AppCompatActivity {
         } else {
             status = 1;
         }
-        b.makeMove(x1, y1, x2, y2, type);
+        String taken = b.makeMove(x1, y1, x2, y2, type);
+        if (!taken.isEmpty()){takenPieces.put(taken, takenPieces.getOrDefault(taken, 0)+1); updateTakenDisplay();}
         displayBoard();
     }
 
+    private void updateTakenDisplay(){
+
+        LinearLayout whiteTakenPieces = (LinearLayout) findViewById(R.id.selfInfoTakenPieces);
+        LinearLayout blackTakenPieces = (LinearLayout) findViewById(R.id.opponentInfoTakenPieces);
+
+        whiteTakenPieces.removeAllViews();
+        blackTakenPieces.removeAllViews();
+
+        for (Map.Entry<String, Integer> e : takenPieces.entrySet()){
+            String[] splitPiece = e.getKey().split(" ");
+            Log.i("UpdateTakenView", Arrays.toString(splitPiece));
+            Log.i("UpdateTakenView", splitPiece[0]);
+            boolean isWhite = Objects.equals(splitPiece[0], "W");
+            Log.i("UpdateTakenView", "IsWhite: "+isWhite);
+            int resourceID;
+            switch (splitPiece[1]) {
+                case "KING":
+                    resourceID = (isWhite) ? R.drawable.piece_wking : R.drawable.piece_bking;
+                    break;
+                case "QUEEN":
+                    resourceID = (isWhite) ? R.drawable.piece_wqueen : R.drawable.piece_bqueen;
+                    break;
+                case "BISHOP":
+                    resourceID = (isWhite) ? R.drawable.piece_wbishop : R.drawable.piece_bbishop;
+                    break;
+                case "KNIGHT":
+                    resourceID = (isWhite) ? R.drawable.piece_wknight : R.drawable.piece_bknight;
+                    break;
+                case "ROOK":
+                    resourceID = (isWhite) ? R.drawable.piece_wrook : R.drawable.piece_brook;
+                    break;
+                case "PAWN":
+                    resourceID = (isWhite) ? R.drawable.piece_wpawn : R.drawable.piece_bpawn;
+                    break;
+                default:
+                    continue;
+            }
+
+            for (int i=0; i<e.getValue(); i++){
+                ImageView takenPiece = new ImageView(this);
+                takenPiece.setImageResource(resourceID);
+                takenPiece.setAdjustViewBounds(true);
+                if (isWhite==playingAsWhite){
+                    blackTakenPieces.addView(takenPiece);
+                } else {whiteTakenPieces.addView(takenPiece);}
+            }
+        }
+    }
+
+
+    @SuppressLint("MissingPermission")
     public void updateInfo(){
         Log.i("Updating info", "Is opponent host: "+opponentInfo[1]);
         if (Objects.equals(opponentInfo[1], "true")){
@@ -333,6 +389,8 @@ public class btChessGame extends AppCompatActivity {
 
         selfImage.setImageResource((playingAsWhite) ? wPawn : bPawn);
         opponentImage.setImageResource((!playingAsWhite) ? wPawn : bPawn);
+        ((TextView) findViewById(R.id.opponentInfoLine1)).setText(socket.getRemoteDevice().getAddress());
+        ((TextView) findViewById(R.id.selfInfoLine1)).setText(Build.DEVICE);
     }
 
 
