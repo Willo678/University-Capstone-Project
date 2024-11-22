@@ -5,6 +5,7 @@
     android:id="@+id/bt_connectionPage"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/secondary"
     tools:context=".MainActivity">
 
     <LinearLayout
@@ -38,7 +39,9 @@
                 android:clickable="false"
                 android:gravity="center"
                 android:text="@string/app_title"
-                android:textSize="28sp"
+                android:textAlignment="center"
+                android:textSize="48sp"
+                android:textStyle="bold"
                 tools:ignore="InefficientWeight" />
         </LinearLayout>
 
@@ -78,6 +81,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
+                android:backgroundTint="@color/primaryVariant"
                 android:text="@string/multiplayer_button" />
 
         </LinearLayout>

@@ -34,7 +34,6 @@ import com.example.multidevicechessapp.R;
 import com.example.multidevicechessapp.btApplication;
 import com.example.multidevicechessapp.multiplayerGame.btChessGame;
 
-import java.util.ArrayList;
 import java.util.UUID;
 import java.util.concurrent.Executor;
 import java.util.regex.Pattern;
@@ -98,8 +97,8 @@ public class bluetoothConnectionPage extends AppCompatActivity {
         }
 
 
-        btDisplay = (LinearLayout) findViewById(R.id.btDisplay);
-        loadingDisplay = (LinearLayout) findViewById(R.id.loadingDisplay);
+        btDisplay = (LinearLayout) findViewById(R.id.connectionLoadingLayout);
+        loadingDisplay = (LinearLayout) findViewById(R.id.loadingDisplayBorder);
         loadingText = (TextView) findViewById(R.id.loadingText);
         hostButton = (Button) findViewById(R.id.bt_hostButton);
         clientButton = (Button) findViewById(R.id.bt_joinButton);

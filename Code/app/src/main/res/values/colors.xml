@@ -3,6 +3,11 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
+    <color name="primary">#68A1CC</color>
+    <color name="primaryVariant">#3B85C1</color>
+    <color name="secondary">#A4E1EB</color>
+    <color name="secondaryVariant">#00BBD2</color>
+
     <color name="button_unpressed">#664FA3</color>
     <color name="button_pressed">#664FA3</color>
 </resources>

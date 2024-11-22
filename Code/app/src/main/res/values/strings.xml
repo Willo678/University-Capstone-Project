@@ -5,6 +5,7 @@
     <string name="multiplayer_button">Play</string>
 
 
+    <string name="bt_Connect_Title">Connect over BlueTooth</string>
     <string name="bt_hostButton">Host Match</string>
     <string name="bt_joinButton">Join Match</string>
 

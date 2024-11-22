@@ -21,7 +21,7 @@
             android:layout_width="fill_parent"
             android:layout_height="0dp"
             android:layout_weight="20"
-            android:background="#68A1CC">
+            android:background="@color/primary">
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/opponentProfile"
@@ -56,7 +56,7 @@
                             android:layout_marginTop="4dp"
                             android:layout_marginEnd="4dp"
                             android:layout_marginBottom="4dp"
-                            android:background="#FFFFFF"
+                            android:background="@color/white"
                             app:srcCompat="@drawable/piece_bpawn" />
 
                         <TextView
@@ -111,7 +111,7 @@
             android:layout_width="fill_parent"
             android:layout_height="0dp"
             android:layout_weight="60"
-            android:background="#3B85C1">
+            android:background="@color/primaryVariant">
 
             <ImageView
                 android:id="@+id/boardImage"
@@ -131,7 +131,7 @@
             android:layout_width="fill_parent"
             android:layout_height="0dp"
             android:layout_weight="20"
-            android:background="#68A1CC">
+            android:background="@color/primary">
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/selfProfile"
@@ -167,7 +167,7 @@
                             android:layout_marginTop="3dp"
                             android:layout_marginEnd="3dp"
                             android:layout_marginBottom="3dp"
-                            android:background="#FFFFFF"
+                            android:background="@color/white"
                             app:srcCompat="@drawable/piece_wpawn" />
 
                         <TextView
@@ -217,6 +217,7 @@
         android:layout_height="wrap_content"
         android:visibility="gone"
         app:srcCompat="@drawable/board_selection3"
-        tools:layout_editor_absoluteY="586dp" />
+        tools:layout_editor_absoluteY="586dp"
+        tools:ignore="MissingConstraints" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

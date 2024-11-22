@@ -52,13 +52,17 @@ public class btChessGame extends AppCompatActivity {
 
 
 
-    TextView opponentInfoView;
-    LinearLayout selfInfoView;
     ImageView boardDisplay;
     ImageView boardSelection;
     Map<Integer, ImageView> boardPieces = new HashMap<>(32);
     ArrayList<ImageView> boardMoves = new ArrayList<>();
 
+
+
+    TextView opponentInfoView;
+    LinearLayout selfInfoView;
+    ImageView opponentImage;
+    ImageView selfImage;
 
 
 
@@ -105,6 +109,9 @@ public class btChessGame extends AppCompatActivity {
 
         opponentInfoView = (TextView) findViewById(R.id.tmpOpponentInfo); opponentInfoView.setText(socket.getRemoteDevice().getAddress());
         selfInfoView = (LinearLayout) findViewById(R.id.selfInfo);
+        opponentImage = (ImageView) findViewById(R.id.OpponentImage);
+        selfImage = (ImageView) findViewById(R.id.SelfImage);
+
 
 
         boardDisplay = (ImageView) findViewById(R.id.boardImage);
@@ -320,6 +327,12 @@ public class btChessGame extends AppCompatActivity {
 
         status = playingAsWhite ? 1 : 0;
         Log.i("Updating info", "Status: "+status);
+
+        int bPawn = R.drawable.piece_bpawn;
+        int wPawn = R.drawable.piece_wpawn;
+
+        selfImage.setImageResource((playingAsWhite) ? wPawn : bPawn);
+        opponentImage.setImageResource((!playingAsWhite) ? wPawn : bPawn);
     }
 
 
