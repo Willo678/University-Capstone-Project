@@ -80,21 +80,13 @@ public class bluetoothConnectionPage extends AppCompatActivity {
         if (btAdapter == null) {
             showDialogue("This device does not support Bluetooth", "Unfortunately, your device does not support Bluetooth functionality. As such, this part of the app will not work.");
         }
-
-
-        if (true){
-            String[] permissions = new String[] {
-                    "android.permission.BLUETOOTH_SCAN",
-                    "android.permission.BLUETOOTH_ADVERTISE",
-                    "android.permission.BLUETOOTH_CONNECT",
-                    "android.permission.BLUETOOTH_ADMIN"
-            };
-            requestPermissions(permissions, 1);
-            startActivity(new Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE));
-        }
         if (!BluetoothEnabled()){
             showDialogue("Please Enable Bluetooth", "This part of the app requires Bluetooth functionality. Please enable Bluetooth to proceed.");
+            finish();
         }
+        startActivity(new Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE));
+
+
 
 
         btDisplay = (LinearLayout) findViewById(R.id.connectionLoadingLayout);
