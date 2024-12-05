@@ -33,6 +33,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.multidevicechessapp.R;
 import com.example.multidevicechessapp.btApplication;
 import com.example.multidevicechessapp.multiplayerGame.btChessGame;
+import com.example.multidevicechessapp.settings.SettingsWheel;
 
 import java.util.UUID;
 import java.util.concurrent.Executor;
@@ -86,6 +87,10 @@ public class bluetoothConnectionPage extends AppCompatActivity {
         }
         startActivity(new Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE));
 
+
+
+        SettingsWheel settingsWheel = new SettingsWheel(this);
+        this.addContentView(settingsWheel, settingsWheel.getLayoutParams());
 
 
 

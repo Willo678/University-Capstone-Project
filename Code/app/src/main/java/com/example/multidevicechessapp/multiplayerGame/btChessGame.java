@@ -2,6 +2,7 @@ package com.example.multidevicechessapp.multiplayerGame;
 
 import android.annotation.SuppressLint;
 import android.bluetooth.BluetoothSocket;
+import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
@@ -34,6 +35,9 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Scanner;
+
+import androidx.preference.PreferenceFragmentCompat;
+import androidx.preference.PreferenceManager;
 
 public class btChessGame extends AppCompatActivity {
 
@@ -103,10 +107,20 @@ public class btChessGame extends AppCompatActivity {
         socket = app.getBtConnection();
         b.init_Board();
 
+
+        //Gets preferences
+        Map<String, ?> preferences = PreferenceManager.getDefaultSharedPreferences(getBaseContext()).getAll();
+        Log.i("Preferences", preferences.toString());
+
+
+        String username = (app.isHost) ? "HOST" : "CLIENT";
+        if (preferences.containsKey("displayName")) {username = (String) preferences.get("displayName");}
+        boolean prefersWhite = true;
+        if (preferences.containsKey("chosenColour")) {prefersWhite = Boolean.parseBoolean((String) preferences.get("chosenColour"));}
         selfInfo = new String[] {
-                app.username,
-                String.valueOf(app.isHost),
-                String.valueOf(app.isHost)
+                username,                                               //Username
+                String.valueOf(app.isHost),                             //isHost
+                String.valueOf(prefersWhite)                            //preferred colour
         };
 
 
@@ -186,6 +200,9 @@ public class btChessGame extends AppCompatActivity {
             int x = b.pieceList_Get(i).getX();
             int y = b.pieceList_Get(i).getY();
             boolean isWhite = b.pieceList_Get(i).isWhite();
+
+            if (boardPieces.get(i) == null) {continue;}
+
 
             if (b.pieceList_Get(i).getX()==-1){boardPieces.get(i).setVisibility(View.GONE); continue;}
 
@@ -378,7 +395,7 @@ public class btChessGame extends AppCompatActivity {
         Log.i("Updating info", "Is opponent host: "+opponentInfo[1]);
         if (Objects.equals(opponentInfo[1], "true")){
             playingAsWhite = !Boolean.parseBoolean(opponentInfo[2]);
-        }
+        } else {playingAsWhite = Boolean.parseBoolean(selfInfo[2]);}
         Log.i("Updating info", "Changed playingAsWhite to: " + playingAsWhite);
 
         status = playingAsWhite ? 1 : 0;
@@ -389,8 +406,8 @@ public class btChessGame extends AppCompatActivity {
 
         selfImage.setImageResource((playingAsWhite) ? wPawn : bPawn);
         opponentImage.setImageResource((!playingAsWhite) ? wPawn : bPawn);
-        ((TextView) findViewById(R.id.opponentInfoLine1)).setText(socket.getRemoteDevice().getAddress());
-        ((TextView) findViewById(R.id.selfInfoLine1)).setText(Build.DEVICE);
+        ((TextView) findViewById(R.id.opponentInfoLine1)).setText(opponentInfo[0]);
+        ((TextView) findViewById(R.id.selfInfoLine1)).setText(selfInfo[0]);
     }
 
 
