@@ -12,8 +12,6 @@ public class btApplication extends Application {
 
 
 
-
-
     private BluetoothSocket btSocket;
 
     public synchronized BluetoothSocket getBtConnection() {

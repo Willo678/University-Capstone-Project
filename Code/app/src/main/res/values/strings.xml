@@ -10,4 +10,18 @@
     <string name="bt_joinButton">Join Match</string>
 
     <string name="chess_turnIndicator">My Turn</string>
+    <string name="title_activity_settings">SettingsActivity</string>
+
+    <!-- PlayingAs Preferences -->
+
+    <string name="playingAs_header">Preferred Colour</string>
+    <string name="playingAs_title">Colour when hosting</string>
+
+
+    <!-- DisplayName Preferences -->
+    <string name="displayName_header">Display Name</string>
+    <string name="displayName_title">Your Display Name</string>
+
+    <!-- Sync Preferences -->
+
 </resources>

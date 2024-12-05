@@ -10,12 +10,15 @@ import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
@@ -23,6 +26,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.multidevicechessapp.btConnector.bluetoothConnectionPage;
+import com.example.multidevicechessapp.settings.SettingsWheel;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -39,6 +43,10 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        SettingsWheel settingsWheel = new SettingsWheel(this);
+        this.addContentView(settingsWheel, settingsWheel.getLayoutParams());
+
 
         singleplayerButton = (Button) findViewById(R.id.SinglePlayerButton);
         multiplayerButton = (Button) findViewById(R.id.MultiplayerButton);
