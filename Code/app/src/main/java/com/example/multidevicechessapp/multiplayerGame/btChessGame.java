@@ -24,6 +24,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.multidevicechessapp.R;
 import com.example.multidevicechessapp.btApplication;
 import com.example.multidevicechessapp.chessEngine.Board;
+import com.example.multidevicechessapp.chessEngine.ChessType;
 import com.example.multidevicechessapp.chessEngine.Move;
 import com.example.multidevicechessapp.chessEngine.MoveGenerator;
 import com.example.multidevicechessapp.chessEngine.Point;
@@ -116,7 +117,8 @@ public class btChessGame extends AppCompatActivity {
         String username = (app.isHost) ? "HOST" : "CLIENT";
         if (preferences.containsKey("displayName")) {username = (String) preferences.get("displayName");}
         boolean prefersWhite = true;
-        if (preferences.containsKey("chosenColour")) {prefersWhite = Boolean.parseBoolean((String) preferences.get("chosenColour"));}
+        if (preferences.containsKey("chosenColour")) {prefersWhite = Objects.equals((String) preferences.get("chosenColour"), "1");}
+        Log.i("Preferred colour", ((String) preferences.get("chosenColour") + ": " +prefersWhite));
         selfInfo = new String[] {
                 username,                                               //Username
                 String.valueOf(app.isHost),                             //isHost
@@ -178,8 +180,13 @@ public class btChessGame extends AppCompatActivity {
         int g = View.GONE;
         int v = View.VISIBLE;
 
-        opponentIndicator.setVisibility((isWhiteTurn==playingAsWhite) ? g : v);
-        selfIndicator.setVisibility((isWhiteTurn==playingAsWhite) ? v : g);
+
+        boolean isMyTurn = status!=0;
+
+        Log.i("Turn", "isWhiteTurn: "+isWhiteTurn+" , playingAsWhite:"+playingAsWhite+" , isMyTurn:"+isMyTurn);
+
+        opponentIndicator.setVisibility((isMyTurn) ? g : v);
+        selfIndicator.setVisibility((isMyTurn) ? v : g);
 
     }
 
@@ -283,12 +290,14 @@ public class btChessGame extends AppCompatActivity {
         Point p = b.mailbox_Get(x, y);
         boolean isSelfSelection = true;
 
+        updateTurnDisplay();
+
         if (status!=1){return;}
 
         if (p.holding == null || p.holding.isWhite()!= playingAsWhite){isSelfSelection=false;}
 
 
-            if (isSelfSelection == selectingSelf) {
+            if (isSelfSelection == selectingSelf || (start.holding!=null && p.holding!=null && start.holding.getType()==ChessType.KING && p.holding.getType()==ChessType.ROOK)) {
 
                 boardSelection.setX(boardXY[0] + (squareSize * (xSquare)));
                 boardSelection.setY(boardXY[1] + (squareSize * (ySquare)));
@@ -302,10 +311,13 @@ public class btChessGame extends AppCompatActivity {
                     }
                 } else {
                     int moveIndex = possibleMoves.indexOf(new Move(start, p));
+                    Log.i("Test", "1");
                     if (moveIndex!=-1){
+                        Log.i("Test", "2");
                         MakeMove(possibleMoves.get(moveIndex));
                         isWhiteTurn = !isWhiteTurn;
                     }
+                    Log.i("Test", "3");
                     selectingSelf = true;
                 }
             } else {
@@ -316,8 +328,8 @@ public class btChessGame extends AppCompatActivity {
 
 
         displayMoves();
-        updateTurnDisplay();
         displayBoard();
+        updateTurnDisplay();
     }
 
     public void MakeMove(Move m){
@@ -338,6 +350,8 @@ public class btChessGame extends AppCompatActivity {
         String taken = b.makeMove(x1, y1, x2, y2, type);
         if (!taken.isEmpty()){takenPieces.put(taken, takenPieces.getOrDefault(taken, 0)+1); updateTakenDisplay();}
         displayBoard();
+        updateTakenDisplay();
+        updateTurnDisplay();
     }
 
     private void updateTakenDisplay(){
@@ -351,7 +365,6 @@ public class btChessGame extends AppCompatActivity {
         for (Map.Entry<String, Integer> e : takenPieces.entrySet()){
             String[] splitPiece = e.getKey().split(" ");
             Log.i("UpdateTakenView", Arrays.toString(splitPiece));
-            Log.i("UpdateTakenView", splitPiece[0]);
             boolean isWhite = Objects.equals(splitPiece[0], "W");
             Log.i("UpdateTakenView", "IsWhite: "+isWhite);
             int resourceID;
@@ -372,11 +385,14 @@ public class btChessGame extends AppCompatActivity {
                     resourceID = (isWhite) ? R.drawable.piece_wrook : R.drawable.piece_brook;
                     break;
                 case "PAWN":
+                case "PASSANT":
                     resourceID = (isWhite) ? R.drawable.piece_wpawn : R.drawable.piece_bpawn;
                     break;
                 default:
                     continue;
             }
+
+
 
             for (int i=0; i<e.getValue(); i++){
                 ImageView takenPiece = new ImageView(this);
@@ -392,6 +408,8 @@ public class btChessGame extends AppCompatActivity {
 
     @SuppressLint("MissingPermission")
     public void updateInfo(){
+
+
         Log.i("Updating info", "Is opponent host: "+opponentInfo[1]);
         if (Objects.equals(opponentInfo[1], "true")){
             playingAsWhite = !Boolean.parseBoolean(opponentInfo[2]);
@@ -408,6 +426,9 @@ public class btChessGame extends AppCompatActivity {
         opponentImage.setImageResource((!playingAsWhite) ? wPawn : bPawn);
         ((TextView) findViewById(R.id.opponentInfoLine1)).setText(opponentInfo[0]);
         ((TextView) findViewById(R.id.selfInfoLine1)).setText(selfInfo[0]);
+
+        displayBoard();
+        updateTurnDisplay();
     }
 
 
@@ -432,11 +453,15 @@ public class btChessGame extends AppCompatActivity {
                         tmpInfo.add(reader.nextLine());
                     }
 
+                    Log.i("Info", "SelfInfo: "+ Arrays.toString(selfInfo));
+                    Log.i("Info", "OppInfo: "+tmpInfo);
+
 
                     synchronized (self){
                         runOnUiThread(() -> {
                             opponentInfo = tmpInfo.toArray(new String[0]);
                             self.updateInfo();
+                            self.updateTurnDisplay();
                             self.displayBoard();
                         });
                     }

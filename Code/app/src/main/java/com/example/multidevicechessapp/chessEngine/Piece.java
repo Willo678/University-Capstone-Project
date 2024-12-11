@@ -1,7 +1,7 @@
 package com.example.multidevicechessapp.chessEngine;
 
 
-import androidx.annotation.NonNull;
+
 
 public class Piece {
 
@@ -58,7 +58,7 @@ public class Piece {
         return type.name() + " {"+(x+1)+","+(y+1)+"}";
     }
 
-    @NonNull
+
     @Override
     public String toString() {
         String team = (isWhite()) ? "W" : "B";

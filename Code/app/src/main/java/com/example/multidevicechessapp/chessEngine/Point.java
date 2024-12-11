@@ -19,7 +19,9 @@ public class Point {
 
     public Point(Point p){ //Copy constructor
         this.x = p.x; this.y = p.y;
-        this.holding = new Piece(p.holding);
+        if (p.holding!=null) {
+            this.holding = new Piece(p.holding);
+        }
     }
 
     public void setType(ChessType t){

@@ -60,7 +60,8 @@ public class Board {
             this.passant = new Point[2];
             this.passant[0] = new Point(b.passant[0]);
             this.passant[1] = new Point(b.passant[1]);
-        }
+            mailbox_SetPiece(this.passant[0].holding);
+        } else {this.passant = null;}
 
         this.promotionList.addAll(b.promotionList);
     }
@@ -79,7 +80,7 @@ public class Board {
     public void pieceList_Set(int index, Piece p){pieceList.set(index, p);}
     public void pieceList_SetXY(int index, int x, int y){pieceList.get(index).setXY(x, y);}
     public void pieceList_SetType(int index, ChessType t){pieceList_Get(index).type = t;}
-    public void pieceList_EmptySpace(int index){pieceList.get(index).setXY(-1,-1);}
+    public void pieceList_EmptySpace(int index){if (index>=0 && index<pieceList.size()) {pieceList.get(index).setXY(-1,-1);}}
 
 
 
@@ -100,9 +101,18 @@ public class Board {
          if (end!=null){
 
              if (passant!=null){
-                 if (passant[0].holding.type == ChessType.PASSANT) {passant[0].holding = null;}
-                 else if (passant[0].holding.isWhite()==isWhite) {mailbox_EmptySpace(passant[1].x, passant[1].y);}
-                 passant=null;
+                 if (passant[0].holding.isWhite() != isWhite) {
+                    if (end.x==passant[0].x && end.y==passant[0].y && start.holding.type==ChessType.PAWN) {
+                        pieceList_EmptySpace(passant[1].holding.ID);
+                        mailbox_EmptySpace(passant[1].x, passant[1].y);
+                    } else {
+                        if (passant[0].holding.type==ChessType.PASSANT) {
+                            passant[0].holding = null;
+                        }
+                    }
+                    passant = null;
+
+                 }
              }
 
              switch (moveType){
@@ -141,7 +151,7 @@ public class Board {
                      mailbox_EmptySpace(x2, y2);
                      break;
              }
-             if (end.holding.type == ChessType.PAWN && (end.y == ((isWhite) ? 7 : 0))){
+             if (end.holding!=null && end.holding.type == ChessType.PAWN && (end.y == ((isWhite) ? 7 : 0))){
                 promotePawn(end, ChessType.QUEEN); //In app, add option to choose between knight or queen
              }
          }
