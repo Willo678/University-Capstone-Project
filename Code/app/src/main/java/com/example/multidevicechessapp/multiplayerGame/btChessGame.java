@@ -2,8 +2,8 @@ package com.example.multidevicechessapp.multiplayerGame;
 
 import android.annotation.SuppressLint;
 import android.bluetooth.BluetoothSocket;
-import android.content.SharedPreferences;
-import android.os.Build;
+import android.graphics.Color;
+import android.graphics.LightingColorFilter;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.MotionEvent;
@@ -16,7 +16,6 @@ import android.widget.TextView;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.constraintlayout.widget.ConstraintLayout;
-import androidx.constraintlayout.widget.ConstraintSet;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -37,7 +36,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Scanner;
 
-import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceManager;
 
 public class btChessGame extends AppCompatActivity {
@@ -61,7 +59,9 @@ public class btChessGame extends AppCompatActivity {
 
 
     ImageView boardDisplay;
-    ImageView boardSelection;
+    ImageView boardSelectionHighlight;
+    int pastMoveHighlightColour = Color.argb(100, 255, 255, 0);
+    ImageView[] pastMoveHighlights = new ImageView[2];
     Map<Integer, ImageView> boardPieces = new HashMap<>(32);
     ArrayList<ImageView> boardMoves = new ArrayList<>();
 
@@ -135,7 +135,10 @@ public class btChessGame extends AppCompatActivity {
 
 
         boardDisplay = (ImageView) findViewById(R.id.boardImage);
-        boardSelection = (ImageView) findViewById(R.id.boardSelection);
+        boardSelectionHighlight = (ImageView) findViewById(R.id.boardSelectionHighlight);
+        pastMoveHighlights[0] = (ImageView) findViewById(R.id.pastMoveHighlight1);
+        pastMoveHighlights[1] = (ImageView) findViewById(R.id.pastMoveHighlight2);
+
 
 
     }
@@ -148,7 +151,16 @@ public class btChessGame extends AppCompatActivity {
         boardSize = boardDisplay.getMeasuredWidth();
         boardDisplay.getLocationOnScreen(boardXY);
         squareSize = (int) ((boardSize/8));
-        boardSelection.setLayoutParams(new ViewGroup.LayoutParams(squareSize, squareSize));
+
+        boardSelectionHighlight.setLayoutParams(new ViewGroup.LayoutParams(squareSize, squareSize));
+        boardSelectionHighlight.setVisibility(View.GONE);
+
+        for (ImageView pastMove : pastMoveHighlights) {
+            pastMove.setImageResource(R.drawable.board_selection4);
+            pastMove.setColorFilter(new LightingColorFilter(1, pastMoveHighlightColour));
+            pastMove.setLayoutParams(new ViewGroup.LayoutParams(squareSize, squareSize));
+            pastMove.setVisibility(View.GONE);
+        }
 
 
         commThread.start();
@@ -244,8 +256,9 @@ public class btChessGame extends AppCompatActivity {
             boardPieces.get(i).bringToFront();
             boardPieces.get(i).setVisibility(View.VISIBLE);
 
-        }
 
+        }
+        for (ImageView pastMove : pastMoveHighlights) {pastMove.bringToFront();}
     }
 
 
@@ -299,9 +312,9 @@ public class btChessGame extends AppCompatActivity {
 
             if (isSelfSelection == selectingSelf || (start.holding!=null && p.holding!=null && start.holding.getType()==ChessType.KING && p.holding.getType()==ChessType.ROOK)) {
 
-                boardSelection.setX(boardXY[0] + (squareSize * (xSquare)));
-                boardSelection.setY(boardXY[1] + (squareSize * (ySquare)));
-                boardSelection.setVisibility(View.VISIBLE);
+                boardSelectionHighlight.setX(boardXY[0] + (squareSize * (xSquare)));
+                boardSelectionHighlight.setY(boardXY[1] + (squareSize * (ySquare)));
+                boardSelectionHighlight.setVisibility(View.VISIBLE);
 
                 if (selectingSelf) {
                     start = p;
@@ -321,7 +334,7 @@ public class btChessGame extends AppCompatActivity {
                     selectingSelf = true;
                 }
             } else {
-                boardSelection.setVisibility(View.GONE);
+                boardSelectionHighlight.setVisibility(View.GONE);
                 selectingSelf = true;
                 possibleMoves = new ArrayList<>();
             }
@@ -349,6 +362,19 @@ public class btChessGame extends AppCompatActivity {
         }
         String taken = b.makeMove(x1, y1, x2, y2, type);
         if (!taken.isEmpty()){takenPieces.put(taken, takenPieces.getOrDefault(taken, 0)+1); updateTakenDisplay();}
+
+
+        int modifier = (playingAsWhite) ? 0 : 0;
+        //Highlights start position
+        pastMoveHighlights[0].setX(boardXY[0] + (squareSize * (x1)));
+        pastMoveHighlights[0].setY(boardXY[1] + (squareSize * ((playingAsWhite) ? 7-y1 : y1)));
+        pastMoveHighlights[0].setVisibility(View.VISIBLE);
+
+        //Highlights end position
+        pastMoveHighlights[1].setX(boardXY[0] + (squareSize * (x2)));
+        pastMoveHighlights[1].setY(boardXY[1] + (squareSize * ((playingAsWhite) ? 7-y2 : y2)));
+        pastMoveHighlights[1].setVisibility(View.VISIBLE);
+
         displayBoard();
         updateTakenDisplay();
         updateTurnDisplay();

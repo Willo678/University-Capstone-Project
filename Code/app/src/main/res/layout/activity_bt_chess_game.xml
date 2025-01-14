@@ -274,12 +274,30 @@
     </LinearLayout>
 
     <ImageView
-        android:id="@+id/boardSelection"
+        android:id="@+id/boardSelectionHighlight"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:visibility="gone"
         app:srcCompat="@drawable/board_selection3"
         tools:layout_editor_absoluteY="586dp"
         tools:ignore="MissingConstraints" />
+
+    <ImageView
+        android:id="@+id/pastMoveHighlight1"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:srcCompat="@drawable/board_selection3"
+        tools:ignore="MissingConstraints"
+        tools:layout_editor_absoluteY="586dp" />
+
+    <ImageView
+        android:id="@+id/pastMoveHighlight2"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:srcCompat="@drawable/board_selection3"
+        tools:ignore="MissingConstraints"
+        tools:layout_editor_absoluteY="586dp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
