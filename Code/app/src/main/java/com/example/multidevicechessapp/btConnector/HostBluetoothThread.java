@@ -9,9 +9,14 @@ import android.bluetooth.BluetoothServerSocket;
 import android.bluetooth.BluetoothSocket;
 import android.util.Log;
 
+import androidx.preference.PreferenceManager;
+
 import com.example.multidevicechessapp.btApplication;
 
 import java.io.IOException;
+import java.util.Map;
+
+import kotlin.random.Random;
 
 
 public class HostBluetoothThread extends Thread implements btThread {
@@ -31,6 +36,11 @@ public class HostBluetoothThread extends Thread implements btThread {
         this.hostProcess = hostProcess;
         BluetoothServerSocket tmp = null;
         app = (btApplication) hostProcess.getApplication();
+
+        Map<String, ?> preferences = PreferenceManager.getDefaultSharedPreferences(hostProcess.getBaseContext()).getAll();
+        String name = preferences.containsKey("displayName") ? (String) preferences.get("displayName") : Integer.toString(Random.Default.nextInt(4));
+        hostProcess.btAdapter.setName("Chess Host" + " : " + name);
+
         try {
             tmp = hostProcess.btAdapter.listenUsingRfcommWithServiceRecord(("Chess Host"), hostProcess.uuid);
             Log.i(TAG, tmp.toString());
