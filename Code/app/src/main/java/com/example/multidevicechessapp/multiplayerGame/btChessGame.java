@@ -2,10 +2,13 @@ package com.example.multidevicechessapp.multiplayerGame;
 
 import android.annotation.SuppressLint;
 import android.bluetooth.BluetoothSocket;
+import android.graphics.BlendMode;
+import android.graphics.BlendModeColorFilter;
 import android.graphics.Color;
 import android.graphics.LightingColorFilter;
 import android.os.Bundle;
 import android.util.Log;
+import android.util.TypedValue;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -20,6 +23,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.multidevicechessapp.BaseActivity;
 import com.example.multidevicechessapp.R;
 import com.example.multidevicechessapp.btApplication;
 import com.example.multidevicechessapp.chessEngine.Board;
@@ -38,7 +42,7 @@ import java.util.Scanner;
 
 import androidx.preference.PreferenceManager;
 
-public class btChessGame extends AppCompatActivity {
+public class btChessGame extends BaseActivity {
 
     final btChessGame self = this;
 
@@ -61,6 +65,7 @@ public class btChessGame extends AppCompatActivity {
     ImageView boardDisplay;
     ImageView boardSelectionHighlight;
     int pastMoveHighlightColour = Color.argb(100, 255, 255, 0);
+    int boardColor;
     ImageView[] pastMoveHighlights = new ImageView[2];
     Map<Integer, ImageView> boardPieces = new HashMap<>(32);
     ArrayList<ImageView> boardMoves = new ArrayList<>();
@@ -104,6 +109,10 @@ public class btChessGame extends AppCompatActivity {
             return insets;
         });
 
+        TypedValue val = new TypedValue(); getTheme().resolveAttribute(com.google.android.material.R.attr.colorPrimary, val, true);
+        boardColor = val.data;
+
+
         app = (btApplication) getApplication();
         socket = app.getBtConnection();
         b.init_Board();
@@ -127,6 +136,10 @@ public class btChessGame extends AppCompatActivity {
 
 
 
+
+
+
+
         opponentInfoView = (ConstraintLayout) findViewById(R.id.opponentInfo);
         selfInfoView = (ConstraintLayout) findViewById(R.id.selfInfo);
         opponentImage = (ImageView) findViewById(R.id.OpponentImage);
@@ -135,6 +148,7 @@ public class btChessGame extends AppCompatActivity {
 
 
         boardDisplay = (ImageView) findViewById(R.id.boardImage);
+        boardDisplay.setColorFilter(new LightingColorFilter(boardColor, 0));
         boardSelectionHighlight = (ImageView) findViewById(R.id.boardSelectionHighlight);
         pastMoveHighlights[0] = (ImageView) findViewById(R.id.pastMoveHighlight1);
         pastMoveHighlights[1] = (ImageView) findViewById(R.id.pastMoveHighlight2);

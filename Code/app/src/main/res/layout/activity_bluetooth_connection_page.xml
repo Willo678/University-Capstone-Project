@@ -123,7 +123,7 @@
           android:layout_width="match_parent"
           android:layout_height="wrap_content"
           android:layout_weight="1"
-          android:backgroundTint="@color/primaryVariant"
+          android:backgroundTint="?colorSecondaryVariant"
           android:gravity="center|center_vertical"
           android:text="@string/bt_hostButton" />
 
@@ -132,7 +132,7 @@
           android:layout_width="match_parent"
           android:layout_height="wrap_content"
           android:layout_weight="1"
-          android:backgroundTint="@color/primaryVariant"
+          android:backgroundTint="?colorSecondaryVariant"
           android:gravity="center|center_vertical"
           android:text="@string/bt_joinButton" />
 

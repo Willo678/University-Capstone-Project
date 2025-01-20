@@ -82,7 +82,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:backgroundTint="@color/secondaryVariant"
+                android:backgroundTint="?colorSecondaryVariant"
                 android:text="@string/multiplayer_button" />
 
         </LinearLayout>

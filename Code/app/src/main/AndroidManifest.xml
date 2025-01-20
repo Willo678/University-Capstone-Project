@@ -27,7 +27,7 @@
         <activity
             android:name=".settings.SettingsActivity"
             android:exported="false"
-            android:label="@string/title_activity_settings"/>
+            android:label="@string/title_activity_settings" />
         <activity
             android:name=".multiplayerGame.btChessGame"
             android:exported="false" />

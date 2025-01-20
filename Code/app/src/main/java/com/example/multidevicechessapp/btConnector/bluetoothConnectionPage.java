@@ -30,6 +30,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.multidevicechessapp.BaseActivity;
 import com.example.multidevicechessapp.R;
 import com.example.multidevicechessapp.btApplication;
 import com.example.multidevicechessapp.multiplayerGame.btChessGame;
@@ -39,7 +40,7 @@ import java.util.UUID;
 import java.util.concurrent.Executor;
 import java.util.regex.Pattern;
 
-public class bluetoothConnectionPage extends AppCompatActivity {
+public class bluetoothConnectionPage extends BaseActivity {
 
     private btApplication app;
 

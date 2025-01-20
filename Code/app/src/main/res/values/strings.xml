@@ -12,8 +12,8 @@
     <string name="chess_turnIndicator">My Turn</string>
     <string name="title_activity_settings">SettingsActivity</string>
 
-    <!-- PlayingAs Preferences -->
 
+    <!-- PlayingAs Preferences -->
     <string name="playingAs_header">Preferred Colour</string>
     <string name="playingAs_title">Colour when hosting</string>
 
@@ -21,6 +21,17 @@
     <!-- DisplayName Preferences -->
     <string name="displayName_header">Display Name</string>
     <string name="displayName_title">Your Display Name</string>
+
+
+    <!-- App Theme Preferences -->
+    <string name="theme_header">Select App Theme</string>
+    <string name="theme_title">App Theme</string>
+
+    <string name="theme_name_default">Default</string>
+    <string name="theme_name_original">Original</string>
+    <string name="theme_name_green">Emerald</string>
+    <string name="theme_name_gray">Charcoal</string>
+
 
     <!-- Sync Preferences -->
 

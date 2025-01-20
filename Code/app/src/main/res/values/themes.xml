@@ -1,11 +1,11 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
 
-    <style name="DefaultStyle" parent="Theme.AppCompat.DayNight.NoActionBar">
 
+    <style name="DefaultStyle" parent="Theme.AppCompat.DayNight.NoActionBar">
         <!-- Primary Colours -->
-        <item name="colorPrimaryVariant">#3B85C1</item>
         <item name="colorPrimary">#68A1CC</item>
+        <item name="colorPrimaryVariant">#3B85C1</item>
         <item name="colorOnPrimary">@color/white</item>
 
         <!-- Secondary Colours -->
@@ -17,8 +17,60 @@
         <item name="android:colorAccent">#009688</item>
         <item name="android:textColorPrimary">#212121</item>
         <item name="android:textColorSecondary">#757575</item>
+    </style>
 
 
+    <style name="OriginalStyle" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <!-- Primary Colours -->
+        <item name="colorPrimary">#68A1CC</item>
+        <item name="colorPrimaryVariant">#3B85C1</item>
+        <item name="colorOnPrimary">@color/white</item>
+
+        <!-- Secondary Colours -->
+        <item name="colorSecondary">#A4E1EB</item>
+        <item name="colorSecondaryVariant">#00BBD2</item>
+        <item name="colorOnSecondary">@color/white</item>
+
+        <!-- Accents and Text -->
+        <item name="android:colorAccent">#009688</item>
+        <item name="android:textColorPrimary">#212121</item>
+        <item name="android:textColorSecondary">#757575</item>
+    </style>
+
+
+    <style name="GreenStyle" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <!-- Primary Colours -->
+        <item name="colorPrimary">#8BC34A</item>
+        <item name="colorPrimaryVariant">#689F38</item>
+        <item name="colorOnPrimary">@color/white</item>
+
+        <!-- Secondary Colours -->
+        <item name="colorSecondary">#DCEDC8</item>
+        <item name="colorSecondaryVariant">#4CAF50</item>
+        <item name="colorOnSecondary">@color/white</item>
+
+        <!-- Accents and Text -->
+        <item name="android:colorAccent">#009688</item>
+        <item name="android:textColorPrimary">#212121</item>
+        <item name="android:textColorSecondary">#757575</item>
+    </style>
+
+
+    <style name="GrayStyle" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <!-- Primary Colours -->
+        <item name="colorPrimary">#607D8B</item>
+        <item name="colorPrimaryVariant">#455A64</item>
+        <item name="colorOnPrimary">@color/white</item>
+
+        <!-- Secondary Colours -->
+        <item name="colorSecondary">#CFD8DC</item>
+        <item name="colorSecondaryVariant">#455A64</item>
+        <item name="colorOnSecondary">@color/white</item>
+
+        <!-- Accents and Text -->
+        <item name="android:colorAccent">#9E9E9E</item>
+        <item name="android:textColorPrimary">#212121</item>
+        <item name="android:textColorSecondary">#757575</item>
     </style>
 
     <style name="Theme.MultiDeviceChessApp" parent="Base.Theme.MultiDeviceChessApp" />
