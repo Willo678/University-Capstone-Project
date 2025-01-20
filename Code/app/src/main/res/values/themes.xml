@@ -1,9 +1,43 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
-    <style name="Base.Theme.MultiDeviceChessApp" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+
+    <style name="DefaultStyle" parent="Theme.AppCompat.DayNight.NoActionBar">
+
+        <!-- Primary Colours -->
+        <item name="colorPrimaryVariant">#3B85C1</item>
+        <item name="colorPrimary">#68A1CC</item>
+        <item name="colorOnPrimary">@color/white</item>
+
+        <!-- Secondary Colours -->
+        <item name="colorSecondary">#B2EBF2</item>
+        <item name="colorSecondaryVariant">#00BBD2</item>
+        <item name="colorOnSecondary">@color/white</item>
+
+        <!-- Accents and Text -->
+        <item name="android:colorAccent">#009688</item>
+        <item name="android:textColorPrimary">#212121</item>
+        <item name="android:textColorSecondary">#757575</item>
+
+
     </style>
 
     <style name="Theme.MultiDeviceChessApp" parent="Base.Theme.MultiDeviceChessApp" />
 </resources>
+
+
+
+<!--
+
+<item name="colorPrimaryVariant">#B2EBF2</item>
+<item name="colorPrimary">#68A1CC</item>
+<item name="colorPrimaryDark">#3B85C1</item>
+<item name="colorOnPrimary">@color/white</item>
+
+
+<item name="colorSecondary">#A4E1EB</item>
+<item name="colorSecondaryVariant">#00BBD2</item>
+<item name="colorOnSecondary">@color/white</item>
+
+    </style>
+
+-->

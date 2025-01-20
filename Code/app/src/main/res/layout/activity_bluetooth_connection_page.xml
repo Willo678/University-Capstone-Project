@@ -5,7 +5,7 @@
     android:id="@+id/bt_connectionPage"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/secondary"
+    android:background="?colorSecondary"
     tools:context=".btConnector.bluetoothConnectionPage">
 
   <androidx.constraintlayout.widget.ConstraintLayout
@@ -61,7 +61,7 @@
           android:id="@+id/loadingDisplayBorder"
           android:layout_width="match_parent"
           android:layout_height="match_parent"
-          android:background="@color/secondaryVariant"
+          android:background="?colorSecondaryVariant"
           android:orientation="vertical"
           android:padding="5dp"
           android:visibility="gone">

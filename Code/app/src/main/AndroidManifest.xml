@@ -22,7 +22,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.MultiDeviceChessApp"
+        android:theme="@style/DefaultStyle"
         tools:targetApi="32">
         <activity
             android:name=".settings.SettingsActivity"

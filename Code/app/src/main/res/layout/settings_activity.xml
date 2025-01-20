@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:alpha="50"
-    android:background="@color/secondary">
+    android:background="?colorSecondary">
 
     <FrameLayout
         android:id="@+id/settings"

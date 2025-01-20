@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFFFFF"
+    android:background="@color/white"
     tools:context=".multiplayerGame.btChessGame">
 
     <LinearLayout
@@ -18,10 +18,11 @@
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/TopBar"
+            style="@style/DefaultStyle"
             android:layout_width="fill_parent"
             android:layout_height="0dp"
             android:layout_weight="20"
-            android:background="@color/primary">
+            android:background="?colorPrimary">
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/opponentProfile"
@@ -37,7 +38,7 @@
                     android:layout_width="0dp"
                     android:layout_height="0dp"
                     android:layout_marginTop="8dp"
-                    android:background="#00BCD4"
+                    android:background="?colorAccent"
                     app:layout_constraintBottom_toTopOf="@+id/OpponentName"
                     app:layout_constraintDimensionRatio="1:1"
                     app:layout_constraintEnd_toEndOf="parent"
@@ -139,7 +140,7 @@
             android:layout_width="fill_parent"
             android:layout_height="0dp"
             android:layout_weight="60"
-            android:background="@color/primaryVariant">
+            android:background="?colorPrimaryVariant">
 
             <ImageView
                 android:id="@+id/boardImage"
@@ -159,7 +160,7 @@
             android:layout_width="fill_parent"
             android:layout_height="0dp"
             android:layout_weight="20"
-            android:background="@color/primary">
+            android:background="?colorPrimary">
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/selfProfile"
@@ -176,7 +177,7 @@
                     android:layout_width="0dp"
                     android:layout_height="0dp"
                     android:layout_marginTop="8dp"
-                    android:background="#00BCD4"
+                    android:background="?colorAccent"
                     app:layout_constraintBottom_toTopOf="@+id/SelfName"
                     app:layout_constraintDimensionRatio="1:1"
                     app:layout_constraintEnd_toEndOf="parent"
@@ -234,7 +235,7 @@
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@+id/selfProfile"
-                app:layout_constraintTop_toTopOf="parent" >
+                app:layout_constraintTop_toTopOf="parent">
 
                 <LinearLayout
                     android:id="@+id/selfInfoTakenPieces"
@@ -279,8 +280,8 @@
         android:layout_height="wrap_content"
         android:visibility="gone"
         app:srcCompat="@drawable/board_selection3"
-        tools:layout_editor_absoluteY="586dp"
-        tools:ignore="MissingConstraints" />
+        tools:ignore="MissingConstraints"
+        tools:layout_editor_absoluteY="586dp" />
 
     <ImageView
         android:id="@+id/pastMoveHighlight1"
