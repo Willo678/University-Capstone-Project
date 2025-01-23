@@ -1,9 +1,9 @@
 package com.example.multidevicechessapp.multiplayerGame;
 
 import android.annotation.SuppressLint;
+import android.app.Dialog;
 import android.bluetooth.BluetoothSocket;
-import android.graphics.BlendMode;
-import android.graphics.BlendModeColorFilter;
+import android.content.DialogInterface;
 import android.graphics.Color;
 import android.graphics.LightingColorFilter;
 import android.os.Bundle;
@@ -12,12 +12,12 @@ import android.util.TypedValue;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -137,7 +137,7 @@ public class btChessGame extends BaseActivity {
 
 
 
-
+        showPromotionDialogue();
 
 
         opponentInfoView = (ConstraintLayout) findViewById(R.id.opponentInfo);
@@ -469,6 +469,36 @@ public class btChessGame extends BaseActivity {
 
         displayBoard();
         updateTurnDisplay();
+    }
+
+
+    private void showPromotionDialogue() {
+        Dialog dialog = new Dialog(this);
+        dialog.setContentView(R.layout.dialogue_promotion);
+
+        ImageButton btnPromoteQueen = (ImageButton) dialog.findViewById(R.id.promote_btn_queen);
+        btnPromoteQueen.setOnClickListener(v -> {
+            //Call promotion method
+            Log.i("Dialogue Testing", "Attempting to promote to queen");
+            dialog.dismiss();
+        });
+
+        ImageButton btnPromoteKnight = (ImageButton) dialog.findViewById(R.id.promote_btn_knight);
+        btnPromoteKnight.setOnClickListener(v -> {
+            //Call promotion method
+            Log.i("Dialogue Testing", "Attempting to promote to knight");
+            dialog.dismiss();
+        });
+
+
+        dialog.setOnCancelListener(new DialogInterface.OnCancelListener() {
+            @Override
+            public void onCancel(DialogInterface dialog) {
+                Log.i("Dialogue Testing", "Cancelled");
+            }
+        });
+
+        dialog.show();
     }
 
 

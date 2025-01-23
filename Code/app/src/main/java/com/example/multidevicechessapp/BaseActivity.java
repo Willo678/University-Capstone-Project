@@ -40,7 +40,7 @@ public class BaseActivity extends AppCompatActivity {
     private void updateTheme() {
         Map<String, ?> preferences = PreferenceManager.getDefaultSharedPreferences(getBaseContext()).getAll();
         int resourceID;
-        int option = Integer.valueOf((String) ((preferences.containsKey("theme")) ? preferences.get("theme") : 0));
+        int option = ((preferences.containsKey("theme")) ? (int)preferences.get("theme") : 0);
         switch (option) {
             case 0:
                 resourceID = R.style.DefaultStyle;
