@@ -1,5 +1,7 @@
 package com.example.multidevicechessapp.chessEngine;
 
+import android.util.Log;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 
@@ -25,16 +27,41 @@ public class MoveGenerator {
         }
     }
 
+    private static boolean couldPromote(Point p) {
+        Log.e("Promotion Test", String.valueOf(p.holding.y));
+        if (p.holding==null) {return false;}
+        else {
+            return p.y+((p.holding.isWhite()) ? 1 : -1) == ((p.holding.isWhite()) ? 7 : 0);
+        }
+    }
     private static ArrayList<Move> getPawnMoves(Board b, Point p){
 
         ArrayList<Move> moves = new ArrayList<>();
         boolean isWhite = p.holding.ID < 16;
         int modifier = (isWhite) ? 1 : -1;
 
-        Point leftTake = b.mailbox_Get(p.x-1, p.y+modifier); if (leftTake!=null && leftTake.canTake(isWhite)){moves.add(new Move(p, leftTake));}
-        Point rightTake = b.mailbox_Get(p.x+1, p.y+modifier); if (rightTake!=null && rightTake.canTake(isWhite)){moves.add(new Move(p, rightTake));}
-        Point forward1 = b.mailbox_Get(p.x, p.y+modifier); if (forward1 != null && !forward1.blocking()){moves.add(new Move(p, forward1));}
-        Point forward2 = b.mailbox_Get(p.x, p.y+(modifier*2)); if (forward1 != null && forward2 != null && !forward1.blocking() && !forward2.blocking() && !p.holding.moved){moves.add(new Move(p, forward2, 1));}
+        Point leftTake = b.mailbox_Get(p.x-1, p.y+modifier);
+        if (leftTake!=null && leftTake.canTake(isWhite)) {
+            if (couldPromote(p)) {for (int i=3; i<7; i++) {moves.add(new Move(p, leftTake, i));}}
+            else {moves.add(new Move(p, leftTake));}
+        }
+
+        Point rightTake = b.mailbox_Get(p.x+1, p.y+modifier);
+        if (rightTake!=null && rightTake.canTake(isWhite)) {
+            if (couldPromote(p)) {for (int i=3; i<7; i++) {moves.add(new Move(p, rightTake, i));}}
+            else {moves.add(new Move(p, rightTake));}
+        }
+
+
+        Point forward1 = b.mailbox_Get(p.x, p.y+modifier);
+        if (forward1 != null && !forward1.blocking()) {
+            if (couldPromote(p)) {for (int i=3; i<7; i++) {moves.add(new Move(p, forward1, i));}}
+            else {moves.add(new Move(p, forward1));}
+        }
+
+
+        Point forward2 = b.mailbox_Get(p.x, p.y+(modifier*2));
+        if (forward1 != null && forward2 != null && !forward1.blocking() && !forward2.blocking() && !p.holding.moved){moves.add(new Move(p, forward2, 1));}
 
 
         return moves;

@@ -50,6 +50,7 @@ public class btChessGame extends BaseActivity {
     BluetoothSocket socket;
     Thread commThread = new Thread(new btThread());
 
+    boolean tmp = false;
 
 
     // Info follows format:
@@ -137,7 +138,6 @@ public class btChessGame extends BaseActivity {
 
 
 
-        showPromotionDialogue();
 
 
         opponentInfoView = (ConstraintLayout) findViewById(R.id.opponentInfo);
@@ -158,33 +158,40 @@ public class btChessGame extends BaseActivity {
     }
 
 
+
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
 
-        boardSize = boardDisplay.getMeasuredWidth();
-        boardDisplay.getLocationOnScreen(boardXY);
-        squareSize = (int) ((boardSize/8));
+        if (!tmp) {
+            boardSize = boardDisplay.getMeasuredWidth();
+            boardDisplay.getLocationOnScreen(boardXY);
+            squareSize = (int) ((boardSize / 8));
 
-        boardSelectionHighlight.setLayoutParams(new ViewGroup.LayoutParams(squareSize, squareSize));
-        boardSelectionHighlight.setVisibility(View.GONE);
+            boardSelectionHighlight.setLayoutParams(new ViewGroup.LayoutParams(squareSize, squareSize));
+            boardSelectionHighlight.setVisibility(View.GONE);
 
-        for (ImageView pastMove : pastMoveHighlights) {
-            pastMove.setImageResource(R.drawable.board_selection4);
-            pastMove.setColorFilter(new LightingColorFilter(1, pastMoveHighlightColour));
-            pastMove.setLayoutParams(new ViewGroup.LayoutParams(squareSize, squareSize));
-            pastMove.setVisibility(View.GONE);
+            for (ImageView pastMove : pastMoveHighlights) {
+                pastMove.setImageResource(R.drawable.board_selection4);
+                pastMove.setColorFilter(new LightingColorFilter(1, pastMoveHighlightColour));
+                pastMove.setLayoutParams(new ViewGroup.LayoutParams(squareSize, squareSize));
+                pastMove.setVisibility(View.GONE);
+            }
+
+
+            commThread.start();
+
+
+            updateTurnDisplay();
+            displayBoard();
+
+            tmp = true;
         }
-
-
-        commThread.start();
-
-
-        updateTurnDisplay();
-        displayBoard();
     }
 
 
+    //Overrides default touch event handling, detects if touch was within bounds of board
+    //If so, calculates which square of the board the input was on
     @Override
     public boolean onTouchEvent(MotionEvent event) {
 
@@ -199,6 +206,8 @@ public class btChessGame extends BaseActivity {
         return super.onTouchEvent(event);
     }
 
+
+    //Responsible for displaying the turn indicator above respective player's profile
     private void updateTurnDisplay(){
         TextView opponentIndicator = (TextView) findViewById(R.id.opponent_turnIndicator);
         TextView selfIndicator = (TextView) findViewById(R.id.self_turnIndicator);
@@ -217,6 +226,7 @@ public class btChessGame extends BaseActivity {
     }
 
 
+    //Displays the pieces on the correct areas of the screen
     private void displayBoard(){
 
         //Initialise board
@@ -228,17 +238,18 @@ public class btChessGame extends BaseActivity {
         }
 
 
-
+        //Places piece icons (32 total)
         for (int i=0; i<32; i++){
             int x = b.pieceList_Get(i).getX();
             int y = b.pieceList_Get(i).getY();
             boolean isWhite = b.pieceList_Get(i).isWhite();
 
+
+            //If piece has been taken or is null, hides icon and skips
             if (boardPieces.get(i) == null) {continue;}
-
-
             if (b.pieceList_Get(i).getX()==-1){boardPieces.get(i).setVisibility(View.GONE); continue;}
 
+            //Allocates appropriate image resource for the piece type in question
             int resourceID;
             switch (b.pieceList_Get(i).getType()) {
                 case KING:
@@ -264,7 +275,7 @@ public class btChessGame extends BaseActivity {
             }
             boardPieces.get(i).setImageResource(resourceID);
 
-
+            //Sets appropriate image location on the board
             boardPieces.get(i).setX(boardXY[0]+(squareSize*(x)));
             boardPieces.get(i).setY(boardXY[1]+(squareSize*((playingAsWhite) ? 7-y : y)));
             boardPieces.get(i).bringToFront();
@@ -272,14 +283,16 @@ public class btChessGame extends BaseActivity {
 
 
         }
+        //Brings past move highlights to front
         for (ImageView pastMove : pastMoveHighlights) {pastMove.bringToFront();}
     }
 
 
 
+    //Displays a 'dot' overlay above available moves upon move selection
     private void displayMoves(){
 
-
+        //If arraylist of ImageViews is empty, initialises 32 new image views
         if (boardMoves.isEmpty()){
             for (int i=0; i<32; i++){
                 boardMoves.add(new ImageView(this));
@@ -288,11 +301,12 @@ public class btChessGame extends BaseActivity {
             }
         }
 
-
+        //Hides each image view, just to be safe
         for (ImageView v : boardMoves){
             v.setVisibility(View.GONE);
         }
 
+        //Checks player is not selecting themselves, then places ImageViews at correct locations and makes them visible
         if (!selectingSelf) {
             for (int i=0; i<possibleMoves.size(); i++){
                 Move m = possibleMoves.get(i);
@@ -306,6 +320,7 @@ public class btChessGame extends BaseActivity {
     }
 
 
+    //Handles input events within the board area of the screen
     private void inputEvent(int xSquare, int ySquare){
 
         Log.i("inputEvent", "status: "+status);
@@ -338,13 +353,15 @@ public class btChessGame extends BaseActivity {
                     }
                 } else {
                     int moveIndex = possibleMoves.indexOf(new Move(start, p));
-                    Log.i("Test", "1");
+
                     if (moveIndex!=-1){
-                        Log.i("Test", "2");
-                        MakeMove(possibleMoves.get(moveIndex));
-                        isWhiteTurn = !isWhiteTurn;
+
+                        Move move = possibleMoves.get(moveIndex);
+                        if (move.moveType>=3 && move.moveType<=6) {showPromotionDialogue(move);}
+                        else {MakeMove(move);};
+
+
                     }
-                    Log.i("Test", "3");
                     selectingSelf = true;
                 }
             } else {
@@ -361,6 +378,7 @@ public class btChessGame extends BaseActivity {
 
     public void MakeMove(Move m){
         MakeMove(true, m.start.x, m.start.y, m.end.x, m.end.y, m.moveType);
+        isWhiteTurn = !isWhiteTurn;
     }
 
     public void MakeMove(boolean selfOriginating, int x1, int y1, int x2, int y2, int type){
@@ -394,6 +412,8 @@ public class btChessGame extends BaseActivity {
         updateTurnDisplay();
     }
 
+
+    //Responsible for displaying a list of taken pieces by each user's profile
     private void updateTakenDisplay(){
 
         LinearLayout whiteTakenPieces = (LinearLayout) findViewById(R.id.selfInfoTakenPieces);
@@ -472,7 +492,7 @@ public class btChessGame extends BaseActivity {
     }
 
 
-    private void showPromotionDialogue() {
+    private void showPromotionDialogue(Move m) {
         Dialog dialog = new Dialog(this);
         dialog.setContentView(R.layout.dialogue_promotion);
 
@@ -480,6 +500,8 @@ public class btChessGame extends BaseActivity {
         btnPromoteQueen.setOnClickListener(v -> {
             //Call promotion method
             Log.i("Dialogue Testing", "Attempting to promote to queen");
+            m.moveType = 3;
+            MakeMove(m);
             dialog.dismiss();
         });
 
@@ -487,6 +509,8 @@ public class btChessGame extends BaseActivity {
         btnPromoteKnight.setOnClickListener(v -> {
             //Call promotion method
             Log.i("Dialogue Testing", "Attempting to promote to knight");
+            m.moveType = 4;
+            MakeMove(m);
             dialog.dismiss();
         });
 
@@ -499,6 +523,11 @@ public class btChessGame extends BaseActivity {
         });
 
         dialog.show();
+    }
+
+
+    private void promotePawn() {
+
     }
 
 

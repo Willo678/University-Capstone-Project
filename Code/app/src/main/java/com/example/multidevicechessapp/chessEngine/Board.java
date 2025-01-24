@@ -1,5 +1,7 @@
 package com.example.multidevicechessapp.chessEngine;
 
+import android.util.Log;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -151,8 +153,22 @@ public class Board {
                      mailbox_EmptySpace(x2, y2);
                      break;
              }
-             if (end.holding!=null && end.holding.type == ChessType.PAWN && (end.y == ((isWhite) ? 7 : 0))){
-                promotePawn(end, ChessType.QUEEN); //In app, add option to choose between knight or queen
+             Log.e("PromotionTest", String.valueOf(moveType));
+             if (moveType>=3 && moveType<=6){
+                 switch (moveType) {
+                     case 4:
+                         promotePawn(end, ChessType.KNIGHT);
+                         break;
+                     case 5:
+                         promotePawn(end, ChessType.ROOK);
+                         break;
+                     case 6:
+                         promotePawn(end, ChessType.BISHOP);
+                         break;
+                     default:
+                         promotePawn(end, ChessType.QUEEN);
+                         break;
+                 } //In app, add option to choose between knight or queen
              }
          }
          return returnVal;
