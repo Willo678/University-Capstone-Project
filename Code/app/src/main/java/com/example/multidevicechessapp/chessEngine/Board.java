@@ -1,6 +1,5 @@
 package com.example.multidevicechessapp.chessEngine;
 
-import android.util.Log;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -153,7 +152,7 @@ public class Board {
                      mailbox_EmptySpace(x2, y2);
                      break;
              }
-             Log.e("PromotionTest", String.valueOf(moveType));
+
              if (moveType>=3 && moveType<=6){
                  switch (moveType) {
                      case 4:

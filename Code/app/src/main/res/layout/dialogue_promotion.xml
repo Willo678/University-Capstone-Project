@@ -32,7 +32,7 @@
                     android:adjustViewBounds="true"
                     android:background="#00000000"
                     android:backgroundTint="?colorPrimary"
-                    android:contentDescription="Promote Pawn to Queen"
+                    android:contentDescription="@string/promote_pawn_to_queen"
                     android:scaleType="fitCenter"
                     app:srcCompat="@drawable/piece_wqueen" />
 
@@ -41,7 +41,7 @@
                     android:layout_width="2dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
-                    android:background="?android:attr/listDivider"
+                    android:background="#26000000"
                     tools:visibility="visible" />
 
                 <ImageButton
@@ -52,10 +52,49 @@
                     android:adjustViewBounds="true"
                     android:background="#00000000"
                     android:backgroundTint="?colorPrimary"
-                    android:contentDescription="Promote Pawn to Knight"
+                    android:contentDescription="@string/promote_pawn_to_knight"
                     android:scaleType="fitCenter"
                     app:srcCompat="@drawable/piece_wknight" />
 
+                <View
+                    android:id="@+id/divider2"
+                    android:layout_width="2dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="#26000000"
+                    tools:visibility="visible" />
+
+                <ImageButton
+                    android:id="@+id/promote_btn_rook"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:adjustViewBounds="true"
+                    android:background="#00000000"
+                    android:backgroundTint="?colorPrimary"
+                    android:contentDescription="@string/promote_pawn_to_rook"
+                    android:scaleType="fitCenter"
+                    app:srcCompat="@drawable/piece_wrook" />
+
+                <View
+                    android:id="@+id/divider3"
+                    android:layout_width="2dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="#26000000"
+                    tools:visibility="visible" />
+
+                <ImageButton
+                    android:id="@+id/promote_btn_bishop"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:adjustViewBounds="true"
+                    android:background="#00000000"
+                    android:backgroundTint="?colorPrimary"
+                    android:contentDescription="@string/promote_pawn_to_bishop"
+                    android:scaleType="fitCenter"
+                    app:srcCompat="@drawable/piece_wbishop" />
             </LinearLayout>
         </HorizontalScrollView>
     </RelativeLayout>

@@ -33,6 +33,13 @@
     <string name="theme_name_gray">Charcoal</string>
 
 
+    <!-- Promotion Content Descriptions -->
+    <string name="promote_pawn_to_bishop">Promote Pawn to Bishop</string>
+    <string name="promote_pawn_to_knight">Promote Pawn to Knight</string>
+    <string name="promote_pawn_to_rook">Promote Pawn to Rook</string>
+    <string name="promote_pawn_to_queen">Promote Pawn to Queen</string>
+
+
     <!-- Sync Preferences -->
 
 </resources>

@@ -31,6 +31,7 @@ import com.example.multidevicechessapp.chessEngine.ChessType;
 import com.example.multidevicechessapp.chessEngine.Move;
 import com.example.multidevicechessapp.chessEngine.MoveGenerator;
 import com.example.multidevicechessapp.chessEngine.Point;
+import com.example.multidevicechessapp.util.ChessImageResourceHandler;
 
 import java.io.PrintWriter;
 import java.util.ArrayList;
@@ -250,29 +251,7 @@ public class btChessGame extends BaseActivity {
             if (b.pieceList_Get(i).getX()==-1){boardPieces.get(i).setVisibility(View.GONE); continue;}
 
             //Allocates appropriate image resource for the piece type in question
-            int resourceID;
-            switch (b.pieceList_Get(i).getType()) {
-                case KING:
-                    resourceID = (isWhite) ? R.drawable.piece_wking : R.drawable.piece_bking;
-                    break;
-                case QUEEN:
-                    resourceID = (isWhite) ? R.drawable.piece_wqueen : R.drawable.piece_bqueen;
-                    break;
-                case BISHOP:
-                    resourceID = (isWhite) ? R.drawable.piece_wbishop : R.drawable.piece_bbishop;
-                    break;
-                case KNIGHT:
-                    resourceID = (isWhite) ? R.drawable.piece_wknight : R.drawable.piece_bknight;
-                    break;
-                case ROOK:
-                    resourceID = (isWhite) ? R.drawable.piece_wrook : R.drawable.piece_brook;
-                    break;
-                case PAWN:
-                    resourceID = (isWhite) ? R.drawable.piece_wpawn : R.drawable.piece_bpawn;
-                    break;
-                default:
-                    continue;
-            }
+            int resourceID = ChessImageResourceHandler.getPieceImage(b.pieceList_Get(i).getType(), isWhite);
             boardPieces.get(i).setImageResource(resourceID);
 
             //Sets appropriate image location on the board
@@ -358,7 +337,7 @@ public class btChessGame extends BaseActivity {
 
                         Move move = possibleMoves.get(moveIndex);
                         if (move.moveType>=3 && move.moveType<=6) {showPromotionDialogue(move);}
-                        else {MakeMove(move);};
+                        else {MakeMove(move);}
 
 
                     }
@@ -396,7 +375,6 @@ public class btChessGame extends BaseActivity {
         if (!taken.isEmpty()){takenPieces.put(taken, takenPieces.getOrDefault(taken, 0)+1); updateTakenDisplay();}
 
 
-        int modifier = (playingAsWhite) ? 0 : 0;
         //Highlights start position
         pastMoveHighlights[0].setX(boardXY[0] + (squareSize * (x1)));
         pastMoveHighlights[0].setY(boardXY[1] + (squareSize * ((playingAsWhite) ? 7-y1 : y1)));
@@ -419,41 +397,19 @@ public class btChessGame extends BaseActivity {
         LinearLayout whiteTakenPieces = (LinearLayout) findViewById(R.id.selfInfoTakenPieces);
         LinearLayout blackTakenPieces = (LinearLayout) findViewById(R.id.opponentInfoTakenPieces);
 
+        //Removes, then re-adds all views
         whiteTakenPieces.removeAllViews();
         blackTakenPieces.removeAllViews();
 
+        //Iterates through map of taken pieces and amounts,
         for (Map.Entry<String, Integer> e : takenPieces.entrySet()){
             String[] splitPiece = e.getKey().split(" ");
-            Log.i("UpdateTakenView", Arrays.toString(splitPiece));
             boolean isWhite = Objects.equals(splitPiece[0], "W");
-            Log.i("UpdateTakenView", "IsWhite: "+isWhite);
-            int resourceID;
-            switch (splitPiece[1]) {
-                case "KING":
-                    resourceID = (isWhite) ? R.drawable.piece_wking : R.drawable.piece_bking;
-                    break;
-                case "QUEEN":
-                    resourceID = (isWhite) ? R.drawable.piece_wqueen : R.drawable.piece_bqueen;
-                    break;
-                case "BISHOP":
-                    resourceID = (isWhite) ? R.drawable.piece_wbishop : R.drawable.piece_bbishop;
-                    break;
-                case "KNIGHT":
-                    resourceID = (isWhite) ? R.drawable.piece_wknight : R.drawable.piece_bknight;
-                    break;
-                case "ROOK":
-                    resourceID = (isWhite) ? R.drawable.piece_wrook : R.drawable.piece_brook;
-                    break;
-                case "PAWN":
-                case "PASSANT":
-                    resourceID = (isWhite) ? R.drawable.piece_wpawn : R.drawable.piece_bpawn;
-                    break;
-                default:
-                    continue;
-            }
 
+            //Gets appropriate image resource for taken piece
+            int resourceID = ChessImageResourceHandler.getPieceImage(ChessType.valueOf(splitPiece[1]), isWhite);
 
-
+            //Creates 'x' images and adds them to the display, where 'x' is number of taken pieces of that type
             for (int i=0; i<e.getValue(); i++){
                 ImageView takenPiece = new ImageView(this);
                 takenPiece.setImageResource(resourceID);
@@ -492,11 +448,25 @@ public class btChessGame extends BaseActivity {
     }
 
 
+    //Handles promotion of pieces
     private void showPromotionDialogue(Move m) {
+        //Creates new dialogue and gives it the appropriate layout
         Dialog dialog = new Dialog(this);
         dialog.setContentView(R.layout.dialogue_promotion);
 
+        //Gets respective ImageButtons
         ImageButton btnPromoteQueen = (ImageButton) dialog.findViewById(R.id.promote_btn_queen);
+        ImageButton btnPromoteKnight = (ImageButton) dialog.findViewById(R.id.promote_btn_knight);
+        ImageButton btnPromoteRook = (ImageButton) dialog.findViewById(R.id.promote_btn_rook);
+        ImageButton btnPromoteBishop = (ImageButton) dialog.findViewById(R.id.promote_btn_bishop);
+
+        //Sets appropriate images depending on which colour player is promoting
+        btnPromoteQueen.setImageResource(ChessImageResourceHandler.getPieceImage(ChessType.QUEEN, playingAsWhite));
+        btnPromoteKnight.setImageResource(ChessImageResourceHandler.getPieceImage(ChessType.KNIGHT, playingAsWhite));
+        btnPromoteRook.setImageResource(ChessImageResourceHandler.getPieceImage(ChessType.ROOK, playingAsWhite));
+        btnPromoteBishop.setImageResource(ChessImageResourceHandler.getPieceImage(ChessType.BISHOP, playingAsWhite));
+
+
         btnPromoteQueen.setOnClickListener(v -> {
             //Call promotion method
             Log.i("Dialogue Testing", "Attempting to promote to queen");
@@ -505,7 +475,7 @@ public class btChessGame extends BaseActivity {
             dialog.dismiss();
         });
 
-        ImageButton btnPromoteKnight = (ImageButton) dialog.findViewById(R.id.promote_btn_knight);
+
         btnPromoteKnight.setOnClickListener(v -> {
             //Call promotion method
             Log.i("Dialogue Testing", "Attempting to promote to knight");
@@ -515,12 +485,25 @@ public class btChessGame extends BaseActivity {
         });
 
 
-        dialog.setOnCancelListener(new DialogInterface.OnCancelListener() {
-            @Override
-            public void onCancel(DialogInterface dialog) {
-                Log.i("Dialogue Testing", "Cancelled");
-            }
+        btnPromoteRook.setOnClickListener(v -> {
+            //Call promotion method
+            Log.i("Dialogue Testing", "Attempting to promote to rook");
+            m.moveType = 5;
+            MakeMove(m);
+            dialog.dismiss();
         });
+
+
+        btnPromoteBishop.setOnClickListener(v -> {
+            //Call promotion method
+            Log.i("Dialogue Testing", "Attempting to promote to bishop");
+            m.moveType = 6;
+            MakeMove(m);
+            dialog.dismiss();
+        });
+
+
+        dialog.setOnCancelListener(dialog1 -> Log.i("Dialogue Testing", "Cancelled"));
 
         dialog.show();
     }
@@ -594,11 +577,11 @@ public class btChessGame extends BaseActivity {
                                 }
                             }
 
-                        } catch (Exception e) {}
+                        } catch (Exception ignored){}
                     }
                     Log.i("Bluetooth Thread", "Thread Interrupted");
                 } catch (Exception e) {
-                    Log.e("Error", e.getMessage());
+                    Log.e("Bluetooth Thread", e.getMessage());
                     writer.println("ERROR "+ e.getMessage());
                 }
             } catch (Exception e){
