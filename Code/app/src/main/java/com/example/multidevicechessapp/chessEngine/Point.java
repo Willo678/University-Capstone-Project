@@ -1,5 +1,7 @@
 package com.example.multidevicechessapp.chessEngine;
 
+import java.util.Objects;
+
 public class Point {
     public int x;
     public int y;
@@ -74,5 +76,10 @@ public class Point {
     public String printPiece(){
         String h = (holding==null) ? "Empty" : holding.toString();
         return String.format("%6s", h);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(x, y, holding);
     }
 }

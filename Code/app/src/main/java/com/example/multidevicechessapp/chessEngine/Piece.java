@@ -1,7 +1,7 @@
 package com.example.multidevicechessapp.chessEngine;
 
 
-
+import java.util.Objects;
 
 public class Piece {
 
@@ -72,4 +72,16 @@ public class Piece {
     public int getY(){return y;}
     public ChessType getType(){return type;}
 
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Piece)) return false;
+        Piece piece = (Piece) o;
+        return ID == piece.ID && moved == piece.moved && x == piece.x && y == piece.y && type == piece.type;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(ID, type, moved, x, y);
+    }
 }

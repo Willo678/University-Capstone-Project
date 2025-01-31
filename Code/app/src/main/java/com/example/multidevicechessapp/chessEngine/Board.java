@@ -1,9 +1,7 @@
 package com.example.multidevicechessapp.chessEngine;
 
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
 
 public class Board {
@@ -95,7 +93,9 @@ public class Board {
              returnVal+=end.holding.type.toString();
          }
 
-         if (start==null || start.holding == null){System.out.println("Invalid move start position {"+(x1+1)+","+(y1+1)+"}"); return "";}
+         if (start==null || start.holding == null){
+             //System.out.println("Invalid move start position {"+(x1+1)+","+(y1+1)+"}");
+             return "";}
 
          boolean isWhite = start.holding.isWhite();
 
@@ -348,5 +348,18 @@ public class Board {
         out+="\n\n    ";
         for (int i=0; i<8; i++){out+="----"+(i+1)+"----";}
         return out;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Board)) return false;
+        Board board = (Board) o;
+        return Objects.equals(pieceList, board.pieceList) && Objects.equals(mailbox, board.mailbox) && Objects.deepEquals(passant, board.passant) && Objects.equals(promotionList, board.promotionList);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(pieceList, mailbox, Arrays.hashCode(passant), promotionList);
     }
 }

@@ -1,14 +1,26 @@
 package com.example.multidevicechessapp.chessEngine;
 
-import android.util.Log;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 
 public class MoveGenerator {
+
+    public static ArrayList<Move> getAllPossibleLegalMoves(Board b, boolean isWhite) {
+        ArrayList<Move> moves = new ArrayList<>();
+
+        int startIndex = (isWhite) ? 0 : 16;
+        for (int i=startIndex; i<(startIndex+16); i++) {
+            Piece p = b.pieceList_Get(i);
+            moves.addAll(getPossibleLegalMoves(b, p.x, p.y));
+        }
+
+        return moves;
+    }
+
     public static ArrayList<Move> getPossibleMoves(Board b, int x, int y){
         Point p = b.mailbox_Get(x, y);
-        if (p.holding == null) {return new ArrayList<>();}
+        if (p==null || p.holding == null) {return new ArrayList<>();}
         switch (p.holding.type) {
             default:
                 return new ArrayList<>();
@@ -27,9 +39,7 @@ public class MoveGenerator {
         }
     }
 
-    private static boolean couldPromote(Point p) {
-        Log.e("Promotion Test", String.valueOf(p.holding.y));
-        if (p.holding==null) {return false;}
+    private static boolean couldPromote(Point p) {if (p.holding==null) {return false;}
         else {
             return p.y+((p.holding.isWhite()) ? 1 : -1) == ((p.holding.isWhite()) ? 7 : 0);
         }
