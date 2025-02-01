@@ -22,10 +22,21 @@ public class Board {
     //0-7 first row, 8-15 second row, etc.
     List<Point> mailbox = new ArrayList<>(Collections.nCopies(64, null)); //Array of board
 
-    Point[] passant = null; //First index is passant piece, 2nd is parent pawn
+    Piece passant = null; //Passant piece
     List<Integer> promotionList = new ArrayList<>(); //List of each pawn index which has been promoted
 
+
+    public boolean[] castlingTracker = {true, true, true, true}; //Boolean array of available castling moves (kqKQ)
+
+
+    boolean expectedWhiteTurn;
+    int n_moves;
+    int n_half_moves;
+
     public Board(){
+        expectedWhiteTurn = true;
+        n_moves = 1;
+        n_half_moves = 0;
         for (int y=0; y<8; y++){
             for (int x=0; x<8; x++){
                 int index = x + (8*y);
@@ -38,6 +49,9 @@ public class Board {
     }
 
     public Board(Board b){ //Copy constructor
+        expectedWhiteTurn = b.expectedWhiteTurn;
+        n_moves = b.n_moves;
+        n_half_moves = b.n_half_moves;
         this.pieceList = new ArrayList<>(32);
         this.mailbox = new ArrayList<>(Collections.nCopies(64, null));
 
@@ -56,10 +70,8 @@ public class Board {
         }
 
         if (b.passant != null){
-            this.passant = new Point[2];
-            this.passant[0] = new Point(b.passant[0]);
-            this.passant[1] = new Point(b.passant[1]);
-            mailbox_SetPiece(this.passant[0].holding);
+            this.passant = new Piece(b.passant);
+            mailbox_SetPiece(this.passant);
         } else {this.passant = null;}
 
         this.promotionList.addAll(b.promotionList);
@@ -97,18 +109,67 @@ public class Board {
              //System.out.println("Invalid move start position {"+(x1+1)+","+(y1+1)+"}");
              return "";}
 
+
+
+
          boolean isWhite = start.holding.isWhite();
+
+         //Castling trackers (kqKQ)
+         if (start.holding.type == ChessType.KING) {
+             if (isWhite) {
+                 castlingTracker[2] = false;
+                 castlingTracker[3] = false;
+             } else {
+                 castlingTracker[0] = false;
+                 castlingTracker[1] = false;
+             }
+         }
+         if (start.holding.type == ChessType.ROOK) {
+             if (start.x == 0) { //Left hand castle (queenside)
+                 if (isWhite) {
+                     castlingTracker[3] = false;}
+                 else {
+                     castlingTracker[1] = false;}
+             }
+             if (start.x == 7) { //Right hand castle (kingside)
+                 if (isWhite) {
+                     castlingTracker[2] = false;}
+                 else {
+                     castlingTracker[0] = false;}
+             }
+         }
+         if (end.holding.type == ChessType.ROOK) {
+             if (end.holding.isWhite()) {
+                 if (end.x == 0) {
+                     castlingTracker[3] = false;
+                 } else {
+                     castlingTracker[2] = false;
+                 }
+             } else {
+                 if (end.x == 0) {
+                     castlingTracker[1] = false;
+                 } else {
+                     castlingTracker[0] = false;
+                 }
+             }
+         }
+
+         //Half move counter
+         n_half_moves++;
+         if (start.holding.type == ChessType.PAWN || (end.holding!=null && end.holding.type!=ChessType.PASSANT)) {n_half_moves = 0;}
 
          if (end!=null){
 
              if (passant!=null){
-                 if (passant[0].holding.isWhite() != isWhite) {
-                    if (end.x==passant[0].x && end.y==passant[0].y && start.holding.type==ChessType.PAWN) {
-                        pieceList_EmptySpace(passant[1].holding.ID);
-                        mailbox_EmptySpace(passant[1].x, passant[1].y);
+                 if (passant.isWhite() != isWhite) {
+                    if (end.x==passant.x && end.y==passant.y && start.holding.type==ChessType.PAWN) {
+                        Point p = (isWhite) ? mailbox_Get(passant.x, passant.y-1) : mailbox_Get(passant.x, passant.y+1);
+                        pieceList_EmptySpace(p.holding.ID);
+                        mailbox_EmptySpace(p.x, p.y);
                     } else {
-                        if (passant[0].holding.type==ChessType.PASSANT) {
-                            passant[0].holding = null;
+                        if (passant.type==ChessType.PASSANT) {
+                            mailbox_EmptySpace(passant.x, passant.y);
+                            pieceList_EmptySpace(passant.ID);
                         }
                     }
                     passant = null;
@@ -118,25 +179,21 @@ public class Board {
 
              switch (moveType){
                  default:
-                     start.holding.moved = true;
                      if (end.holding!=null){pieceList_EmptySpace(end.holding.ID);}
                      mailbox_SetPiece(x2, y2, start.holding);
                      pieceList_SetXY(start.holding.ID, x2, y2);
                      mailbox_EmptySpace(x1, y1);
                      break;
                  case 1:
-                     start.holding.moved = true;
                      if (end.holding!=null){pieceList_EmptySpace(end.holding.ID);}
                      mailbox_SetPiece(x2, y2, start.holding);
                      pieceList_SetXY(start.holding.ID, x2, y2);
                      mailbox_EmptySpace(x1, y1);
                      int mod = (isWhite) ? -1 : 1;
                      mailbox_SetPiece(((x1+x2)/2), ((y1+y2)/2), new Piece(isWhite ? -1 : 32, x2, y2+mod, ChessType.PASSANT));
-                     passant = new Point[] {mailbox_Get(x2, y2+mod), mailbox_Get(x2, y2)};
+                     passant = new Piece(isWhite ? -1 : 32, x2, y2+mod, ChessType.PASSANT);
                      break;
                  case 2:
-                     start.holding.moved = true;
-                     end.holding.moved = true;
                      int modifier = (start.x<end.x) ? 1 : -1;
 
                      int x1b = x1 + (2*modifier);
@@ -170,6 +227,9 @@ public class Board {
                  } //In app, add option to choose between knight or queen
              }
          }
+
+         if (!isWhite) {n_moves++;} //Move counter increments each black move
+         expectedWhiteTurn = !expectedWhiteTurn; //Flip turn indicator
          return returnVal;
     }
 
@@ -330,6 +390,87 @@ public class Board {
     }
 
 
+    public String toFEN() {
+        StringBuilder s = new StringBuilder();
+
+        //Top to bottom, left to right piece positions
+        //Numbers indicate how many empty spaces, forward slashes indicate new lines
+        int counter = 0;
+        for (int y=7; y>=0; y--) {
+            for (int x = 0; x < 8; x++) {
+                int i = (8*y)+x;
+                Point p = mailbox.get(i);
+                if (p.holding == null || p.holding.type == ChessType.PASSANT) {
+                    counter++;
+                } else {
+                    char c = 'p';
+                    switch (p.holding.type) {
+                        case KING:
+                            c = 'k';
+                            break;
+                        case QUEEN:
+                            c = 'q';
+                            break;
+                        case ROOK:
+                            c = 'r';
+                            break;
+                        case BISHOP:
+                            c = 'b';
+                            break;
+                        case KNIGHT:
+                            c = 'n';
+                            break;
+                    }
+                    if (p.holding.isWhite()) {
+                        c = Character.toUpperCase(c);
+                    }
+                    if (counter != 0) {
+                        s.append(counter);
+                        counter = 0;
+                    }
+                    s.append(c);
+                }
+                if (p.x == 7) {
+                    if (counter != 0) {
+                        s.append(counter);
+                        counter = 0;
+                    }
+                    s.append("/");
+                }
+            }
+        }
+        s.append(' ');
+
+        //Which side's turn?
+        s.append((expectedWhiteTurn) ? 'w' : 'b');
+        s.append(' ');
+
+        //Castling legality - if neither, use '-', else K/Q side (case determines colour)
+        if (castlingTracker[0]) {s.append('k');}
+        if (castlingTracker[1]) {s.append('q');}
+        if (castlingTracker[2]) {s.append('K');}
+        if (castlingTracker[3]) {s.append('Q');}
+        s.append(' ');
+
+        //En-passant + target square, if NA, use '-'
+        if (passant!=null) {
+            s.append(passant.x).append(':').append(passant.y);
+        } else {
+            s.append('-');
+        }
+        s.append(' ');
+
+        //Half-move counter - reset upon any capture or pawn move, increment otherwise
+        s.append(n_half_moves);
+        s.append(' ');
+
+        //Overall move counter - start at 1, increment after black move
+        s.append(n_moves);
+
+        return s.toString();
+    }
+
+
     @Override
     public String toString(){
         String out = "";
@@ -360,6 +501,6 @@ public class Board {
 
     @Override
     public int hashCode() {
-        return Objects.hash(pieceList, mailbox, Arrays.hashCode(passant), promotionList);
+        return Objects.hash(pieceList, mailbox, passant.hashCode(), promotionList);
     }
 }

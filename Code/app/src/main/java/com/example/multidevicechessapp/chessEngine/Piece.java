@@ -9,7 +9,6 @@ public class Piece {
 
     ChessType type;
 
-    boolean moved = false;
     protected int x;
     protected int y;
 
@@ -45,7 +44,6 @@ public class Piece {
         this.y = p.y;
 
         this.type = p.type;
-        this.moved = p.moved;
     }
 
 
@@ -77,11 +75,11 @@ public class Piece {
         if (this == o) return true;
         if (!(o instanceof Piece)) return false;
         Piece piece = (Piece) o;
-        return ID == piece.ID && moved == piece.moved && x == piece.x && y == piece.y && type == piece.type;
+        return ID == piece.ID && x == piece.x && y == piece.y && type == piece.type;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(ID, type, moved, x, y);
+        return Objects.hash(ID, type, x, y);
     }
 }

@@ -69,9 +69,9 @@ public class MoveGenerator {
             else {moves.add(new Move(p, forward1));}
         }
 
-
+        int startRank = (isWhite) ? 1 : 6;
         Point forward2 = b.mailbox_Get(p.x, p.y+(modifier*2));
-        if (forward1 != null && forward2 != null && !forward1.blocking() && !forward2.blocking() && !p.holding.moved){moves.add(new Move(p, forward2, 1));}
+        if (forward1 != null && forward2 != null && !forward1.blocking() && !forward2.blocking() && p.holding.y == startRank){moves.add(new Move(p, forward2, 1));}
 
 
         return moves;
@@ -204,21 +204,23 @@ public class MoveGenerator {
     public static Move[] canCastle(Board b, Point p){
         boolean isWhite = p.holding.ID < 16;
         int row = (isWhite) ? 0 : 7;
+        int mod = (isWhite) ? 2 : 0;
 
         Move[] moves = new Move[2];
 
-        if (p.holding.moved){return moves;}
+        if (!(b.castlingTracker[mod] || b.castlingTracker[mod+1])){return moves;}
         Point leftRook = b.mailbox_Get(0,row);
-        if (leftRook.holding!=null && !leftRook.holding.moved){
+        if (leftRook.holding!=null && leftRook.holding.type == ChessType.ROOK && leftRook.holding.isWhite()==isWhite && b.castlingTracker[mod+1]){
             boolean valid = true;
             for (int i=1; i<p.x; i++){
-                Piece piece = b.mailbox_Get(i, row).holding;
-                if (piece != null && piece.type!=ChessType.PASSANT){valid=false; break;}
+                if (b.mailbox_Get(i, row).holding != null){valid=false; break;}
             }
-            if (valid){moves[0]=new Move(p, leftRook, 2);}
+            if (valid){
+                moves[0]=new Move(p, leftRook, 2);
+            }
         }
         Point rightRook = b.mailbox_Get(7,row);
-        if (rightRook.holding!=null && !rightRook.holding.moved){
+        if (rightRook.holding!=null && rightRook.holding.type == ChessType.ROOK && rightRook.holding.isWhite()==isWhite && b.castlingTracker[mod]){
             boolean valid = true;
             for (int i=6; i>p.x; i--){
                 if (b.mailbox_Get(i, row).holding != null){valid=false; break;}
