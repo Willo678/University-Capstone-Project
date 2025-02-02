@@ -12,6 +12,7 @@ public class MoveGenerator {
         int startIndex = (isWhite) ? 0 : 16;
         for (int i=startIndex; i<(startIndex+16); i++) {
             Piece p = b.pieceList_Get(i);
+            if (p==null) {continue;}
             moves.addAll(getPossibleLegalMoves(b, p.x, p.y));
         }
 

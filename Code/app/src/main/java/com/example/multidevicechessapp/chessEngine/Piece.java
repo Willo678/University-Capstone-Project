@@ -46,6 +46,12 @@ public class Piece {
         this.type = p.type;
     }
 
+    public Piece(int x, int y, ChessType type) {
+        this.x = x; this.y = y;
+
+        this.type = type;
+    }
+
 
     public boolean isWhite(){
         return (ID<16);

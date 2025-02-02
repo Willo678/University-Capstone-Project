@@ -1,4 +1,6 @@
-package com.example.multidevicechessapp.chessEngine;
+import com.example.multidevicechessapp.chessEngine.Board;
+import com.example.multidevicechessapp.chessEngine.Move;
+import com.example.multidevicechessapp.chessEngine.MoveGenerator;
 
 import java.util.ArrayList;
 
@@ -6,24 +8,25 @@ public class PERFT {
 
     public static void main(String[] args) {
 
-        ArrayList<Board> boards = new ArrayList<>();
-        int depth = 4;
+        ArrayList<String> boards = new ArrayList<>();
+        int depth = 5;
         int n_moves = 0;
 
         Board b = new Board();
         b.init_Board();
-        boards.add(b);
+        boards.add(b.toFEN());
 
         boolean isWhite = true;
         for (int i=0; i<depth; i++) {
-            ArrayList<Board> results = new ArrayList<>();
-            for (Board board : boards) {
-                ArrayList<Move> moves = MoveGenerator.getAllPossibleLegalMoves(board, isWhite);
+            ArrayList<String> results = new ArrayList<>();
+            for (String board : boards) {
+                Board tmpBoard = new Board(board);
+                ArrayList<Move> moves = MoveGenerator.getAllPossibleLegalMoves(tmpBoard, isWhite);
                 n_moves+=moves.size();
                 for (Move move : moves) {
-                    Board tmpBoard = new Board(board);
+                    tmpBoard = new Board(board);
                     tmpBoard.makeMove(move);
-                    results.add(tmpBoard);
+                    results.add(tmpBoard.toFEN());
                 }
             }
             isWhite=!isWhite;
