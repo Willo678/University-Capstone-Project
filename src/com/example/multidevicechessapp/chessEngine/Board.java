@@ -336,7 +336,7 @@ public class Board {
 
         List<Piece> diagonalChecks = new ArrayList<>();
         for (Piece p : pieceList) {
-            if (p.isWhite()!=isWhite && (p.type==ChessType.QUEEN || p.type==ChessType.BISHOP)) {
+            if (p!=null && p.isWhite()!=isWhite && (p.type==ChessType.QUEEN || p.type==ChessType.BISHOP)) {
                 diagonalChecks.add(p);
             }
         }
@@ -360,7 +360,7 @@ public class Board {
 
         List<Piece> horizontalChecks = new ArrayList<>();
         for (Piece p : pieceList) {
-            if (p.isWhite()!=isWhite && (p.type==ChessType.QUEEN || p.type==ChessType.ROOK)) {
+            if (p!=null && p.isWhite()!=isWhite && (p.type==ChessType.QUEEN || p.type==ChessType.ROOK)) {
                 horizontalChecks.add(p);
             }
         }
