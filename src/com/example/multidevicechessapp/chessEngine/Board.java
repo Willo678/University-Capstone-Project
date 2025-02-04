@@ -6,25 +6,12 @@ import java.util.*;
 
 public class Board {
 
-    /*
-    DEPRECIATED THANKS TO FEN
-    white index: 0-15, black index: 16-31
-
-        King:   0     / 16
-        Queen:  1     / 17
-        Bishop: 2, 3  / 18, 19
-        Knight: 4, 5  / 20, 21
-        Rook:   6, 7  / 22, 23
-        Pawns:  8-15  / 24-31
-
-    */
-    List<Piece> pieceList = new ArrayList<>(32); //List of each piece, with location and other info
+    public List<Piece> pieceList = new ArrayList<>(32); //List of each piece, with location and other info
 
     //0-7 first row, 8-15 second row, etc.
-    List<Point> mailbox = new ArrayList<>(Collections.nCopies(64, null)); //Array of board
+    public List<Point> mailbox = new ArrayList<>(Collections.nCopies(64, null)); //Array of board
 
-    Piece passant = null; //Passant piece
-    List<Integer> promotionList = new ArrayList<>(); //List of each pawn index which has been promoted
+    public Piece passant = null; //Passant piece
 
 
     public boolean[] castlingTracker = {true, true, true, true}; //Boolean array of available castling moves (kqKQ)
@@ -55,6 +42,7 @@ public class Board {
         n_half_moves = b.n_half_moves;
         this.pieceList = new ArrayList<>(32);
         this.mailbox = new ArrayList<>(Collections.nCopies(64, null));
+        this.castlingTracker = Arrays.copyOf(b.castlingTracker, b.castlingTracker.length);
 
         for (int y=0; y<8; y++){
             for (int x=0; x<8; x++){
@@ -76,11 +64,9 @@ public class Board {
             mailbox_SetPiece(this.passant);
         } else {this.passant = null;}
 
-        this.promotionList.addAll(b.promotionList);
     }
 
 
-    //TODO
     public Board(String FEN) {
         //Split FEN string into sections
         String[] split_FEN = FEN.split(" ");
@@ -341,7 +327,6 @@ public class Board {
     private void promotePawn(Point p, ChessType t){
         mailbox_Get(p.x, p.y).holding.type = t;
         pieceList_SetType(p.holding.ID, t);
-        promotionList.add(p.holding.ID);
     }
 
 
@@ -350,36 +335,35 @@ public class Board {
         Piece king = pieceList_Get((isWhite) ? 0 : 16);
 
         List<Piece> diagonalChecks = new ArrayList<>();
-        {
-            int start = (isWhite) ? 17 : 1;
-            int end = (isWhite) ? 20 : 4;
-            for (int i = start; i < end; i++) {diagonalChecks.add(pieceList_Get(i));} // Queen and both Bishops
-            for (int i : promotionList) {if (pieceList_Get(i).isWhite()!=isWhite && pieceList_Get(i).type == ChessType.QUEEN) {diagonalChecks.add(pieceList_Get(i));}} //Promoted Queens
-        }
-
-
-        for (Piece p : diagonalChecks){
-            if ((p.x+p.y)%2 == (king.x+king.y)%2) { //can only be taken diagonally if on same colour square
-                if (Math.abs(p.x- king.x) == Math.abs(p.y- king.y)){ //Must be on same diagonal to take
-                    int xMod = (p.x < king.x) ? 1 : -1;
-                    int yMod = (p.y < king.y) ? 1 : -1;
-                    boolean checked = true;
-                    for (int i=1; i<Math.abs(p.x-king.x); i++){
-                        if (mailbox_Get((p.x+(i*xMod)), (p.y+(i*yMod))).blocking()){
-                            checked = false;
-                            break;
-                        }
-                    }
-                    if (checked) {return true;}
-                }
+        for (Piece p : pieceList) {
+            if (p.isWhite()!=isWhite && (p.type==ChessType.QUEEN || p.type==ChessType.BISHOP)) {
+                diagonalChecks.add(p);
             }
         }
 
+        for (Piece p : diagonalChecks){
+            if ((p.x+p.y)%2 != (king.x+king.y)%2) {continue;} //can only be taken diagonally if on same colour square
+            if (Math.abs(p.x- king.x) != Math.abs(p.y- king.y)){continue;} //Must be on same diagonal to take
+
+            int xMod = (p.x < king.x) ? 1 : -1;
+            int yMod = (p.y < king.y) ? 1 : -1;
+            boolean checked = true;
+            for (int i=1; i<Math.abs(p.x-king.x); i++){
+                if (mailbox_Get((p.x+(i*xMod)), (p.y+(i*yMod))).blocking()){
+                    checked = false;
+                    break;
+                }
+            }
+            if (checked) {return true;}
+        }
+
+
         List<Piece> horizontalChecks = new ArrayList<>();
-        horizontalChecks.add(pieceList_Get((isWhite) ? 17 : 1)); // Queen
-        horizontalChecks.add(pieceList_Get((isWhite) ? 22 : 6)); // Rook 1
-        horizontalChecks.add(pieceList_Get((isWhite) ? 23 : 7)); // Rook 2
-        for (int i : promotionList){if (pieceList_Get(i).isWhite()!=isWhite && pieceList_Get(i).type==ChessType.QUEEN){horizontalChecks.add(pieceList_Get(i));}} //Promoted black Queens
+        for (Piece p : pieceList) {
+            if (p.isWhite()!=isWhite && (p.type==ChessType.QUEEN || p.type==ChessType.ROOK)) {
+                horizontalChecks.add(p);
+            }
+        }
         for (Piece p : horizontalChecks){
             if (p.y == king.y) { //can only be taken horizontally if on same row
                     int xMod = (p.x < king.x) ? 1 : -1;
@@ -424,7 +408,8 @@ public class Board {
         }
 
         //Pawn Checking
-        toCheck = new int[][] {{king.x-1, king.y-1}, {king.x+1, king.y-1}};
+        int mod = (isWhite) ? 1 : -1;
+        toCheck = new int[][] {{king.x-1, king.y+mod}, {king.x+1, king.y+mod}};
 
         for (int[] move : toCheck){
             Point checking = mailbox_Get(move[0], move[1]);
@@ -567,9 +552,9 @@ public class Board {
 
     @Override
     public String toString(){
-        String out = "";
+        StringBuilder out = new StringBuilder();
         for (int y=7; y>=0; y--){
-            out += (y+1) + " |  ";
+            out.append((y + 1)).append(" |  ");
             for (int x=0; x<8; x++){
                 int index = x + (8*y);
                 Piece val = null;
@@ -579,13 +564,15 @@ public class Board {
                 String entry = "NULL";
                 if (val!=null){entry= val.toString();}
                 while (entry.length()<10){entry+=" ";}
-                out += entry;
+                out.append(entry);
             }
-            if (y!=0){out += "\n  |\n  |\n";}
+            if (y!=0){
+                out.append("\n  |\n  |\n");}
         }
-        out+="\n\n    ";
-        for (int i=0; i<8; i++){out+="----"+(i+1)+"----";}
-        return out;
+        out.append("\n\n    ");
+        for (int i=0; i<8; i++){
+            out.append("----").append(i + 1).append("----");}
+        return out.toString();
     }
 
     @Override
@@ -593,11 +580,11 @@ public class Board {
         if (this == o) return true;
         if (!(o instanceof Board)) return false;
         Board board = (Board) o;
-        return Objects.equals(pieceList, board.pieceList) && Objects.equals(mailbox, board.mailbox) && Objects.deepEquals(passant, board.passant) && Objects.equals(promotionList, board.promotionList);
+        return Objects.equals(pieceList, board.pieceList) && Objects.equals(mailbox, board.mailbox) && Objects.deepEquals(passant, board.passant);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(pieceList, mailbox, passant.hashCode(), promotionList);
+        return Objects.hash(pieceList, mailbox, passant.hashCode());
     }
 }
