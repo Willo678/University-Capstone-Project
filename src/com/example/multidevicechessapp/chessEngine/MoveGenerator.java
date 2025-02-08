@@ -3,6 +3,7 @@ package com.example.multidevicechessapp.chessEngine;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.stream.Collectors;
 
 public class MoveGenerator {
 
@@ -19,24 +20,39 @@ public class MoveGenerator {
         return moves;
     }
 
-    public static ArrayList<Move> getPossibleMoves(Board b, int x, int y){
+    public static ArrayList<Move> getAllLegalDefendingMoves(Board b, boolean isWhite) {
+        ArrayList<Move> moves = new ArrayList<>();
+
+        int startIndex = (isWhite) ? 0 : 16;
+        for (int i=startIndex; i<(startIndex+16); i++) {
+            Piece p = b.pieceList_Get(i);
+            if (p==null) {continue;}
+            moves.addAll(getPossibleLegalDefence(b, p.x, p.y));
+        }
+
+        moves = moves.stream().filter(x->x.end.holding!=null).collect(Collectors.toCollection(ArrayList::new));
+        return moves;
+    }
+
+    public static ArrayList<Move> getPossibleMoves(Board b, int x, int y){return getPossibleMoves(b, x, y, false);}
+    public static ArrayList<Move> getPossibleMoves(Board b, int x, int y, boolean findDefence){
         Point p = b.mailbox_Get(x, y);
         if (p==null || p.holding == null) {return new ArrayList<>();}
         switch (p.holding.type) {
             default:
                 return new ArrayList<>();
             case PAWN:
-                return getPawnMoves(b, p);
+                return getPawnMoves(b, p, findDefence);
             case KNIGHT:
-                return getKnightMoves(b, p);
+                return getKnightMoves(b, p, findDefence);
             case BISHOP:
-                return getBishopMoves(b, p);
+                return getBishopMoves(b, p, findDefence);
             case ROOK:
-                return getRookMoves(b, p);
+                return getRookMoves(b, p, findDefence);
             case QUEEN:
-                return getQueenMoves(b, p);
+                return getQueenMoves(b, p, findDefence);
             case KING:
-                return getKingMoves(b, p);
+                return getKingMoves(b, p, findDefence);
         }
     }
 
@@ -45,20 +61,21 @@ public class MoveGenerator {
             return p.y+((p.holding.isWhite()) ? 1 : -1) == ((p.holding.isWhite()) ? 7 : 0);
         }
     }
-    private static ArrayList<Move> getPawnMoves(Board b, Point p){
+    private static ArrayList<Move> getPawnMoves(Board b, Point p){return getPawnMoves(b, p, false);}
+    private static ArrayList<Move> getPawnMoves(Board b, Point p, boolean findDefence){
 
         ArrayList<Move> moves = new ArrayList<>();
         boolean isWhite = p.holding.ID < 16;
         int modifier = (isWhite) ? 1 : -1;
 
         Point leftTake = b.mailbox_Get(p.x-1, p.y+modifier);
-        if (leftTake!=null && leftTake.canTake(isWhite)) {
+        if (leftTake!=null && leftTake.canTake(isWhite^findDefence)) {
             if (couldPromote(p)) {for (int i=3; i<7; i++) {moves.add(new Move(p, leftTake, i));}}
             else {moves.add(new Move(p, leftTake));}
         }
 
         Point rightTake = b.mailbox_Get(p.x+1, p.y+modifier);
-        if (rightTake!=null && rightTake.canTake(isWhite)) {
+        if (rightTake!=null && rightTake.canTake(isWhite^findDefence)) {
             if (couldPromote(p)) {for (int i=3; i<7; i++) {moves.add(new Move(p, rightTake, i));}}
             else {moves.add(new Move(p, rightTake));}
         }
@@ -79,7 +96,8 @@ public class MoveGenerator {
 
     }
 
-    private static ArrayList<Move> getKnightMoves(Board b, Point p){
+    private static ArrayList<Move> getKnightMoves(Board b, Point p){return getKnightMoves(b, p, false);}
+    private static ArrayList<Move> getKnightMoves(Board b, Point p, boolean findDefence){
 
         ArrayList<Move> moves = new ArrayList<>();
         boolean isWhite = p.holding.ID < 16;
@@ -92,7 +110,7 @@ public class MoveGenerator {
         };
 
         for (int[] move : toCheck){
-            Point moveTo = validateSpace(b, move[0], move[1], isWhite);
+            Point moveTo = validateSpace(b, move[0], move[1], isWhite^findDefence);
             if (moveTo!=null){moves.add(new Move(p, moveTo));}
         }
 
@@ -100,7 +118,8 @@ public class MoveGenerator {
 
     }
 
-    private static ArrayList<Move> getBishopMoves(Board b, Point p){
+    private static ArrayList<Move> getBishopMoves(Board b, Point p){return getBishopMoves(b, p, false);}
+    private static ArrayList<Move> getBishopMoves(Board b, Point p, boolean findDefence){
 
         ArrayList<Move> moves = new ArrayList<>();
         boolean isWhite = p.holding.ID < 16;
@@ -113,7 +132,7 @@ public class MoveGenerator {
             int count = 1;
             Point checking = p;
             while (checking!=null && (checking.holding==null||checking==p)) {
-                checking = validateSpace(b, (p.x+(vector[0]*count)), (p.y+(vector[1]*count)), isWhite);
+                checking = validateSpace(b, (p.x+(vector[0]*count)), (p.y+(vector[1]*count)), isWhite^findDefence);
                 if (checking!=null){moves.add(new Move(p, checking));}
                 count++;
             }
@@ -124,8 +143,8 @@ public class MoveGenerator {
 
     }
 
-
-    private static ArrayList<Move> getRookMoves(Board b, Point p){
+    private static ArrayList<Move> getRookMoves(Board b, Point p){return getRookMoves(b, p, false);}
+    private static ArrayList<Move> getRookMoves(Board b, Point p, boolean findDefence){
 
         ArrayList<Move> moves = new ArrayList<>();
         boolean isWhite = p.holding.ID < 16;
@@ -138,7 +157,7 @@ public class MoveGenerator {
             int count = 1;
             Point checking = p;
             while (checking!=null && (checking.holding==null||checking==p)) {
-                checking = validateSpace(b, (p.x+(vector[0]*count)), (p.y+(vector[1]*count)), isWhite);
+                checking = validateSpace(b, (p.x+(vector[0]*count)), (p.y+(vector[1]*count)), isWhite^findDefence);
                 if (checking!=null){moves.add(new Move(p, checking));}
                 count++;
             }
@@ -149,8 +168,8 @@ public class MoveGenerator {
 
     }
 
-
-    private static ArrayList<Move> getQueenMoves(Board b, Point p){
+    private static ArrayList<Move> getQueenMoves(Board b, Point p) {return getQueenMoves(b, p, false);}
+    private static ArrayList<Move> getQueenMoves(Board b, Point p, boolean findDefence){
 
         ArrayList<Move> moves = new ArrayList<>();
         boolean isWhite = p.holding.ID < 16;
@@ -164,7 +183,7 @@ public class MoveGenerator {
             int count = 1;
             Point checking = p;
             while (checking!=null && (checking.holding==null||checking==p)) {
-                checking = validateSpace(b, (p.x+(vector[0]*count)), (p.y+(vector[1]*count)), isWhite);
+                checking = validateSpace(b, (p.x+(vector[0]*count)), (p.y+(vector[1]*count)), isWhite^findDefence);
                 if (checking!=null){moves.add(new Move(p, checking));}
                 count++;
             }
@@ -175,8 +194,8 @@ public class MoveGenerator {
 
     }
 
-
-    private static ArrayList<Move> getKingMoves(Board b, Point p){
+    private static ArrayList<Move> getKingMoves(Board b, Point p){return getKingMoves(b, p, false);}
+    private static ArrayList<Move> getKingMoves(Board b, Point p, boolean findDefence){
 
         ArrayList<Move> moves = new ArrayList<>();
         boolean isWhite = p.holding.ID < 16;
@@ -187,11 +206,13 @@ public class MoveGenerator {
         };
 
         for (int[] move : toCheck){
-            Point moveTo = validateSpace(b, move[0], move[1], isWhite);
+            Point moveTo = validateSpace(b, move[0], move[1], isWhite^findDefence);
             if (moveTo!=null){moves.add(new Move(p, moveTo));}
         }
 
-        moves.addAll(Arrays.asList(canCastle(b, p)));
+        if (!findDefence) {
+            moves.addAll(Arrays.asList(canCastle(b, p)));
+        }
 
         while(moves.remove(null));
         return moves;
@@ -240,6 +261,16 @@ public class MoveGenerator {
     public static ArrayList<Move> getPossibleLegalMoves(Board b, int x, int y) {
         ArrayList<Move> legalMoves = new ArrayList<>();
         for (Move m : getPossibleMoves(b, x, y)){
+            if (b.checkMoveLegal(m)){
+                legalMoves.add(m);
+            }
+        }
+        return legalMoves;
+    }
+
+    public static ArrayList<Move> getPossibleLegalDefence(Board b, int x, int y) {
+        ArrayList<Move> legalMoves = new ArrayList<>();
+        for (Move m : getPossibleMoves(b, x, y, true)){
             if (b.checkMoveLegal(m)){
                 legalMoves.add(m);
             }

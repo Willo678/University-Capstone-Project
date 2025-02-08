@@ -531,7 +531,6 @@ public class Board {
         s.append(' ');
 
         //En-passant + target square, if NA, use '-'
-        //TODO FIX
         if (passant!=null) {
             s.append(passant.x).append(':').append(passant.y);
         } else {
