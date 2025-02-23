@@ -170,12 +170,10 @@ public class BoardEvaluator {
             //Decreasing value as pawns disappear
             score += (int) ((knight.isWhite() ? 0.5 : -0.5) * b.pieceList.stream().filter(x->x!=null && x.type==ChessType.PAWN && x.isWhite()!=knight.isWhite()).count());
 
-            int modifier = (knight.isWhite()) ? 1 : -1;
 
             //Is current space defended by pawn?
             if (knight.isWhite()) {
                 if (wDefending.contains(new Point(knight.x, knight.y, knight))) {
-                    System.out.println("Space Defended: "+knight);
                     score += 5;
                     if (knight.y > 4) {
                         score += 5;
@@ -184,7 +182,6 @@ public class BoardEvaluator {
             }
             else
                 if (bDefending.contains(new Point(knight.x, knight.y, knight))) {
-                    System.out.println("Space Defended: "+knight);
                     score -= 5;
                     if (knight.y<5) {
                         score -= 5;
@@ -196,12 +193,10 @@ public class BoardEvaluator {
                 //Is target space controlled by opponent?
                 if (knight.isWhite()) {
                     if (bDefending.stream().anyMatch(x-> Objects.equals(x.toString(), m.end.toString()))) {
-                        System.out.println("Movement Threatened: "+knight);
                         score -= pieceScores.get(ChessType.KNIGHT);
                     }
                 } else {
                     if (wDefending.contains(m.end)) {
-                        System.out.println("Movement Threatened: "+knight);
                         score += pieceScores.get(ChessType.KNIGHT);
                     }
                 }
