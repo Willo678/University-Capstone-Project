@@ -318,6 +318,7 @@ public class Board {
     }
 
     public boolean checkMoveLegal(Move m){
+        if (m.start==null || m.end==null || (m.end.holding!=null && m.end.holding.type==ChessType.KING)) {return false;}
         boolean isWhite = m.start.holding.isWhite();
         Board testBoard = new Board(this);
         testBoard.makeMove(m);

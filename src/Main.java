@@ -1,7 +1,6 @@
 import com.example.multidevicechessapp.chessEngine.*;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Scanner;
 
 public class Main {
@@ -28,24 +27,24 @@ public class Main {
             System.out.println("\n\n\n");
             System.out.println(b);
             System.out.println(b.toFEN());
+            System.out.println(BoardEvaluator.EvaluateBoard(b));
 
             String turnColour = (whiteTurn) ? "White" : "Black";
 
-            if (!tmpMessage.isEmpty()){System.out.println(tmpMessage);tmpMessage = "";}
-            System.out.println(MoveGenerator.getAllPossibleLegalMoves(b, whiteTurn).size());
+            if (!tmpMessage.isEmpty()){System.out.println(tmpMessage);}
             System.out.print(turnColour+" turn, enter your start move - ");
             input = scanner.nextLine();
 
             if (input.isEmpty()){break;}
 
-            int x1 = Integer.valueOf(input.substring(0,1))-1; int y1 = Integer.valueOf(input.substring(1,2))-1;
+            int x1 = Integer.parseInt(input.substring(0,1))-1; int y1 = Integer.parseInt(input.substring(1,2))-1;
 
             Point start = b.mailbox_Get(x1, y1);
             if (start.holding == null || start.holding.isWhite()!=whiteTurn) {
                 tmpMessage = "Must move a "+turnColour+" piece";
                 continue;
             }
-            ArrayList<Move> possibleMoves =  MoveGenerator.getPossibleMoves(b, x1, y1);
+            ArrayList<Move> possibleMoves =  MoveGenerator.getPossibleLegalMoves(b, x1, y1);
             System.out.println(b.mailbox_Get(x1, y1).print() + " Possible moves: " + possibleMoves);
             if (possibleMoves.isEmpty()){
                 tmpMessage = "No possible moves, enter another move";
@@ -54,7 +53,7 @@ public class Main {
 
             System.out.print("Enter the destination move - ");
             input = scanner.nextLine();
-            int x2 = Integer.valueOf(input.substring(0,1))-1; int y2 = Integer.valueOf(input.substring(1,2))-1;
+            int x2 = Integer.parseInt(input.substring(0,1))-1; int y2 = Integer.parseInt(input.substring(1,2))-1;
 
             int moveIndex = possibleMoves.indexOf(new Move(new Point(0,0), new Point(x2, y2)));
             if (moveIndex == -1) {
@@ -68,7 +67,6 @@ public class Main {
                 whiteTurn = !whiteTurn;
             } else {
                 tmpMessage = "Invalid move - would place king in Check; enter another move";
-                continue;
             }
         }
     }

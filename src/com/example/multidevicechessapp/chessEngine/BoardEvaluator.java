@@ -175,7 +175,7 @@ public class BoardEvaluator {
             //Is current space defended by pawn?
             if (knight.isWhite()) {
                 if (wDefending.contains(new Point(knight.x, knight.y, knight))) {
-                    System.out.println("Space Defenced: "+knight);
+                    System.out.println("Space Defended: "+knight);
                     score += 5;
                     if (knight.y > 4) {
                         score += 5;
@@ -184,7 +184,7 @@ public class BoardEvaluator {
             }
             else
                 if (bDefending.contains(new Point(knight.x, knight.y, knight))) {
-                    System.out.println("Space Defenced: "+knight);
+                    System.out.println("Space Defended: "+knight);
                     score -= 5;
                     if (knight.y<5) {
                         score -= 5;

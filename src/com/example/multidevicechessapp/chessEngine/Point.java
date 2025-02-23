@@ -42,7 +42,7 @@ public class Point {
         if (holding == null || holding.type==ChessType.PASSANT){
             return true;
         } else {
-            return (onWhiteTeam ^ holding.ID<16);
+            return (onWhiteTeam ^ holding.isWhite());
         }
     }
 
@@ -56,9 +56,7 @@ public class Point {
     }
 
     public boolean blocking() {
-        if (holding == null || holding.type==ChessType.PASSANT){
-            return false;
-        } else {return true;}
+        return holding != null && holding.type != ChessType.PASSANT;
     }
 
 
