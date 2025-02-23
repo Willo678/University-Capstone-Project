@@ -159,12 +159,6 @@ public class BoardEvaluator {
         int score = 0;
 
 
-        int[][] vectors = new int[][] {
-                {-2, 1}, {-1, 2},
-                {1, 2}, {2, 1},
-                {-2, -1}, {-1, -2},
-                {1, -2}, {2, -1}
-        };
         for (Piece knight : knights) {
 
             //Decreasing value as pawns disappear
