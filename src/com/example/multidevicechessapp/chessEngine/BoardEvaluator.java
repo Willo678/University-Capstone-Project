@@ -5,6 +5,14 @@ import java.util.stream.Collectors;
 
 public class BoardEvaluator {
 
+    static double materialWeight = 1.0;
+    static double riskWeight = 0.5;
+    static double defenceWeight = 0; //0.5;
+    static double kingWeight = 1.0;
+    static double rookWeight = 0.25;
+    static double knightWeight = 1.0;
+    static double bishopWeight = 1.0;
+
     static Map<ChessType, Integer> pieceScores = Map.of(ChessType.PAWN, 1,
                                                 ChessType.PASSANT, 1,
                                                 ChessType.BISHOP, 3,
@@ -12,6 +20,11 @@ public class BoardEvaluator {
                                                 ChessType.ROOK, 5,
                                                 ChessType.QUEEN, 9,
                                                 ChessType.KING, 100);
+
+
+    static ArrayList<Point> wDefending = new ArrayList<>();
+    static ArrayList<Point> bDefending = new ArrayList<>();
+
 
     public static float EvaluateFEN(String fen) {
         return EvaluateBoard(new Board(fen));
@@ -22,12 +35,14 @@ public class BoardEvaluator {
         //int result = evaluateMaterial(b);
         float result;
         result = (float) (
-                        (1.0 * evaluateMaterial(b))
-                        + (0.5 * evaluateRisk(b))
-                        + (0.5 * evaluateDefence(b)) //Invalid result on control set
-                        + (1.0 * evaluateKings(b))
-                        + (0.25 * evaluateRooks(b))
-                        + (1.0 * evaluateKnights(b))
+                0
+                        //(materialWeight * evaluateMaterial(b))
+                        //+ (riskWeight * evaluateRisk(b))
+                        + (defenceWeight * evaluateDefence(b)) //Invalid result on control set
+                        //+ (kingWeight * evaluateKings(b))
+                        //+ (rookWeight * evaluateRooks(b))
+                        + (knightWeight * evaluateKnights(b))
+                        //+ (bishopWeight * evaluateBishops(b))
         );
 
         return result;
@@ -62,6 +77,8 @@ public class BoardEvaluator {
             }
         }
 
+
+
         return score;
     }
 
@@ -71,6 +88,11 @@ public class BoardEvaluator {
 
         ArrayList<Move> wDefence = MoveGenerator.getAllLegalDefendingMoves(b, true);
         ArrayList<Move> bDefence = MoveGenerator.getAllLegalDefendingMoves(b, false);
+
+
+        wDefending = wDefence.stream().map(x->x.end).collect(Collectors.toCollection(ArrayList::new));
+        bDefending = bDefence.stream().map(x->x.end).collect(Collectors.toCollection(ArrayList::new));
+
 
         score = wDefence.size() - bDefence.size();
         return score;
@@ -151,32 +173,47 @@ public class BoardEvaluator {
             int modifier = (knight.isWhite()) ? 1 : -1;
 
             //Is current space defended by pawn?
-            Point p1 = b.mailbox_Get(knight.x-1, knight.y-modifier);
-            Point p2 = b.mailbox_Get(knight.x+1, knight.y-modifier);
-            if ((p1!=null && p1.holding!=null && p1.holding.isWhite()==knight.isWhite()) || (p2!=null && p2.holding!=null && p2.holding.isWhite()==knight.isWhite())) {
-                score+= (knight.isWhite() ? 1 : -1) * 5;
-                //Is knight halfway or more across the board?
-                if ((knight.y<=4) ^ (knight.isWhite())) {
-                    score+= (knight.isWhite() ? 1 : -1) * 5;
+            if (knight.isWhite()) {
+                if (wDefending.contains(new Point(knight.x, knight.y, knight))) {
+                    System.out.println("Space Defenced: "+knight);
+                    score += 5;
+                    if (knight.y > 4) {
+                        score += 5;
+                    }
                 }
+            }
+            else
+                if (bDefending.contains(new Point(knight.x, knight.y, knight))) {
+                    System.out.println("Space Defenced: "+knight);
+                    score -= 5;
+                    if (knight.y<5) {
+                        score -= 5;
+                    }
             }
 
             for (int[] vector : vectors) {
 
                 //Is target space controlled by opponent?
-                p1 = b.mailbox_Get(knight.x+vector[0]-1, knight.y+vector[1]+modifier);
-                p2 = b.mailbox_Get(knight.x+vector[0]+1, knight.y+vector[1]+modifier);
-                if ((p1!=null && p1.holding!=null && p1.holding.isWhite()!=knight.isWhite()) || (p2!=null && p2.holding!=null && p2.holding.isWhite()!=knight.isWhite())) {
-                    score+= (knight.isWhite() ? -1 : 1) * pieceScores.get(ChessType.KNIGHT);
+                if (knight.isWhite()) {
+                    Point p = b.mailbox_Get(knight.x+vector[0], knight.y+vector[1]);
+                    if (bDefending.contains(p)) {
+                        System.out.println("Movement Defended: "+knight);
+                        score -= pieceScores.get(ChessType.KNIGHT);
+                    }
+                } else {
+                    Point p = b.mailbox_Get(knight.x+vector[0], knight.y+vector[1]);
+                    if (wDefending.contains(p)) {
+                        System.out.println("Movement Defended: "+knight);
+                        score += pieceScores.get(ChessType.KNIGHT);
+                    }
                 }
-
 
             }
 
         }
 
 
-        return 0;
+        return score;
     }
 
 
