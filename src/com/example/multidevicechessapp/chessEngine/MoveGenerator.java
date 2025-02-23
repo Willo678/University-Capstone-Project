@@ -29,7 +29,7 @@ public class MoveGenerator {
             moves.addAll(getPossibleLegalDefence(b, p.x, p.y));
         }
 
-        moves = moves.stream().filter(x->x.end.holding!=null).collect(Collectors.toCollection(ArrayList::new));
+        //moves = moves.stream().filter(x->x.end.holding!=null).collect(Collectors.toCollection(ArrayList::new));
         return moves;
     }
 
@@ -41,7 +41,8 @@ public class MoveGenerator {
             default:
                 return new ArrayList<>();
             case PAWN:
-                return getPawnMoves(b, p, findDefence);
+                if (findDefence) {return getDefendingPawnMoves(b, p);}
+                else {return getLegalPawnMoves(b, p);}
             case KNIGHT:
                 return getAllKnightMoves(b, p);
             case BISHOP:
@@ -61,20 +62,20 @@ public class MoveGenerator {
         }
     }
 
-    private static ArrayList<Move> getPawnMoves(Board b, Point p, boolean findDefence){
+    private static ArrayList<Move> getLegalPawnMoves(Board b, Point p){
 
         ArrayList<Move> moves = new ArrayList<>();
         boolean isWhite = p.holding.ID < 16;
         int modifier = (isWhite) ? 1 : -1;
 
         Point leftTake = b.mailbox_Get(p.x-1, p.y+modifier);
-        if (leftTake!=null && leftTake.canTake(isWhite^findDefence)) {
+        if (leftTake!=null && leftTake.canTake(isWhite)) {
             if (couldPromote(p)) {for (int i=3; i<7; i++) {moves.add(new Move(p, leftTake, i));}}
             else {moves.add(new Move(p, leftTake));}
         }
 
         Point rightTake = b.mailbox_Get(p.x+1, p.y+modifier);
-        if (rightTake!=null && rightTake.canTake(isWhite^findDefence)) {
+        if (rightTake!=null && rightTake.canTake(isWhite)) {
             if (couldPromote(p)) {for (int i=3; i<7; i++) {moves.add(new Move(p, rightTake, i));}}
             else {moves.add(new Move(p, rightTake));}
         }
@@ -89,6 +90,28 @@ public class MoveGenerator {
         int startRank = (isWhite) ? 1 : 6;
         Point forward2 = b.mailbox_Get(p.x, p.y+(modifier*2));
         if (forward1 != null && forward2 != null && !forward1.blocking() && !forward2.blocking() && p.holding.y == startRank){moves.add(new Move(p, forward2, 1));}
+
+
+        return moves;
+
+    }
+    private static ArrayList<Move> getDefendingPawnMoves(Board b, Point p){
+
+        ArrayList<Move> moves = new ArrayList<>();
+        boolean isWhite = p.holding.ID < 16;
+        int modifier = (isWhite) ? 1 : -1;
+
+        Point leftTake = b.mailbox_Get(p.x-1, p.y+modifier);
+        if (leftTake!=null) {
+            if (couldPromote(p)) {for (int i=3; i<7; i++) {moves.add(new Move(p, leftTake, i));}}
+            else {moves.add(new Move(p, leftTake));}
+        }
+
+        Point rightTake = b.mailbox_Get(p.x+1, p.y+modifier);
+        if (rightTake!=null) {
+            if (couldPromote(p)) {for (int i=3; i<7; i++) {moves.add(new Move(p, rightTake, i));}}
+            else {moves.add(new Move(p, rightTake));}
+        }
 
 
         return moves;

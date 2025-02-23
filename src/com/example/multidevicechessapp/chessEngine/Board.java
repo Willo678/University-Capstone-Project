@@ -2,6 +2,7 @@ package com.example.multidevicechessapp.chessEngine;
 
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 
 public class Board {
@@ -333,7 +334,7 @@ public class Board {
 
 
     public boolean isChecked(boolean isWhite){
-        Piece king = pieceList_Get((isWhite) ? 0 : 16);
+        Piece king = pieceList.stream().filter(x->x.type==ChessType.KING && x.isWhite()==isWhite).limit(1).findFirst().get();
 
         List<Piece> diagonalChecks = new ArrayList<>();
         for (Piece p : pieceList) {
@@ -392,17 +393,17 @@ public class Board {
 
         //Knight Checking
         int[][] toCheck = new int[][] {
-                {king.x-2, king.y+1}, {king.x-1, king.y+2},
-                {king.x+1, king.y+2}, {king.x+2, king.y+1},
-                {king.x-2, king.y-1}, {king.x-1, king.y-2},
-                {king.x+1, king.y-2}, {king.x+2, king.y-1}
+                {-2, 1}, {-1, 2},
+                {1, 2}, {2, 1},
+                {-2, -1}, {-1, -2},
+                {1, -2}, {2, -1}
         };
 
-        for (int[] move : toCheck){
-            Point checking = mailbox_Get(move[0], move[1]);
+        for (int[] vector : toCheck){
+            Point checking = mailbox_Get(king.x+vector[0], king.y+vector[1]);
             if (checking==null) {continue;}
             if (checking.holding==null) {continue;}
-            if ((move[0]+move[1])%2 == (king.x+king.y)%2) {continue;} //Pieces must be on different coloured tiles
+            if ((vector[0]+vector[1])%2 == (king.x+king.y)%2) {continue;} //Pieces must be on different coloured tiles
             if (checking.holding.type==ChessType.KNIGHT && checking.holding.isWhite()!=isWhite){
                 return true;
             }
@@ -410,10 +411,10 @@ public class Board {
 
         //Pawn Checking
         int mod = (isWhite) ? 1 : -1;
-        toCheck = new int[][] {{king.x-1, king.y+mod}, {king.x+1, king.y+mod}};
+        toCheck = new int[][] {{-1, mod}, {1, mod}};
 
-        for (int[] move : toCheck){
-            Point checking = mailbox_Get(move[0], move[1]);
+        for (int[] vector : toCheck){
+            Point checking = mailbox_Get(king.x+vector[0], king.y+vector[1]);
             if (checking==null) {continue;}
             if (checking.holding==null) {continue;}
             if (checking.holding.type==ChessType.PAWN && checking.holding.isWhite()!=isWhite){

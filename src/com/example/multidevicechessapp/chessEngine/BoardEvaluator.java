@@ -6,7 +6,7 @@ import java.util.stream.Collectors;
 public class BoardEvaluator {
 
     static double materialWeight = 1.0;
-    static double riskWeight = 0.5;
+    static double mobileRiskWeight = 1;
     static double defenceWeight = 0; //0.5;
     static double kingWeight = 1.0;
     static double rookWeight = 0.25;
@@ -37,8 +37,8 @@ public class BoardEvaluator {
         result = (float) (
                 0
                         //(materialWeight * evaluateMaterial(b))
-                        //+ (riskWeight * evaluateRisk(b))
-                        + (defenceWeight * evaluateDefence(b)) //Invalid result on control set
+                        //+ (mobileRiskWeight * evaluateRiskAndMobility(b))
+                        + (defenceWeight * evaluateDefence(b))
                         //+ (kingWeight * evaluateKings(b))
                         //+ (rookWeight * evaluateRooks(b))
                         + (knightWeight * evaluateKnights(b))
@@ -61,10 +61,10 @@ public class BoardEvaluator {
     }
 
 
-    private static int evaluateRisk(Board b) {
+    private static int evaluateRiskAndMobility(Board b) {
 
-        ArrayList<Piece> wMoves = MoveGenerator.getAllPossibleLegalMoves(b, true).stream().map(x->x.end.holding).filter(Objects::nonNull).collect(Collectors.toCollection(ArrayList::new));
-        ArrayList<Piece> bMoves = MoveGenerator.getAllPossibleLegalMoves(b, false).stream().map(x->x.end.holding).filter(Objects::nonNull).collect(Collectors.toCollection(ArrayList::new));
+        ArrayList<Piece> wMoves = MoveGenerator.getAllLegalDefendingMoves(b, true).stream().map(x->x.end.holding).filter(Objects::nonNull).collect(Collectors.toCollection(ArrayList::new));
+        ArrayList<Piece> bMoves = MoveGenerator.getAllLegalDefendingMoves(b, false).stream().map(x->x.end.holding).filter(Objects::nonNull).collect(Collectors.toCollection(ArrayList::new));
 
         int score = 0;
         for (Piece p : b.pieceList) {
@@ -191,19 +191,17 @@ public class BoardEvaluator {
                     }
             }
 
-            for (int[] vector : vectors) {
+            for (Move m : MoveGenerator.getPossibleLegalMoves(b, knight.x, knight.y)) {
 
                 //Is target space controlled by opponent?
                 if (knight.isWhite()) {
-                    Point p = b.mailbox_Get(knight.x+vector[0], knight.y+vector[1]);
-                    if (bDefending.contains(p)) {
-                        System.out.println("Movement Defended: "+knight);
+                    if (bDefending.stream().anyMatch(x-> Objects.equals(x.toString(), m.end.toString()))) {
+                        System.out.println("Movement Threatened: "+knight);
                         score -= pieceScores.get(ChessType.KNIGHT);
                     }
                 } else {
-                    Point p = b.mailbox_Get(knight.x+vector[0], knight.y+vector[1]);
-                    if (wDefending.contains(p)) {
-                        System.out.println("Movement Defended: "+knight);
+                    if (wDefending.contains(m.end)) {
+                        System.out.println("Movement Threatened: "+knight);
                         score += pieceScores.get(ChessType.KNIGHT);
                     }
                 }

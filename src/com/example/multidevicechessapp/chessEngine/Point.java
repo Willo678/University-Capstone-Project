@@ -50,7 +50,7 @@ public class Point {
         if (holding == null){
             return false;
         } else {
-            return (onWhiteTeam ^ holding.ID<16);
+            return (onWhiteTeam ^ holding.isWhite());
         }
 
     }
