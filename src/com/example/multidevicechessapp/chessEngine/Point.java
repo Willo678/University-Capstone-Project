@@ -60,6 +60,14 @@ public class Point {
     }
 
 
+    public boolean holding(ChessType type) {
+        return holding!=null && holding.type==type;
+    }
+    public boolean holding(ChessType type, boolean isWhite) {
+        return holding!=null && holding.type==type && holding.isWhite()==isWhite;
+    }
+
+
 
     @Override
     public String toString(){

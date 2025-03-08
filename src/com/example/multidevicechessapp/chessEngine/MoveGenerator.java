@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 
 public class MoveGenerator {
 
+    public static ArrayList<Move> getAllPossibleLegalMoves(String b, boolean isWhite) {return getAllPossibleLegalMoves(new Board(b), isWhite);}
     public static ArrayList<Move> getAllPossibleLegalMoves(Board b, boolean isWhite) {
         ArrayList<Move> moves = new ArrayList<>();
 
@@ -19,6 +20,7 @@ public class MoveGenerator {
         return moves;
     }
 
+    public static ArrayList<Move> getAllLegalDefendingMoves(String b, boolean isWhite) {return getAllLegalDefendingMoves(new Board(b), isWhite);}
     public static ArrayList<Move> getAllLegalDefendingMoves(Board b, boolean isWhite) {
         ArrayList<Move> moves = new ArrayList<>();
 
@@ -34,6 +36,7 @@ public class MoveGenerator {
     }
 
 
+    public static ArrayList<Move> getPossibleMoves(String b, int x, int y, boolean findDefence) {return getPossibleMoves(new Board(b), x, y, findDefence);}
     public static ArrayList<Move> getPossibleMoves(Board b, int x, int y, boolean findDefence){
         Point p = b.mailbox_Get(x, y);
         if (p==null || p.holding == null) {return new ArrayList<>();}

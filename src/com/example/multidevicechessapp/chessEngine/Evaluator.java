@@ -3,15 +3,16 @@ package com.example.multidevicechessapp.chessEngine;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class BoardEvaluator {
+public class Evaluator {
 
-    static double materialWeight = 1.0;
+    static double materialWeight = 2.0;
     static double mobileRiskWeight = 1;
-    static double defenceWeight = 0; //0.5;
+    static double defenceWeight = 0.2; //0.5;
     static double kingWeight = 1.0;
-    static double rookWeight = 0.25;
+    static double rookWeight = 0.4;
     static double knightWeight = 1.0;
     static double bishopWeight = 1.0;
+    static double pawnWeight = 0.2;
 
     static Map<ChessType, Integer> pieceScores = Map.of(ChessType.PAWN, 1,
                                                 ChessType.PASSANT, 1,
@@ -35,17 +36,23 @@ public class BoardEvaluator {
         //int result = evaluateMaterial(b);
         float result;
         result = (float) (
-                0
-                        //(materialWeight * evaluateMaterial(b))
-                        //+ (mobileRiskWeight * evaluateRiskAndMobility(b))
+                        (materialWeight * evaluateMaterial(b))
+                        + (mobileRiskWeight * evaluateRiskAndMobility(b))
                         + (defenceWeight * evaluateDefence(b))
-                        //+ (kingWeight * evaluateKings(b))
-                        //+ (rookWeight * evaluateRooks(b))
+                        + (kingWeight * evaluateKings(b))
+                        + (rookWeight * evaluateRooks(b))
                         + (knightWeight * evaluateKnights(b))
-                        //+ (bishopWeight * evaluateBishops(b))
+                        + (bishopWeight * evaluateBishops(b))
+                        + (pawnWeight * evaluatePawns(b))
         );
 
         return result;
+    }
+
+    public static float EvaluateMove(String board, Move m) {
+        Board b = new Board(board);
+        b.makeMove(m);
+        return EvaluateBoard(b);
     }
 
 
@@ -100,13 +107,55 @@ public class BoardEvaluator {
 
 
     private static int evaluatePawns(Board b) {
-
         Piece[] pawns = b.pieceList.stream().filter(x->x!=null && x.type==ChessType.PAWN).toArray(Piece[]::new);
+        int score = 0;
 
+        for (Piece pawn : pawns) {
+            int mod = (pawn.isWhite() ? 1 : -1);
+
+            Point left = b.mailbox_Get(pawn.x-1, pawn.y); Point right = b.mailbox_Get(pawn.x+1, pawn.y);
+            if (left!=null && left.holding(ChessType.PAWN, pawn.isWhite()) || right!=null && right.holding(ChessType.PAWN, pawn.isWhite())) {
+                //Connected pawn, minor bonus
+                score += mod * 3;
+
+            }
+            //Bonus for each pawn that is defended
+            score += (int) (mod * 4 * MoveGenerator.getPossibleLegalDefence(b, pawn.x, pawn.y).stream().filter(x-> x.end.holding(ChessType.PAWN, pawn.isWhite())).count());
+
+            //Bonus for center pawns
+            if (pawn.x >= 3 && pawn.x <=5 && pawn.y >= 3 && pawn.y <= 5) {
+                score += mod * 2;
+            }
+
+            boolean passedPawn = true;
+            boolean doubledPawn = false;
+            int counter = pawn.y;
+            while (counter>=0 && counter<8) {
+                Point p = b.mailbox_Get(pawn.x, counter);
+                if (p!=null && p.holding(ChessType.PAWN)) {
+                    if (p.holding.isWhite()==pawn.isWhite()) {
+                        doubledPawn = true;
+                    } else {
+                        passedPawn = false;
+                    }
+                }
+                counter+=mod;
+            }
+
+            if (passedPawn) {
+                score+= mod*7;}
+            if (doubledPawn) {score+= mod*1;}
+
+
+
+        }
         //Pawn structure
-        //Center control
+            //Connected pawns - y
+            //Passed pawns - y
+            //Doubled pawns - y
+        //Center control - y
 
-        return 0;
+        return score;
     }
 
     private static int evaluateBishops(Board b) {
@@ -143,7 +192,7 @@ public class BoardEvaluator {
 
                 //Penalty if bishop blocked by own pieces
                 if (selfBlocked) {
-                    score+= (bishop.isWhite() ? -1 : 1) * 5;
+                    score+= (bishop.isWhite() ? -1 : 1) * 2;
                 }
             }
         }

@@ -27,7 +27,7 @@ public class Main {
             System.out.println("\n\n\n");
             System.out.println(b);
             System.out.println(b.toFEN());
-            System.out.println(BoardEvaluator.EvaluateBoard(b));
+            System.out.println(Evaluator.EvaluateBoard(b));
 
             String turnColour = (whiteTurn) ? "White" : "Black";
 

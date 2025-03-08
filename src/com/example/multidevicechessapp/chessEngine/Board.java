@@ -242,7 +242,9 @@ public class Board {
          if (passant!=null){
              if (end.x==passant.x && end.y==passant.y && start.holding.type==ChessType.PAWN) {
                  Point p = (isWhite) ? mailbox_Get(passant.x, passant.y-1) : mailbox_Get(passant.x, passant.y+1);
-                 pieceList_EmptySpace(p.holding.ID);
+                 if (p.holding!=null) {
+                     pieceList_EmptySpace(p.holding.ID);
+                 }
                  mailbox_EmptySpace(p.x, p.y);
              } else {
                  if (passant.type==ChessType.PASSANT) {
@@ -334,7 +336,7 @@ public class Board {
 
 
     public boolean isChecked(boolean isWhite){
-        Piece king = pieceList.stream().filter(x->x.type==ChessType.KING && x.isWhite()==isWhite).limit(1).findFirst().get();
+        Piece king = pieceList.stream().filter(x->x!=null&&x.type==ChessType.KING && x.isWhite()==isWhite).limit(1).findFirst().get();
 
         List<Piece> diagonalChecks = new ArrayList<>();
         for (Piece p : pieceList) {
