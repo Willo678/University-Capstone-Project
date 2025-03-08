@@ -5,16 +5,19 @@ import java.util.stream.Collectors;
 
 public class Evaluator {
 
-    static double materialWeight = 2.0;
-    static double mobileRiskWeight = 1;
-    static double defenceWeight = 0.2; //0.5;
-    static double kingWeight = 1.0;
-    static double rookWeight = 0.4;
-    static double knightWeight = 1.0;
-    static double bishopWeight = 1.0;
-    static double pawnWeight = 0.2;
+    public static double materialWeight = 1.5;
+    public static double mobileRiskWeight = 1;
+    public static double defenceWeight = 0.4; //0.5;
+    public static double kingWeight = 1.0;
+    public static double rookWeight = 0.4;
+    public static double knightWeight = 1.0;
+    public static double bishopWeight = 1.0;
+    public static double pawnWeight = 0.2;
 
-    static Map<ChessType, Integer> pieceScores = Map.of(ChessType.PAWN, 1,
+
+
+
+    public static Map<ChessType, Integer> pieceScores = Map.of(ChessType.PAWN, 1,
                                                 ChessType.PASSANT, 1,
                                                 ChessType.BISHOP, 3,
                                                 ChessType.KNIGHT, 3,
@@ -23,8 +26,12 @@ public class Evaluator {
                                                 ChessType.KING, 100);
 
 
-    static ArrayList<Point> wDefending = new ArrayList<>();
-    static ArrayList<Point> bDefending = new ArrayList<>();
+
+
+
+
+    private static ArrayList<Point> wDefending = new ArrayList<>();
+    private static ArrayList<Point> bDefending = new ArrayList<>();
 
 
     public static float EvaluateFEN(String fen) {
