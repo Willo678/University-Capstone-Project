@@ -3,8 +3,6 @@ package com.example.multidevicechessapp.btConnector;
 
 
 import android.annotation.SuppressLint;
-import android.app.Application;
-import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothServerSocket;
 import android.bluetooth.BluetoothSocket;
 import android.util.Log;
@@ -42,7 +40,7 @@ public class HostBluetoothThread extends Thread implements btThread {
         hostProcess.btAdapter.setName("Chess Host" + " : " + name);
 
         try {
-            tmp = hostProcess.btAdapter.listenUsingRfcommWithServiceRecord(("Chess Host"), hostProcess.uuid);
+            tmp = hostProcess.btAdapter.listenUsingRfcommWithServiceRecord(("Chess Host"), bluetoothConnectionPage.uuid);
             Log.i(TAG, tmp.toString());
         } catch (IOException e) {
             Log.e(TAG, "Socket's listen() method failed", e);

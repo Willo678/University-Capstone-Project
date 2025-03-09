@@ -1,6 +1,8 @@
 package com.example.multidevicechessapp.chessEngine;
 
 
+import androidx.annotation.NonNull;
+
 import java.util.Objects;
 
 public class Piece {
@@ -27,13 +29,14 @@ public class Piece {
         this.x = x; this.y = y;
 
         switch (type){
-            default: break;
             case 0: this.type = ChessType.PAWN; break;
             case 1: this.type = ChessType.ROOK; break;
             case 2: this.type = ChessType.KNIGHT; break;
             case 3: this.type = ChessType.BISHOP; break;
             case 4: this.type = ChessType.QUEEN; break;
             case 5: this.type = ChessType.KING; break;
+            default:
+                break;
         }
     }
 
@@ -63,6 +66,7 @@ public class Piece {
     }
 
 
+    @NonNull
     @Override
     public String toString() {
         String team = (isWhite()) ? "W" : "B";

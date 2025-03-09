@@ -27,7 +27,7 @@ public class ConnectBluetoothThread extends Thread implements btThread {
         this.btAdapter = hostProcess.btAdapter;
         BluetoothSocket tmp = null;
         try {
-            tmp = device.createRfcommSocketToServiceRecord(hostProcess.uuid);
+            tmp = device.createRfcommSocketToServiceRecord(bluetoothConnectionPage.uuid);
         } catch (IOException e) {
             Log.e(TAG, "Error creating Bluetooth Socket");
         }

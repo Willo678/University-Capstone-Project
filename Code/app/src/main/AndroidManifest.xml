@@ -25,11 +25,14 @@
         android:theme="@style/DefaultStyle"
         tools:targetApi="32">
         <activity
+            android:name=".singleplayerGame.singleplayer_game"
+            android:exported="false" />
+        <activity
             android:name=".settings.SettingsActivity"
             android:exported="false"
             android:label="@string/title_activity_settings" />
         <activity
-            android:name=".multiplayerGame.btChessGame"
+            android:name=".multiplayerGame.multiplayer_game"
             android:exported="false" />
         <activity
             android:name=".MainActivity"

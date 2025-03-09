@@ -5,27 +5,19 @@ import android.app.AlertDialog;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothManager;
 import android.content.Intent;
-import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.constraintlayout.widget.ConstraintLayout;
-import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.example.multidevicechessapp.btConnector.bluetoothConnectionPage;
 import com.example.multidevicechessapp.settings.SettingsWheel;
 
 public class MainActivity extends BaseActivity {
@@ -48,9 +40,15 @@ public class MainActivity extends BaseActivity {
         this.addContentView(settingsWheel, settingsWheel.getLayoutParams());
 
 
-        singleplayerButton = (Button) findViewById(R.id.SinglePlayerButton);
-        multiplayerButton = (Button) findViewById(R.id.MultiplayerButton);
+        singleplayerButton = findViewById(R.id.SinglePlayerButton);
+        multiplayerButton = findViewById(R.id.MultiplayerButton);
 
+        singleplayerButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, com.example.multidevicechessapp.singleplayerGame.singleplayer_game.class));
+            }
+        });
 
         multiplayerButton.setOnClickListener(new View.OnClickListener(){
             @Override
@@ -88,7 +86,10 @@ public class MainActivity extends BaseActivity {
         if (requestCode==1){
             boolean success = true;
             for (Integer i : grantResults){
-                if (i==-1){success = false;}
+                if (i == -1) {
+                    success = false;
+                    break;
+                }
             }
             if (success) {
                 startActivity(new Intent(MainActivity.this, com.example.multidevicechessapp.btConnector.bluetoothConnectionPage.class));

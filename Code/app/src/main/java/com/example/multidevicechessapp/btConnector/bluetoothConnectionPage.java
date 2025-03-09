@@ -24,7 +24,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
+import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -33,7 +33,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.multidevicechessapp.BaseActivity;
 import com.example.multidevicechessapp.R;
 import com.example.multidevicechessapp.btApplication;
-import com.example.multidevicechessapp.multiplayerGame.btChessGame;
+import com.example.multidevicechessapp.multiplayerGame.multiplayer_game;
 import com.example.multidevicechessapp.settings.SettingsWheel;
 
 import java.util.UUID;
@@ -95,11 +95,11 @@ public class bluetoothConnectionPage extends BaseActivity {
 
 
 
-        btDisplay = (LinearLayout) findViewById(R.id.connectionLoadingLayout);
-        loadingDisplay = (LinearLayout) findViewById(R.id.loadingDisplayBorder);
-        loadingText = (TextView) findViewById(R.id.loadingText);
-        hostButton = (Button) findViewById(R.id.bt_hostButton);
-        clientButton = (Button) findViewById(R.id.bt_joinButton);
+        btDisplay = findViewById(R.id.connectionLoadingLayout);
+        loadingDisplay = findViewById(R.id.loadingDisplayBorder);
+        loadingText = findViewById(R.id.loadingText);
+        hostButton = findViewById(R.id.bt_hostButton);
+        clientButton = findViewById(R.id.bt_joinButton);
 
 
 
@@ -113,14 +113,14 @@ public class bluetoothConnectionPage extends BaseActivity {
     private void buttonPress(int source){
         killallThreads();
         switch (source){
-            default:
-                btMode = 0;
-                break;
             case 1:
                 if (btMode == 1){btMode = 0;} else {btMode = 1;}
                 break;
             case 2:
                 if (btMode == 2){btMode = 0;} else {btMode = 2;}
+                break;
+            default:
+                btMode = 0;
                 break;
         }
 
@@ -193,7 +193,7 @@ public class bluetoothConnectionPage extends BaseActivity {
             // Called when a device is found. Launch the IntentSender so the user can
             // select the device they want to pair with.
             @Override
-            public void onDeviceFound(IntentSender chooserLauncher) {
+            public void onDeviceFound(@NonNull IntentSender chooserLauncher) {
                 try {
                     startIntentSenderForResult(
                             chooserLauncher, 0, null, 0, 0, 0
@@ -205,7 +205,7 @@ public class bluetoothConnectionPage extends BaseActivity {
 
 
             @Override
-            public void onAssociationCreated(AssociationInfo associationInfo) {
+            public void onAssociationCreated(@NonNull AssociationInfo associationInfo) {
                 // An association is created.
                 BluetoothDevice btD = associationInfo.getAssociatedDevice().getBluetoothDevice();
                 killallThreads();
@@ -234,12 +234,12 @@ public class bluetoothConnectionPage extends BaseActivity {
 
     //to be called by a thread upon successful creation and takes an instance of the socket
     public void successfulConnection(btThread bt){
-        successfulConnection(bt.connection);
+        successfulConnection(btThread.connection);
     }
     public void successfulConnection(BluetoothSocket socket) {
         if (socket != null) {
             app.setBtConnection(socket);
-            startActivity(new Intent(bluetoothConnectionPage.this, btChessGame.class));
+            startActivity(new Intent(bluetoothConnectionPage.this, multiplayer_game.class));
         } else {Log.e("btConnectionPage - Success", "btDevice was null");}
     }
 }

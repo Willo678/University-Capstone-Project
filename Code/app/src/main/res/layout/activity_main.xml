@@ -62,8 +62,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:orientation="horizontal"
-                android:visibility="gone">
+                android:orientation="horizontal">
 
                 <Button
                     android:id="@+id/SinglePlayerButton"
@@ -75,15 +74,15 @@
                 <Space
                     android:layout_width="10dp"
                     android:layout_height="match_parent" />
-            </LinearLayout>
 
-            <Button
-                android:id="@+id/MultiplayerButton"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:backgroundTint="?colorSecondaryVariant"
-                android:text="@string/multiplayer_button" />
+                <Button
+                    android:id="@+id/MultiplayerButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:backgroundTint="?colorSecondaryVariant"
+                    android:text="@string/multiplayer_button" />
+            </LinearLayout>
 
         </LinearLayout>
 

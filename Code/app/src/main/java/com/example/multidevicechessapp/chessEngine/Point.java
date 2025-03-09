@@ -1,5 +1,7 @@
 package com.example.multidevicechessapp.chessEngine;
 
+import androidx.annotation.NonNull;
+
 import java.util.Objects;
 
 public class Point {
@@ -42,7 +44,7 @@ public class Point {
         if (holding == null || holding.type==ChessType.PASSANT){
             return true;
         } else {
-            return (onWhiteTeam ^ holding.ID<16);
+            return (onWhiteTeam ^ holding.isWhite());
         }
     }
 
@@ -50,19 +52,26 @@ public class Point {
         if (holding == null){
             return false;
         } else {
-            return (onWhiteTeam ^ holding.ID<16);
+            return (onWhiteTeam ^ holding.isWhite());
         }
 
     }
 
     public boolean blocking() {
-        if (holding == null || holding.type==ChessType.PASSANT){
-            return false;
-        } else {return true;}
+        return holding != null && holding.type != ChessType.PASSANT;
+    }
+
+
+    public boolean holding(ChessType type) {
+        return holding!=null && holding.type==type;
+    }
+    public boolean holding(ChessType type, boolean isWhite) {
+        return holding!=null && holding.type==type && holding.isWhite()==isWhite;
     }
 
 
 
+    @NonNull
     @Override
     public String toString(){
         return "{"+(x+1)+","+(y+1)+"}";
