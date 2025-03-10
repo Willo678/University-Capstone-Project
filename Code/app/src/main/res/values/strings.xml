@@ -2,7 +2,7 @@
     <string name="app_name">multiDeviceChessApp</string>
     <string name="app_title">Chess App</string>
     <string name="singleplayer_button">Singleplayer</string>
-    <string name="multiplayer_button">Play</string>
+    <string name="multiplayer_button">Multiplayer</string>
 
 
     <string name="bt_Connect_Title">Connect over BlueTooth</string>

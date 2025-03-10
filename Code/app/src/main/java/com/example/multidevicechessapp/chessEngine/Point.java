@@ -1,7 +1,5 @@
 package com.example.multidevicechessapp.chessEngine;
 
-import androidx.annotation.NonNull;
-
 import java.util.Objects;
 
 public class Point {
@@ -71,7 +69,6 @@ public class Point {
 
 
 
-    @NonNull
     @Override
     public String toString(){
         return "{"+(x+1)+","+(y+1)+"}";

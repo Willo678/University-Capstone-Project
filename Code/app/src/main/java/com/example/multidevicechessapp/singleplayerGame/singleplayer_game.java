@@ -500,7 +500,7 @@ public class singleplayer_game extends AppCompatActivity {
         public void run() {
             while (true) {
                 if (!isPlayerTurn) {
-                    Move m = ai.search(self.b.toFEN(), false);
+                    Move m = ai.search(self.b.toFEN());
                     if (m==null) {break;}
                     runOnUiThread(() -> self.MakeMove(false, m));
                     isPlayerTurn = true;

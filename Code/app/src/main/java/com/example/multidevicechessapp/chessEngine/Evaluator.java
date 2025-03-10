@@ -98,7 +98,7 @@ public class Evaluator {
 
 
     private static int evaluateDefence(Board b) {
-        int score;
+        int score = 0;
 
         ArrayList<Move> wDefence = MoveGenerator.getAllLegalDefendingMoves(b, true);
         ArrayList<Move> bDefence = MoveGenerator.getAllLegalDefendingMoves(b, false);
@@ -151,7 +151,7 @@ public class Evaluator {
 
             if (passedPawn) {
                 score+= mod*7;}
-            if (doubledPawn) {score+= mod;}
+            if (doubledPawn) {score+= mod*1;}
 
 
 

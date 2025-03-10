@@ -2,6 +2,7 @@ package com.example.multidevicechessapp.chessEngine;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class ArtificialOpponent {
 
@@ -13,16 +14,19 @@ public class ArtificialOpponent {
         }
     }
 
-    List<Pair<Move, Float>> rootsChildrenScores;
+    private List<Pair<Move, Float>> rootsChildrenScores;
+    private boolean playingAsWhite;
     int maxDepth;
 
     public ArtificialOpponent() {this.maxDepth=5;}
     public ArtificialOpponent(int maxDepth) {this.maxDepth = maxDepth;}
 
 
-    public Move search(String b, boolean turn) {
+    public Move search(String b) {
+        playingAsWhite = Objects.equals(b.split(" ")[1], "w");
+
         rootsChildrenScores = new ArrayList<>();
-        minimax(0, turn, b, -Float.MAX_VALUE, Float.MAX_VALUE);
+        minimax(0, playingAsWhite, b, -Float.MAX_VALUE, Float.MAX_VALUE);
         return getBestMove();
     }
 
@@ -41,19 +45,19 @@ public class ArtificialOpponent {
     }
 
 
-    private float minimax(int depth, boolean turn, String board, float alpha, float beta) {
+    private float minimax(int depth, boolean whiteTurn, String board, float alpha, float beta) {
 
         //If 'turn' is True, playing as White
 
         Board b = new Board(board);
 
-        if (b.isChecked(!turn)) return 1000;
-        if (b.isChecked(turn)) return -1000;
+        if (b.isChecked(!whiteTurn)) return 100;
+        if (b.isChecked(whiteTurn)) return -100;
 
         //Gets all available points
-        ArrayList<Move> movesAvailable = MoveGenerator.getAllPossibleLegalMoves(b, turn);
+        ArrayList<Move> movesAvailable = MoveGenerator.getAllPossibleLegalMoves(b, whiteTurn);
         //If no points available, or has reached max depth, returns the heuristic evaluation of the board
-        if (movesAvailable.isEmpty() || depth>maxDepth) return (-Evaluator.EvaluateBoard(b));
+        if (movesAvailable.isEmpty() || depth>maxDepth) return ( ((playingAsWhite) ? 1 : -1) *Evaluator.EvaluateBoard(b));
 
         float score;
 
@@ -62,7 +66,7 @@ public class ArtificialOpponent {
 
             Board tmp = new Board(b);
 
-            if (!turn) { //If it is the AI's turn, maximises
+            if (!whiteTurn) { //If it is the AI's turn, maximises
                 tmp.makeMove(move); //Places a temporary move for the current point
                 score = minimax(depth + 1, true, tmp.toFEN(), alpha, beta); //Recurses with the new board state and player's turn
                 if (depth == 0) {
@@ -78,7 +82,7 @@ public class ArtificialOpponent {
             if (alpha >= beta){
                 break;} //This is the pruning
         }
-        return turn ? beta : alpha;
+        return whiteTurn ? beta : alpha;
     }
 
 }
