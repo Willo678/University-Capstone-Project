@@ -18,7 +18,7 @@ public class Main2 {
         String input;
         String tmpMessage = "";
         boolean whiteTurn = true;
-        ArtificialOpponent opponent = new ArtificialOpponent(2);
+        ArtificialOpponent opponent = new ArtificialOpponent(3);
 
         while (true) {
             System.out.println(b);
@@ -28,12 +28,9 @@ public class Main2 {
             if (whiteTurn) {
                 input = scanner.nextLine();
 
-                while (true) {
-                    System.out.println(tmpMessage);
-                    if (input.isEmpty()) {
-                        break;
-                    }
 
+                System.out.println(tmpMessage);
+                if (!input.isEmpty()) {
                     int x1 = Integer.parseInt(input.substring(0, 1)) - 1;
                     int y1 = Integer.parseInt(input.substring(1, 2)) - 1;
 
@@ -51,26 +48,27 @@ public class Main2 {
 
                     System.out.print("Enter the destination move - ");
                     input = scanner.nextLine();
-                    int x2 = Integer.parseInt(input.substring(0, 1)) - 1;
-                    int y2 = Integer.parseInt(input.substring(1, 2)) - 1;
+                    if (!input.isEmpty()) {
+                        int x2 = Integer.parseInt(input.substring(0, 1)) - 1;
+                        int y2 = Integer.parseInt(input.substring(1, 2)) - 1;
 
-                    int moveIndex = possibleMoves.indexOf(new Move(new Point(0,0), new Point(x2, y2)));
-                    if (moveIndex == -1) {
-                        tmpMessage = "Invalid move, enter another move";
-                        continue;
-                    }
-                    Move m = possibleMoves.get(moveIndex);
-                    if (b.checkMoveLegal(m)){
-                        b.makeMove(m);
-                        tmpMessage = "Is a king checked: " + (b.isChecked(true) || b.isChecked(false));
-                        whiteTurn = !whiteTurn;
-                        break;
-                    } else {
-                        tmpMessage = "Invalid move - would place king in Check; enter another move";
+                        int moveIndex = possibleMoves.indexOf(new Move(new Point(0,0), new Point(x2, y2)));
+                        if (moveIndex == -1) {
+                            tmpMessage = "Invalid move, enter another move";
+                            continue;
+                        }
+                        Move m = possibleMoves.get(moveIndex);
+                        if (b.checkMoveLegal(m)){
+                            b.makeMove(m);
+                            tmpMessage = "Is a king checked: " + (b.isChecked(true) || b.isChecked(false));
+                            whiteTurn = !whiteTurn;
+                        } else {
+                            tmpMessage = "Invalid move - would place king in Check; enter another move";
+                        }
                     }
                 }
             } else {
-                b.makeMove(opponent.search(b.toFEN(), false));
+                b.makeMove(opponent.search(b.toFEN()));
                 whiteTurn = true;
             }
         }

@@ -2,7 +2,6 @@ package com.example.multidevicechessapp.chessEngine;
 
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 
 public class Board {
@@ -336,7 +335,9 @@ public class Board {
 
 
     public boolean isChecked(boolean isWhite){
-        Piece king = pieceList.stream().filter(x->x!=null&&x.type==ChessType.KING && x.isWhite()==isWhite).limit(1).findFirst().get();
+        Optional<Piece> k = pieceList.stream().filter(x->x!=null && x.type==ChessType.KING && x.isWhite()==isWhite).limit(1).findFirst();
+        if (k.isEmpty()) {return true;}
+        Piece king = k.get();
 
         List<Piece> diagonalChecks = new ArrayList<>();
         for (Piece p : pieceList) {
