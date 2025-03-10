@@ -2,101 +2,85 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:id="@+id/outer"
+    android:layout_width="350dp"
+    android:layout_height="125dp"
+    android:background="?colorPrimaryVariant"
+    android:paddingHorizontal="10dp"
+    android:paddingVertical="10dp"
+    app:layout_constraintDimensionRatio="W,3:1">
 
-    <RelativeLayout
-        android:layout_width="100dp"
-        android:layout_height="200dp"
-        android:backgroundTint="?colorPrimaryVariant"
-        tools:ignore="MissingConstraints">
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/inner"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="?colorPrimary"
+        android:clipToPadding="false"
+        android:orientation="horizontal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
 
-        <HorizontalScrollView
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="?colorPrimaryVariant"
-            android:padding="5dp">
+        <ImageButton
+            android:id="@+id/promote_btn_queen"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:adjustViewBounds="true"
+            android:background="#01000000"
+            android:backgroundTint="?colorPrimary"
+            android:contentDescription="@string/promote_pawn_to_queen"
+            android:scaleType="fitCenter"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/promote_btn_knight"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/piece_wqueen" />
 
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:background="?colorPrimary"
-                android:orientation="horizontal"
-                android:padding="5dp">
+        <ImageButton
+            android:id="@+id/promote_btn_knight"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:adjustViewBounds="true"
+            android:background="#00000000"
+            android:backgroundTint="?colorPrimary"
+            android:contentDescription="@string/promote_pawn_to_knight"
+            android:scaleType="fitCenter"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/promote_btn_rook"
+            app:layout_constraintStart_toEndOf="@+id/promote_btn_queen"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/piece_wknight" />
 
-                <ImageButton
-                    android:id="@+id/promote_btn_queen"
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:adjustViewBounds="true"
-                    android:background="#00000000"
-                    android:backgroundTint="?colorPrimary"
-                    android:contentDescription="@string/promote_pawn_to_queen"
-                    android:scaleType="fitCenter"
-                    app:srcCompat="@drawable/piece_wqueen" />
+        <ImageButton
+            android:id="@+id/promote_btn_rook"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:adjustViewBounds="true"
+            android:background="#00000000"
+            android:backgroundTint="?colorPrimary"
+            android:contentDescription="@string/promote_pawn_to_rook"
+            android:scaleType="fitCenter"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/promote_btn_bishop"
+            app:layout_constraintStart_toEndOf="@+id/promote_btn_knight"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/piece_wrook" />
 
-                <View
-                    android:id="@+id/divider"
-                    android:layout_width="2dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:background="#26000000"
-                    tools:visibility="visible" />
-
-                <ImageButton
-                    android:id="@+id/promote_btn_knight"
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:adjustViewBounds="true"
-                    android:background="#00000000"
-                    android:backgroundTint="?colorPrimary"
-                    android:contentDescription="@string/promote_pawn_to_knight"
-                    android:scaleType="fitCenter"
-                    app:srcCompat="@drawable/piece_wknight" />
-
-                <View
-                    android:id="@+id/divider2"
-                    android:layout_width="2dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:background="#26000000"
-                    tools:visibility="visible" />
-
-                <ImageButton
-                    android:id="@+id/promote_btn_rook"
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:adjustViewBounds="true"
-                    android:background="#00000000"
-                    android:backgroundTint="?colorPrimary"
-                    android:contentDescription="@string/promote_pawn_to_rook"
-                    android:scaleType="fitCenter"
-                    app:srcCompat="@drawable/piece_wrook" />
-
-                <View
-                    android:id="@+id/divider3"
-                    android:layout_width="2dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:background="#26000000"
-                    tools:visibility="visible" />
-
-                <ImageButton
-                    android:id="@+id/promote_btn_bishop"
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:adjustViewBounds="true"
-                    android:background="#00000000"
-                    android:backgroundTint="?colorPrimary"
-                    android:contentDescription="@string/promote_pawn_to_bishop"
-                    android:scaleType="fitCenter"
-                    app:srcCompat="@drawable/piece_wbishop" />
-            </LinearLayout>
-        </HorizontalScrollView>
-    </RelativeLayout>
+        <ImageButton
+            android:id="@+id/promote_btn_bishop"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:adjustViewBounds="true"
+            android:background="#00000000"
+            android:backgroundTint="?colorPrimary"
+            android:contentDescription="@string/promote_pawn_to_bishop"
+            android:scaleType="fitCenter"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/promote_btn_rook"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/piece_wbishop" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

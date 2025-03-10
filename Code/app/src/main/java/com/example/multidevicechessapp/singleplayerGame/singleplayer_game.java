@@ -302,7 +302,7 @@ public class singleplayer_game extends AppCompatActivity {
 
         if (!isPlayerTurn){return;}
 
-        if (p.holding == null || p.holding.isWhite()!= playingAsWhite){isSelfSelection=false;}
+        if (p==null || p.holding == null || p.holding.isWhite()!= playingAsWhite){isSelfSelection=false;}
 
 
         if (isSelfSelection == selectingSelf || (start.holding!=null && p.holding!=null && start.holding.getType()== ChessType.KING && p.holding.getType()==ChessType.ROOK)) {
