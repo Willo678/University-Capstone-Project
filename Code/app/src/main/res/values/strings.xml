@@ -28,7 +28,7 @@
     <string name="theme_title">App Theme</string>
 
     <string name="theme_name_default">Default</string>
-    <string name="theme_name_original">Original</string>
+    <string name="theme_name_dark">Eclipse</string>
     <string name="theme_name_green">Emerald</string>
     <string name="theme_name_gray">Charcoal</string>
 

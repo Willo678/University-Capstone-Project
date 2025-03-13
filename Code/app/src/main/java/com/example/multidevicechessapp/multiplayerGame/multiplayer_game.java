@@ -103,14 +103,14 @@ public class multiplayer_game extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_bt_chess_game);
+        setContentView(R.layout.activity_multiplayer_game);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
 
-        TypedValue val = new TypedValue(); getTheme().resolveAttribute(com.google.android.material.R.attr.colorPrimary, val, true);
+        TypedValue val = new TypedValue(); getTheme().resolveAttribute(com.google.android.material.R.attr.colorSecondary, val, true);
         boardColor = val.data;
 
 
@@ -140,18 +140,18 @@ public class multiplayer_game extends BaseActivity {
 
 
 
-        opponentInfoView = findViewById(R.id.opponentInfo);
-        selfInfoView = findViewById(R.id.selfInfo);
-        opponentImage = findViewById(R.id.OpponentImage);
-        selfImage = findViewById(R.id.SelfImage);
+        opponentInfoView = findViewById(R.id.multiplayer_opponentInfo);
+        selfInfoView = findViewById(R.id.multiplayer_selfInfo);
+        opponentImage = findViewById(R.id.multiplayer_OpponentImage);
+        selfImage = findViewById(R.id.multiplayer_SelfImage);
 
 
 
-        boardDisplay = findViewById(R.id.boardImage);
+        boardDisplay = findViewById(R.id.multiplayer_boardImage);
         boardDisplay.setColorFilter(new LightingColorFilter(boardColor, 0));
-        boardSelectionHighlight = findViewById(R.id.boardSelectionHighlight);
-        pastMoveHighlights[0] = findViewById(R.id.pastMoveHighlight1);
-        pastMoveHighlights[1] = findViewById(R.id.pastMoveHighlight2);
+        boardSelectionHighlight = findViewById(R.id.multiplayer_boardSelectionHighlight);
+        pastMoveHighlights[0] = findViewById(R.id.multiplayer_pastMoveHighlight1);
+        pastMoveHighlights[1] = findViewById(R.id.multiplayer_pastMoveHighlight2);
 
 
 
@@ -209,8 +209,8 @@ public class multiplayer_game extends BaseActivity {
 
     //Responsible for displaying the turn indicator above respective player's profile
     private void updateTurnDisplay(){
-        TextView opponentIndicator = findViewById(R.id.opponent_turnIndicator);
-        TextView selfIndicator = findViewById(R.id.self_turnIndicator);
+        TextView opponentIndicator = findViewById(R.id.multiplayer_opponent_turnIndicator);
+        TextView selfIndicator = findViewById(R.id.multiplayer_self_turnIndicator);
 
         int g = View.GONE;
         int v = View.VISIBLE;
@@ -393,8 +393,8 @@ public class multiplayer_game extends BaseActivity {
     //Responsible for displaying a list of taken pieces by each user's profile
     private void updateTakenDisplay(){
 
-        LinearLayout whiteTakenPieces = findViewById(R.id.selfInfoTakenPieces);
-        LinearLayout blackTakenPieces = findViewById(R.id.opponentInfoTakenPieces);
+        LinearLayout whiteTakenPieces = findViewById(R.id.multiplayer_selfInfoTakenPieces);
+        LinearLayout blackTakenPieces = findViewById(R.id.multiplayer_opponentInfoTakenPieces);
 
         //Removes, then re-adds all views
         whiteTakenPieces.removeAllViews();
@@ -439,8 +439,8 @@ public class multiplayer_game extends BaseActivity {
 
         selfImage.setImageResource((playingAsWhite) ? wPawn : bPawn);
         opponentImage.setImageResource((!playingAsWhite) ? wPawn : bPawn);
-        ((TextView) findViewById(R.id.opponentInfoLine1)).setText(opponentInfo[0]);
-        ((TextView) findViewById(R.id.selfInfoLine1)).setText(selfInfo[0]);
+        ((TextView) findViewById(R.id.multiplayer_OpponentName)).setText("Opponent - "+opponentInfo[0]);
+        ((TextView) findViewById(R.id.multiplayer_SelfName)).setText("You - "+selfInfo[0]);
 
         displayBoard();
         updateTurnDisplay();

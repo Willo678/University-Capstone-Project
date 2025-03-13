@@ -12,7 +12,7 @@
 
     <string-array name="theme_options">
         <item>@string/theme_name_default</item>
-        <item>@string/theme_name_original</item>
+        <item>@string/theme_name_dark</item>
         <item>@string/theme_name_green</item>
         <item>@string/theme_name_gray</item>
     </string-array>

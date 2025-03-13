@@ -23,6 +23,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.preference.PreferenceManager;
 
+import com.example.multidevicechessapp.BaseActivity;
 import com.example.multidevicechessapp.R;
 import com.example.multidevicechessapp.btApplication;
 import com.example.multidevicechessapp.chessEngine.ArtificialOpponent;
@@ -38,7 +39,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
-public class singleplayer_game extends AppCompatActivity {
+public class singleplayer_game extends BaseActivity {
 
     final singleplayer_game self = this;
 
@@ -96,14 +97,14 @@ public class singleplayer_game extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_bt_chess_game);
+        setContentView(R.layout.activity_singleplayer_game);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
 
-        TypedValue val = new TypedValue(); getTheme().resolveAttribute(com.google.android.material.R.attr.colorPrimary, val, true);
+        TypedValue val = new TypedValue(); getTheme().resolveAttribute(com.google.android.material.R.attr.colorSecondary, val, true);
         boardColor = val.data;
 
 
@@ -116,14 +117,13 @@ public class singleplayer_game extends AppCompatActivity {
         Log.i("Preferences", preferences.toString());
 
 
-        String username = (app.isHost) ? "HOST" : "CLIENT";
+        String username = "Player";
         if (preferences.containsKey("displayName")) {username = (String) preferences.get("displayName");}
         boolean prefersWhite = true;
         if (preferences.containsKey("chosenColour")) {prefersWhite = Objects.equals(preferences.get("chosenColour"), "1");}
         Log.i("Preferred colour", (preferences.get("chosenColour") + ": " +prefersWhite));
         selfInfo = new String[] {
                 username,                                               //Username
-                String.valueOf(app.isHost),                             //isHost
                 String.valueOf(prefersWhite)                            //preferred colour
         };
 
@@ -132,18 +132,18 @@ public class singleplayer_game extends AppCompatActivity {
 
 
 
-        opponentInfoView = findViewById(R.id.opponentInfo);
-        selfInfoView = findViewById(R.id.selfInfo);
-        opponentImage = findViewById(R.id.OpponentImage);
-        selfImage = findViewById(R.id.SelfImage);
+        opponentInfoView = findViewById(R.id.singleplayer_opponentInfo);
+        selfInfoView = findViewById(R.id.singleplayer_selfInfo);
+        opponentImage = findViewById(R.id.singleplayer_OpponentImage);
+        selfImage = findViewById(R.id.singleplayer_SelfImage);
 
 
 
-        boardDisplay = findViewById(R.id.boardImage);
+        boardDisplay = findViewById(R.id.singleplayer_boardImage);
         boardDisplay.setColorFilter(new LightingColorFilter(boardColor, 0));
-        boardSelectionHighlight = findViewById(R.id.boardSelectionHighlight);
-        pastMoveHighlights[0] = findViewById(R.id.pastMoveHighlight1);
-        pastMoveHighlights[1] = findViewById(R.id.pastMoveHighlight2);
+        boardSelectionHighlight = findViewById(R.id.singleplayer_boardSelectionHighlight);
+        pastMoveHighlights[0] = findViewById(R.id.singleplayer_pastMoveHighlight1);
+        pastMoveHighlights[1] = findViewById(R.id.singleplayer_pastMoveHighlight2);
 
 
 
@@ -200,8 +200,8 @@ public class singleplayer_game extends AppCompatActivity {
 
     //Responsible for displaying the turn indicator above respective player's profile
     private void updateTurnDisplay(){
-        TextView opponentIndicator = findViewById(R.id.opponent_turnIndicator);
-        TextView selfIndicator = findViewById(R.id.self_turnIndicator);
+        TextView opponentIndicator = findViewById(R.id.singleplayer_opponent_turnIndicator);
+        TextView selfIndicator = findViewById(R.id.singleplayer_self_turnIndicator);
 
         int g = View.GONE;
         int v = View.VISIBLE;
@@ -377,8 +377,8 @@ public class singleplayer_game extends AppCompatActivity {
     //Responsible for displaying a list of taken pieces by each user's profile
     private void updateTakenDisplay(){
 
-        LinearLayout whiteTakenPieces = findViewById(R.id.selfInfoTakenPieces);
-        LinearLayout blackTakenPieces = findViewById(R.id.opponentInfoTakenPieces);
+        LinearLayout whiteTakenPieces = findViewById(R.id.singleplayer_selfInfoTakenPieces);
+        LinearLayout blackTakenPieces = findViewById(R.id.singleplayer_opponentInfoTakenPieces);
 
         //Removes, then re-adds all views
         whiteTakenPieces.removeAllViews();
@@ -408,7 +408,7 @@ public class singleplayer_game extends AppCompatActivity {
     @SuppressLint("MissingPermission")
     public void updateInfo(){
 
-        playingAsWhite = Boolean.parseBoolean(selfInfo[2]);
+        playingAsWhite = Boolean.parseBoolean(selfInfo[1]);
         Log.i("Updating info", "Changed playingAsWhite to: " + playingAsWhite);
 
         isPlayerTurn = playingAsWhite;
@@ -419,8 +419,8 @@ public class singleplayer_game extends AppCompatActivity {
 
         selfImage.setImageResource((playingAsWhite) ? wPawn : bPawn);
         opponentImage.setImageResource((!playingAsWhite) ? wPawn : bPawn);
-        ((TextView) findViewById(R.id.opponentInfoLine1)).setText(opponentInfo[0]);
-        ((TextView) findViewById(R.id.selfInfoLine1)).setText(selfInfo[0]);
+        ((TextView) findViewById(R.id.singleplayer_OpponentName)).setText("Opponent - AI");
+        ((TextView) findViewById(R.id.singleplayer_SelfName)).setText("You - "+selfInfo[0]);
 
         displayBoard();
         updateTurnDisplay();
