@@ -1,1 +1,14 @@
-https://garystockbridge617.getarchive.net/amp/media/chess-ipad-3d-business-finance-f45201
+Chess iPad:
+	https://garystockbridge617.getarchive.net/amp/media/chess-ipad-3d-business-finance-f45201
+Android:
+	https://commons.wikimedia.org/wiki/File:Android_robot.svg
+Java:
+	https://en.wikipedia.org/wiki/Java_%28programming_language%29
+Gimp:
+	https://commons.wikimedia.org/wiki/File:The_GIMP_icon_-_gnome.svg
+Git:
+	https://commons.wikimedia.org/wiki/File:Git_icon.svg
+Jira:
+	https://commons.wikimedia.org/wiki/File:Jira_Logo.svg
+LinkedIn:
+	https://brand.linkedin.com/content/brand/global/en_us/index/visual-identity/logo
