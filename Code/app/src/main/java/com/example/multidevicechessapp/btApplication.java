@@ -7,7 +7,6 @@ public class btApplication extends Application {
 
     public String username = "tmpUser";
     public boolean isHost = false;
-    public boolean isWhite = false;
 
 
 

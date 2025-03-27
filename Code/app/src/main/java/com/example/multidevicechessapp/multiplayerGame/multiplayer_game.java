@@ -11,6 +11,7 @@ import android.util.TypedValue;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -48,7 +49,7 @@ public class multiplayer_game extends BaseActivity {
 
     btApplication app;
     BluetoothSocket socket;
-    Thread commThread = new Thread(new btThread());
+    Thread opponentThread = new Thread(new btThread());
 
     boolean firstRun = true;
 
@@ -179,7 +180,7 @@ public class multiplayer_game extends BaseActivity {
             }
 
 
-            commThread.start();
+            opponentThread.start();
 
 
             updateTurnDisplay();
@@ -384,6 +385,10 @@ public class multiplayer_game extends BaseActivity {
         pastMoveHighlights[1].setY(boardXY[1] + (squareSize * ((playingAsWhite) ? 7-y2 : y2)));
         pastMoveHighlights[1].setVisibility(View.VISIBLE);
 
+
+        if (MoveGenerator.isCheckMated(b, true)) {showEndDialogue(false);}
+        if (MoveGenerator.isCheckMated(b, false)) {showEndDialogue(true);}
+
         displayBoard();
         updateTakenDisplay();
         updateTurnDisplay();
@@ -509,6 +514,35 @@ public class multiplayer_game extends BaseActivity {
 
 
 
+    //Displays victory / loss message upon checkmate
+    private void showEndDialogue(boolean whiteWon) {
+        //Creates new dialogue and gives it the appropriate layout
+        Dialog dialog = new Dialog(this);
+        dialog.setContentView(R.layout.dialogue_end);
+        Objects.requireNonNull(dialog.getWindow()).setBackgroundDrawableResource(R.color.transparent);
+
+        //Gets and sets message labels
+        TextView msg1 = dialog.findViewById(R.id.endDialogue_message1);
+        TextView msg2 = dialog.findViewById(R.id.endDialogue_message2);
+
+        msg1.setText(((whiteWon) ? "White" : "Black")+" won!");
+        if (whiteWon==playingAsWhite) {
+            msg2.setText("Congratulations!");
+        } else {
+            msg2.setText("Better luck next time!");
+        }
+
+
+        //Sets button and cancel listeners to exit activity
+        Button btnExit = dialog.findViewById(R.id.endDialogue_exit);
+        btnExit.setOnClickListener(dialogX -> {
+            opponentThread.interrupt(); finish();});
+        dialog.setOnCancelListener(dialogX -> {
+            opponentThread.interrupt(); finish();});
+
+
+        dialog.show();
+    }
 
 
 
