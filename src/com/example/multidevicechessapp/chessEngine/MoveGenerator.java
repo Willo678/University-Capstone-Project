@@ -288,5 +288,8 @@ public class MoveGenerator {
         return legalMoves;
     }
 
+    public static boolean isCheckMated(Board b, boolean isWhite) {
+        return getAllPossibleLegalMoves(b, isWhite).isEmpty();
+    }
 
 }
