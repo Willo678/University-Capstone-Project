@@ -19,10 +19,13 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.multidevicechessapp.settings.SettingsWheel;
+import com.example.multidevicechessapp.singleplayerGame.singleplayer_ai_game;
+import com.example.multidevicechessapp.singleplayerGame.singleplayer_pass_game;
 
 public class MainActivity extends BaseActivity {
 
     private Button singleplayerButton;
+    private Button passNplayButton;
     private Button multiplayerButton;
 
     @Override
@@ -41,12 +44,20 @@ public class MainActivity extends BaseActivity {
 
 
         singleplayerButton = findViewById(R.id.SinglePlayerButton);
+        passNplayButton = findViewById(R.id.passNplayButton);
         multiplayerButton = findViewById(R.id.MultiplayerButton);
 
         singleplayerButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                startActivity(new Intent(MainActivity.this, com.example.multidevicechessapp.singleplayerGame.singleplayer_game.class));
+                startActivity(new Intent(MainActivity.this, singleplayer_ai_game.class));
+            }
+        });
+
+        passNplayButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, singleplayer_pass_game.class));
             }
         });
 

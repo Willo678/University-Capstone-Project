@@ -94,6 +94,17 @@
             android:text="@string/singleplayer_button" />
 
         <Button
+            android:id="@+id/passNplayButton"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginHorizontal="30dp"
+            android:layout_marginVertical="5dp"
+            android:background="@drawable/shape_circular"
+            android:backgroundTint="?colorSecondaryVariant"
+            android:text="@string/passNplay_button"
+            android:textColor="?android:textColorPrimary" />
+
+        <Button
             android:id="@+id/MultiplayerButton"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
