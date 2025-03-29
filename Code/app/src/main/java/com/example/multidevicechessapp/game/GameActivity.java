@@ -10,13 +10,13 @@ import com.example.multidevicechessapp.R;
 
 public class GameActivity extends BaseActivity {
 
-    final GameActivity self = this;
-    MediaPlayer move_audio;
+    protected MediaPlayer sfx_move;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        move_audio = MediaPlayer.create(this, R.raw.chess_move_2);
+        sfx_move = MediaPlayer.create(this, R.raw.chess_move_2);
     }
+
 }

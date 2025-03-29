@@ -362,6 +362,7 @@ public class singleplayer_passandplay extends GameActivity {
         updateTakenDisplay();
         updateTurnDisplay();
 
+        sfx_move.start();
         isWhiteTurn = !isWhiteTurn;
     }
 

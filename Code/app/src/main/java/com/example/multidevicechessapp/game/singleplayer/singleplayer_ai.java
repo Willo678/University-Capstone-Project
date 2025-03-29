@@ -347,7 +347,7 @@ public class singleplayer_ai extends GameActivity {
     }
 
     public void MakeMove(boolean selfOriginating, Move m){
-        isPlayerTurn = !selfOriginating;
+
 
         int x1 = m.start.x; int y1 = m.start.y;
         int x2 = m.end.x; int y2 = m.end.y;
@@ -374,7 +374,8 @@ public class singleplayer_ai extends GameActivity {
         updateTakenDisplay();
         updateTurnDisplay();
 
-
+        sfx_move.start();
+        isPlayerTurn = !selfOriginating;
     }
 
 

@@ -393,6 +393,8 @@ public class multiplayer_game extends GameActivity {
         displayBoard();
         updateTakenDisplay();
         updateTurnDisplay();
+
+        sfx_move.start();
     }
 
 
