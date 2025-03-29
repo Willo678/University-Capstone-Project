@@ -20,8 +20,8 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.example.multidevicechessapp.game.multiplayer.btConnector.bluetoothConnectionPage;
 import com.example.multidevicechessapp.settings.SettingsWheel;
-import com.example.multidevicechessapp.game.singleplayer.singleplayer_ai_game;
-import com.example.multidevicechessapp.game.singleplayer.singleplayer_pass_game;
+import com.example.multidevicechessapp.game.singleplayer.singleplayer_ai;
+import com.example.multidevicechessapp.game.singleplayer.singleplayer_passandplay;
 
 public class MainActivity extends BaseActivity {
 
@@ -51,14 +51,14 @@ public class MainActivity extends BaseActivity {
         singleplayerButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                startActivity(new Intent(MainActivity.this, singleplayer_ai_game.class));
+                startActivity(new Intent(MainActivity.this, singleplayer_ai.class));
             }
         });
 
         passNplayButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                startActivity(new Intent(MainActivity.this, singleplayer_pass_game.class));
+                startActivity(new Intent(MainActivity.this, singleplayer_passandplay.class));
             }
         });
 

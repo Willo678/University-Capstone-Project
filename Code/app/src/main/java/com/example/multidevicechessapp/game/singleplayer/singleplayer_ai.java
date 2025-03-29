@@ -23,14 +23,15 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.preference.PreferenceManager;
 
-import com.example.multidevicechessapp.BaseActivity;
 import com.example.multidevicechessapp.R;
 import com.example.multidevicechessapp.btApplication;
+import com.example.multidevicechessapp.engine.ArtificialOpponent;
 import com.example.multidevicechessapp.engine.Board;
 import com.example.multidevicechessapp.engine.ChessType;
 import com.example.multidevicechessapp.engine.Move;
 import com.example.multidevicechessapp.engine.MoveGenerator;
 import com.example.multidevicechessapp.engine.Point;
+import com.example.multidevicechessapp.game.GameActivity;
 import com.example.multidevicechessapp.util.ChessImageResourceHandler;
 
 import java.util.ArrayList;
@@ -38,19 +39,20 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
-public class singleplayer_pass_game extends BaseActivity {
+public class singleplayer_ai extends GameActivity {
 
-    final singleplayer_pass_game self = this;
 
     btApplication app;
+    Thread opponentThread = new Thread(new singleplayer_ai.AI_Thread());
     boolean firstRun = true;
 
 
     // Info follows format:
     // Name, isHost, isWhite, etc.
+    boolean playingAsWhite = true;
     String[] selfInfo = new String[10];
     String[] opponentInfo = new String[10];
-    boolean isWhiteTurn = true;
+    boolean isPlayerTurn = true;
 
 
 
@@ -80,6 +82,7 @@ public class singleplayer_pass_game extends BaseActivity {
 
 
 
+    boolean isWhiteTurn = true;
     int[] boardXY = new int[2];
     boolean selectingSelf = true;
     Point start;
@@ -170,6 +173,8 @@ public class singleplayer_pass_game extends BaseActivity {
             updateTurnDisplay();
             displayBoard();
 
+            opponentThread.start();
+
             firstRun = false;
         }
     }
@@ -201,8 +206,10 @@ public class singleplayer_pass_game extends BaseActivity {
         int v = View.VISIBLE;
 
 
-        opponentIndicator.setVisibility((isWhiteTurn) ? g : v);
-        selfIndicator.setVisibility((isWhiteTurn) ? v : g);
+        Log.i("Turn", "isWhiteTurn: "+isWhiteTurn+" , playingAsWhite:"+playingAsWhite+" , isMyTurn:"+isPlayerTurn);
+
+        opponentIndicator.setVisibility((isPlayerTurn) ? g : v);
+        selfIndicator.setVisibility((isPlayerTurn) ? v : g);
 
     }
 
@@ -236,7 +243,7 @@ public class singleplayer_pass_game extends BaseActivity {
 
             //Sets appropriate image location on the board
             boardPieces.get(i).setX(boardXY[0]+(squareSize*(x)));
-            boardPieces.get(i).setY(boardXY[1]+(squareSize*(7-y)));
+            boardPieces.get(i).setY(boardXY[1]+(squareSize*((playingAsWhite) ? 7-y : y)));
             boardPieces.get(i).bringToFront();
             boardPieces.get(i).setVisibility(View.VISIBLE);
 
@@ -270,7 +277,7 @@ public class singleplayer_pass_game extends BaseActivity {
             for (int i=0; i<possibleMoves.size(); i++){
                 Move m = possibleMoves.get(i);
                 boardMoves.get(i).setX(boardXY[0] + (squareSize * (m.end.x)));
-                boardMoves.get(i).setY(boardXY[1] + (squareSize * (7-m.end.y)));
+                boardMoves.get(i).setY(boardXY[1] + (squareSize * ((playingAsWhite) ? 7-m.end.y : m.end.y)));
                 boardMoves.get(i).setVisibility(View.VISIBLE);
             }
         }
@@ -282,17 +289,19 @@ public class singleplayer_pass_game extends BaseActivity {
     //Handles input events within the board area of the screen
     private void inputEvent(int xSquare, int ySquare){
 
+        Log.i("inputEvent", "IsPlayerTurn: "+ isPlayerTurn);
 
         int x = xSquare;
-        int y = 7-ySquare;
+        int y = (playingAsWhite) ? 7-ySquare : ySquare;
 
         Point p = b.mailbox_Get(x, y);
         boolean isSelfSelection = true;
 
         updateTurnDisplay();
 
+        if (!isPlayerTurn){return;}
 
-        if (p==null || p.holding == null || p.holding.isWhite()!=isWhiteTurn){isSelfSelection=false;}
+        if (p==null || p.holding == null || p.holding.isWhite()!= playingAsWhite){isSelfSelection=false;}
 
 
         if (isSelfSelection == selectingSelf || (start.holding!=null && p.holding!=null && start.holding.getType()== ChessType.KING && p.holding.getType()==ChessType.ROOK)) {
@@ -334,9 +343,11 @@ public class singleplayer_pass_game extends BaseActivity {
 
     public void MakeMove(Move m){
         MakeMove(true, m);
+        isWhiteTurn = !isWhiteTurn;
     }
 
     public void MakeMove(boolean selfOriginating, Move m){
+        isPlayerTurn = !selfOriginating;
 
         int x1 = m.start.x; int y1 = m.start.y;
         int x2 = m.end.x; int y2 = m.end.y;
@@ -346,12 +357,12 @@ public class singleplayer_pass_game extends BaseActivity {
 
         //Highlights start position
         pastMoveHighlights[0].setX(boardXY[0] + (squareSize * (x1)));
-        pastMoveHighlights[0].setY(boardXY[1] + (squareSize * (7-y1)));
+        pastMoveHighlights[0].setY(boardXY[1] + (squareSize * ((playingAsWhite) ? 7-y1 : y1)));
         pastMoveHighlights[0].setVisibility(View.VISIBLE);
 
         //Highlights end position
         pastMoveHighlights[1].setX(boardXY[0] + (squareSize * (x2)));
-        pastMoveHighlights[1].setY(boardXY[1] + (squareSize * (7-y2)));
+        pastMoveHighlights[1].setY(boardXY[1] + (squareSize * ((playingAsWhite) ? 7-y2 : y2)));
         pastMoveHighlights[1].setVisibility(View.VISIBLE);
 
 
@@ -363,7 +374,7 @@ public class singleplayer_pass_game extends BaseActivity {
         updateTakenDisplay();
         updateTurnDisplay();
 
-        isWhiteTurn = !isWhiteTurn;
+
     }
 
 
@@ -390,7 +401,7 @@ public class singleplayer_pass_game extends BaseActivity {
                 ImageView takenPiece = new ImageView(this);
                 takenPiece.setImageResource(resourceID);
                 takenPiece.setAdjustViewBounds(true);
-                if (isWhite==isWhiteTurn){
+                if (isWhite==playingAsWhite){
                     blackTakenPieces.addView(takenPiece);
                 } else {whiteTakenPieces.addView(takenPiece);}
             }
@@ -401,13 +412,19 @@ public class singleplayer_pass_game extends BaseActivity {
     @SuppressLint("MissingPermission")
     public void updateInfo(){
 
+        playingAsWhite = Boolean.parseBoolean(selfInfo[1]);
+        Log.i("Updating info", "Changed playingAsWhite to: " + playingAsWhite);
+
+        isPlayerTurn = playingAsWhite;
+        Log.i("Updating info", "Status: "+ isPlayerTurn);
+
         int bPawn = R.drawable.piece_bpawn;
         int wPawn = R.drawable.piece_wpawn;
 
-        selfImage.setImageResource(wPawn);
-        opponentImage.setImageResource(bPawn);
-        ((TextView) findViewById(R.id.singleplayer_OpponentName)).setText("Black");
-        ((TextView) findViewById(R.id.singleplayer_SelfName)).setText("White");
+        selfImage.setImageResource((playingAsWhite) ? wPawn : bPawn);
+        opponentImage.setImageResource((!playingAsWhite) ? wPawn : bPawn);
+        ((TextView) findViewById(R.id.singleplayer_OpponentName)).setText("Opponent - AI");
+        ((TextView) findViewById(R.id.singleplayer_SelfName)).setText("You - "+selfInfo[0]);
 
         displayBoard();
         updateTurnDisplay();
@@ -427,10 +444,10 @@ public class singleplayer_pass_game extends BaseActivity {
         ImageButton btnPromoteBishop = dialog.findViewById(R.id.promote_btn_bishop);
 
         //Sets appropriate images depending on which colour player is promoting
-        btnPromoteQueen.setImageResource(ChessImageResourceHandler.getPieceImage(ChessType.QUEEN, isWhiteTurn));
-        btnPromoteKnight.setImageResource(ChessImageResourceHandler.getPieceImage(ChessType.KNIGHT, isWhiteTurn));
-        btnPromoteRook.setImageResource(ChessImageResourceHandler.getPieceImage(ChessType.ROOK, isWhiteTurn));
-        btnPromoteBishop.setImageResource(ChessImageResourceHandler.getPieceImage(ChessType.BISHOP, isWhiteTurn));
+        btnPromoteQueen.setImageResource(ChessImageResourceHandler.getPieceImage(ChessType.QUEEN, playingAsWhite));
+        btnPromoteKnight.setImageResource(ChessImageResourceHandler.getPieceImage(ChessType.KNIGHT, playingAsWhite));
+        btnPromoteRook.setImageResource(ChessImageResourceHandler.getPieceImage(ChessType.ROOK, playingAsWhite));
+        btnPromoteBishop.setImageResource(ChessImageResourceHandler.getPieceImage(ChessType.BISHOP, playingAsWhite));
 
 
         btnPromoteQueen.setOnClickListener(v -> {
@@ -488,19 +505,44 @@ public class singleplayer_pass_game extends BaseActivity {
         TextView msg2 = dialog.findViewById(R.id.endDialogue_message2);
 
         msg1.setText(((whiteWon) ? "White" : "Black")+" won!");
-
-        msg2.setText("Well Played!");
-
+        if (whiteWon==playingAsWhite) {
+            msg2.setText("Congratulations!");
+        } else {
+            msg2.setText("Better luck next time!");
+        }
 
 
         //Sets button and cancel listeners to exit activity
         Button btnExit = dialog.findViewById(R.id.endDialogue_exit);
-        btnExit.setOnClickListener(dialogX -> finish());
-        dialog.setOnCancelListener(dialogX -> finish());
+        btnExit.setOnClickListener(dialogX -> {
+            opponentThread.interrupt(); finish();});
+        dialog.setOnCancelListener(dialogX -> {
+            opponentThread.interrupt(); finish();});
 
 
         dialog.show();
     }
 
+
+    private class AI_Thread implements Runnable {
+        private final ArtificialOpponent ai;
+
+        public AI_Thread() {ai = new ArtificialOpponent(2);}
+        public AI_Thread(int depth) {
+            ai = new ArtificialOpponent(depth);
+        }
+
+        @Override
+        public void run() {
+            while (true) {
+                if (!isPlayerTurn) {
+                    Move m = ai.search(b.toFEN());
+                    if (m==null) {break;}
+                    runOnUiThread(() -> MakeMove(false, m));
+                    isPlayerTurn = true;
+                }
+            }
+        }
+    }
 
 }

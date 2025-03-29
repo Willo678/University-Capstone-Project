@@ -20,13 +20,14 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
+import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.multidevicechessapp.BaseActivity;
 import com.example.multidevicechessapp.R;
 import com.example.multidevicechessapp.btApplication;
 import com.example.multidevicechessapp.game.multiplayer.multiplayer_game;
@@ -36,17 +37,16 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
-public class bluetoothConnectionPage extends AppCompatActivity {
+public class bluetoothConnectionPage extends BaseActivity {
 
     private btApplication app;
 
     private final bluetoothConnectionPage self = this;
     private Button hostButton;
     private Button clientButton;
-    private LinearLayout loadingDisplay;
+    private ConstraintLayout loadingDisplay;
     private TextView loadingText;
 
-    private LinearLayout btDisplay;
 
     protected BluetoothManager btManager;
     protected BluetoothAdapter btAdapter;
@@ -120,13 +120,13 @@ public class bluetoothConnectionPage extends AppCompatActivity {
 
 
 
-        btDisplay = (LinearLayout) findViewById(R.id.connectionLoadingLayout);
-        loadingDisplay = (LinearLayout) findViewById(R.id.loadingDisplayBorder);
+        loadingDisplay = (ConstraintLayout) findViewById(R.id.connection_loadingDisplay);
         loadingText = (TextView) findViewById(R.id.loadingText);
         hostButton = (Button) findViewById(R.id.bt_hostButton);
         clientButton = (Button) findViewById(R.id.bt_joinButton);
 
 
+        loadingDisplay.setVisibility(View.GONE);
 
 
         hostButton.setOnClickListener(v -> buttonPress(1));
@@ -138,15 +138,14 @@ public class bluetoothConnectionPage extends AppCompatActivity {
     private void buttonPress(int source){
         killallThreads();
         switch (source){
-            default:
-                btMode = 0;
-                break;
             case 1:
                 if (btMode == 1){btMode = 0;} else {btMode = 1;}
                 break;
             case 2:
                 if (btMode == 2){btMode = 0;} else {btMode = 2;}
                 break;
+            default:
+                btMode = 0;
         }
 
         loadingDisplay.setVisibility(View.GONE);
@@ -156,7 +155,6 @@ public class bluetoothConnectionPage extends AppCompatActivity {
         if (btAdapter.isDiscovering()) {btAdapter.cancelDiscovery();}
 
         if (btMode == 1) {
-            app.username = "Host";
             app.isHost = true;
             loadingDisplay.setVisibility(View.VISIBLE);
             loadingText.setText("Hosting, waiting for client");
@@ -165,7 +163,6 @@ public class bluetoothConnectionPage extends AppCompatActivity {
             Log.i("Bluetooth Visibility", String.valueOf(btAdapter.isEnabled()));
 
         } else if (btMode == 2) {
-            app.username = "Client";
             app.isHost = false;
             loadingDisplay.setVisibility(View.VISIBLE);
             loadingText.setText("Searching for a match");

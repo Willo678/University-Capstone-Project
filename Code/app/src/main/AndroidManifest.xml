@@ -26,16 +26,11 @@
         tools:targetApi="32" >
 
         <activity
-            android:name=".game.singleplayer.singleplayer_ai_game"
+            android:name=".game.singleplayer.singleplayer_ai"
             android:exported="false" />
-        <service
-            android:name=".game.singleplayer.AI_Service"
-            android:enabled="true"
-            android:exported="false" >
-        </service>
 
         <activity
-            android:name=".game.singleplayer.singleplayer_pass_game"
+            android:name=".game.singleplayer.singleplayer_passandplay"
             android:exported="false" />
 
         <activity

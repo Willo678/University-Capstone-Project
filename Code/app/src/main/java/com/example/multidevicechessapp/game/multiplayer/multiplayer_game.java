@@ -31,6 +31,7 @@ import com.example.multidevicechessapp.engine.ChessType;
 import com.example.multidevicechessapp.engine.Move;
 import com.example.multidevicechessapp.engine.MoveGenerator;
 import com.example.multidevicechessapp.engine.Point;
+import com.example.multidevicechessapp.game.GameActivity;
 import com.example.multidevicechessapp.util.ChessImageResourceHandler;
 
 import java.io.PrintWriter;
@@ -43,9 +44,9 @@ import java.util.Scanner;
 
 import androidx.preference.PreferenceManager;
 
-public class multiplayer_game extends BaseActivity {
+public class multiplayer_game extends GameActivity {
 
-    final multiplayer_game self = this;
+
 
     btApplication app;
     BluetoothSocket socket;
@@ -570,14 +571,12 @@ public class multiplayer_game extends BaseActivity {
                     Log.i("Info", "OppInfo: "+tmpInfo);
 
 
-                    synchronized (self){
-                        runOnUiThread(() -> {
-                            opponentInfo = tmpInfo.toArray(new String[0]);
-                            self.updateInfo();
-                            self.updateTurnDisplay();
-                            self.displayBoard();
-                        });
-                    }
+                    runOnUiThread(() -> {
+                        opponentInfo = tmpInfo.toArray(new String[0]);
+                        updateInfo();
+                        updateTurnDisplay();
+                        displayBoard();
+                    });
 
 
                     while (!Thread.currentThread().isInterrupted()){
@@ -590,7 +589,7 @@ public class multiplayer_game extends BaseActivity {
                                         + move_broadcast[3] + ","
                                         + move_broadcast[4];
                                 writer.println(outLine);
-                                self.move_broadcast = new int[]{};
+                                runOnUiThread(()->move_broadcast=new int[]{});
                                 status = 0;
                                 Log.i("Sending", outLine);
                             }
@@ -603,7 +602,7 @@ public class multiplayer_game extends BaseActivity {
                                     status = 1;
                                     int[] coords = Arrays.stream(splitLine[1].split(",")).mapToInt(Integer::parseInt).toArray();
 
-                                    runOnUiThread(() -> self.MakeMove(false, coords[0], coords[1], coords[2], coords[3], coords[4]));
+                                    runOnUiThread(() -> MakeMove(false, coords[0], coords[1], coords[2], coords[3], coords[4]));
 
                                 }
                             }
