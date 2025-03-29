@@ -60,7 +60,7 @@
             android:baselineAlignBottom="false"
             android:padding="10dp"
             android:scaleType="fitCenter"
-            android:src="@drawable/piece_wqueen"
+            android:src="@drawable/logo"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="1.0"
