@@ -1,0 +1,4 @@
+chess_bounce.ogg - "https://freesound.org/people/pbimal/sounds/646781/" -> chess_move_1
+
+
+clop_chop.wav "https://freesound.org/people/datasoundsample/sounds/638640/" -> chess_move_2
