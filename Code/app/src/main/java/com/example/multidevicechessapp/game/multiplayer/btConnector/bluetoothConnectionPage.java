@@ -7,12 +7,18 @@ import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothManager;
 import android.bluetooth.BluetoothSocket;
+import android.companion.AssociationInfo;
+import android.companion.AssociationRequest;
+import android.companion.BluetoothDeviceFilter;
+import android.companion.CompanionDeviceManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.IntentSender;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.os.ParcelUuid;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
@@ -20,6 +26,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
@@ -36,6 +43,8 @@ import com.example.multidevicechessapp.settings.SettingsWheel;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.Executor;
+import java.util.regex.Pattern;
 
 public class bluetoothConnectionPage extends BaseActivity {
 
@@ -191,52 +200,80 @@ public class bluetoothConnectionPage extends BaseActivity {
     private void bt_Host(){
         try {
             thread.cancel();
-        } catch (Exception e){Log.w("Error closing thread", e.getMessage());}
+        } catch (Exception e){Log.i("Error closing thread", e.getMessage());}
         thread = new HostBluetoothThread(self);
         thread.start();
     }
 
-
+    @SuppressLint("NewApi")
     private void bt_Client(){
-        try {
-            thread.cancel();
-        } catch (Exception e) {Log.w("Error closing thread", e.getMessage());}
-        //thread = new ConnectBluetoothThread(self);
-        //thread.start();
-        searchForBluetoothDevices();
+        BluetoothDeviceFilter dv = new BluetoothDeviceFilter.Builder()
+                .setNamePattern(Pattern.compile("Chess Host"))
+                .addServiceUuid(new ParcelUuid(uuid), null)
+                .build();
+        AssociationRequest pairingRequest = new AssociationRequest.Builder()
+                //.addDeviceFilter(dv)
+                .build();
+
+        CompanionDeviceManager deviceManager = (CompanionDeviceManager) getSystemService(Context.COMPANION_DEVICE_SERVICE);
+        Executor executor = new Executor() {
+            @Override
+            public void execute(Runnable command) {
+                command.run();
+            }
+        };
+        deviceManager.associate(pairingRequest, executor, new CompanionDeviceManager.Callback() {
+            // Called when a device is found. Launch the IntentSender so the user can
+            // select the device they want to pair with.
+            @Override
+            public void onDeviceFound(@NonNull IntentSender chooserLauncher) {
+                try {
+                    startIntentSenderForResult(
+                            chooserLauncher, 0, null, 0, 0, 0
+                    );
+                } catch (IntentSender.SendIntentException e) {
+                    Log.e("MainActivity", "Failed to send intent");
+                }
+            }
+
+
+            @Override
+            public void onAssociationCreated(@NonNull AssociationInfo associationInfo) {
+                // An association is created.
+                BluetoothDevice btD = associationInfo.getAssociatedDevice().getBluetoothDevice();
+                killallThreads();
+                try {
+                    thread.cancel();
+                } catch (Exception e){Log.i("Error closing thread", e.getMessage());}
+                thread = new ConnectBluetoothThread(self, btD);
+                thread.start();
+            }
+
+            @Override
+            public void onFailure(CharSequence errorMessage) {
+                // To handle the failure.
+                buttonPress(0);
+            }
+
+        });
     }
 
     private void killallThreads(){
         try {
             thread.cancel();
-        } catch (Exception e){Log.w("Error closing thread", e.getMessage());}
+        } catch (Exception e){Log.i("Error closing thread", e.getMessage());}
         thread = null;
     }
 
     //to be called by a thread upon successful creation and takes an instance of the socket
     public void successfulConnection(btThread bt){
-        successfulConnection(bt.connection);
+        successfulConnection(btThread.connection);
     }
     public void successfulConnection(BluetoothSocket socket) {
         if (socket != null) {
             app.setBtConnection(socket);
             startActivity(new Intent(bluetoothConnectionPage.this, multiplayer_game.class));
         } else {Log.e("btConnectionPage - Success", "btDevice was null");}
-    }
-
-
-
-    private void searchForBluetoothDevices() {
-
-        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED) {return;}
-
-        foundBTDevices = new HashSet<>();
-        for (BluetoothDevice device : btAdapter.getBondedDevices()) {
-            if (device.getName().matches(btNameFilter)) {foundBTDevices.add(device);}
-        }
-
-        btAdapter.startDiscovery();
-
     }
 
     private void missingBTPermissions(String messageTitle, String message) {
