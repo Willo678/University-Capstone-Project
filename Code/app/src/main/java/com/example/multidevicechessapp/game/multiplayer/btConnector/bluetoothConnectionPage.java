@@ -1,4 +1,4 @@
-package com.example.multidevicechessapp.btConnector;
+package com.example.multidevicechessapp.game.multiplayer.btConnector;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
@@ -29,7 +29,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.example.multidevicechessapp.R;
 import com.example.multidevicechessapp.btApplication;
-import com.example.multidevicechessapp.multiplayerGame.btChessGame;
+import com.example.multidevicechessapp.game.multiplayer.multiplayer_game;
 import com.example.multidevicechessapp.settings.SettingsWheel;
 
 import java.util.HashSet;
@@ -223,7 +223,7 @@ public class bluetoothConnectionPage extends AppCompatActivity {
     public void successfulConnection(BluetoothSocket socket) {
         if (socket != null) {
             app.setBtConnection(socket);
-            startActivity(new Intent(bluetoothConnectionPage.this, btChessGame.class));
+            startActivity(new Intent(bluetoothConnectionPage.this, multiplayer_game.class));
         } else {Log.e("btConnectionPage - Success", "btDevice was null");}
     }
 

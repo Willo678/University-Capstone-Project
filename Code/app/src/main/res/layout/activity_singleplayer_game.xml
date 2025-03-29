@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?colorPrimary"
-    tools:context=".singleplayerGame.singleplayer_ai_game">
+    tools:context=".game.singleplayer.singleplayer_ai_game">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/singleplayer_TopBar"

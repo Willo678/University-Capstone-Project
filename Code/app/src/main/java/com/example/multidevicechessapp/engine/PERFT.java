@@ -1,6 +1,4 @@
-import com.example.multidevicechessapp.chessEngine.Board;
-import com.example.multidevicechessapp.chessEngine.Move;
-import com.example.multidevicechessapp.chessEngine.MoveGenerator;
+package com.example.multidevicechessapp.engine;
 
 import java.util.ArrayList;
 

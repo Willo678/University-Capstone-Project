@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?colorPrimary"
-    tools:context=".multiplayerGame.multiplayer_game">
+    tools:context=".game.multiplayer.multiplayer_game">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/multiplayer_TopBar"

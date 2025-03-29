@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?colorSecondary"
-    tools:context=".btConnector.bluetoothConnectionPage">
+    tools:context=".game.multiplayer.btConnector.bluetoothConnectionPage">
 
   <androidx.constraintlayout.widget.ConstraintLayout
       android:id="@+id/linearLayout"
@@ -65,7 +65,7 @@
             android:background="?colorSecondaryVariant"
             android:orientation="vertical"
             android:padding="5dp"
-            android:visibility="gone">
+            android:visibility="visible">
 
             <LinearLayout
                 android:layout_width="fill_parent"

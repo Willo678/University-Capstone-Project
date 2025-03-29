@@ -26,16 +26,16 @@
         tools:targetApi="32" >
 
         <activity
-            android:name=".singleplayerGame.singleplayer_ai_game"
+            android:name=".game.singleplayer.singleplayer_ai_game"
             android:exported="false" />
         <service
-            android:name=".singleplayerGame.AI_Service"
+            android:name=".game.singleplayer.AI_Service"
             android:enabled="true"
             android:exported="false" >
         </service>
 
         <activity
-            android:name=".singleplayerGame.singleplayer_pass_game"
+            android:name=".game.singleplayer.singleplayer_pass_game"
             android:exported="false" />
 
         <activity
@@ -44,7 +44,7 @@
             android:label="@string/title_activity_settings" />
 
         <activity
-            android:name=".multiplayerGame.multiplayer_game"
+            android:name=".game.multiplayer.multiplayer_game"
             android:exported="false" />
 
         <activity
@@ -58,7 +58,7 @@
         </activity>
 
         <activity
-            android:name=".btConnector.bluetoothConnectionPage"
+            android:name=".game.multiplayer.btConnector.bluetoothConnectionPage"
             android:exported="true" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

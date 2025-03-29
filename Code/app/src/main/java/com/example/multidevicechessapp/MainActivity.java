@@ -18,9 +18,10 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.multidevicechessapp.game.multiplayer.btConnector.bluetoothConnectionPage;
 import com.example.multidevicechessapp.settings.SettingsWheel;
-import com.example.multidevicechessapp.singleplayerGame.singleplayer_ai_game;
-import com.example.multidevicechessapp.singleplayerGame.singleplayer_pass_game;
+import com.example.multidevicechessapp.game.singleplayer.singleplayer_ai_game;
+import com.example.multidevicechessapp.game.singleplayer.singleplayer_pass_game;
 
 public class MainActivity extends BaseActivity {
 
@@ -65,7 +66,7 @@ public class MainActivity extends BaseActivity {
             @Override
             public void onClick(View v){
                 if (BluetoothEnabled()) {
-                    startActivity(new Intent(MainActivity.this, com.example.multidevicechessapp.btConnector.bluetoothConnectionPage.class));
+                    startActivity(new Intent(MainActivity.this, bluetoothConnectionPage.class));
                 } else {
                     requestBluetoothPermissions();
                 }
@@ -103,7 +104,7 @@ public class MainActivity extends BaseActivity {
                 }
             }
             if (success) {
-                startActivity(new Intent(MainActivity.this, com.example.multidevicechessapp.btConnector.bluetoothConnectionPage.class));
+                startActivity(new Intent(MainActivity.this, bluetoothConnectionPage.class));
             } else {showDialogue("Please Enable Bluetooth", "This part of the app requires Bluetooth functionality. Please accept the requested permissions to proceed.");}
         }
     }

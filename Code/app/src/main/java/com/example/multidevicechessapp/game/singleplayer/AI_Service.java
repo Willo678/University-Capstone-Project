@@ -1,4 +1,4 @@
-package com.example.multidevicechessapp.singleplayerGame;
+package com.example.multidevicechessapp.game.singleplayer;
 
 import android.app.Service;
 import android.content.Intent;

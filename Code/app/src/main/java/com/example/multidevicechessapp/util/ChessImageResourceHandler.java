@@ -3,7 +3,7 @@ package com.example.multidevicechessapp.util;
 import androidx.annotation.DrawableRes;
 
 import com.example.multidevicechessapp.R;
-import com.example.multidevicechessapp.chessEngine.ChessType;
+import com.example.multidevicechessapp.engine.ChessType;
 
 public class ChessImageResourceHandler {
 

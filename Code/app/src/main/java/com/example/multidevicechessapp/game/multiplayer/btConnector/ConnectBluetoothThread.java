@@ -1,23 +1,12 @@
-package com.example.multidevicechessapp.btConnector;
-
-import static androidx.core.app.ActivityCompat.startIntentSenderForResult;
+package com.example.multidevicechessapp.game.multiplayer.btConnector;
 
 import android.annotation.SuppressLint;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothSocket;
-import android.companion.AssociationInfo;
-import android.companion.AssociationRequest;
-import android.companion.BluetoothDeviceFilter;
-import android.companion.CompanionDeviceManager;
-import android.content.Context;
-import android.content.IntentSender;
-import android.os.ParcelUuid;
 import android.util.Log;
 
 import java.io.IOException;
-import java.util.concurrent.Executor;
-import java.util.regex.Pattern;
 
 public class ConnectBluetoothThread extends Thread implements btThread {
 

@@ -1,4 +1,4 @@
-package com.example.multidevicechessapp.btConnector;
+package com.example.multidevicechessapp.game.multiplayer.btConnector;
 
 
 import android.bluetooth.BluetoothSocket;

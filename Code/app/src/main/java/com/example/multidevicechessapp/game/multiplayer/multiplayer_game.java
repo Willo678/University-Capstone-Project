@@ -1,4 +1,4 @@
-package com.example.multidevicechessapp.multiplayerGame;
+package com.example.multidevicechessapp.game.multiplayer;
 
 import android.annotation.SuppressLint;
 import android.app.Dialog;
@@ -26,11 +26,11 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.multidevicechessapp.BaseActivity;
 import com.example.multidevicechessapp.R;
 import com.example.multidevicechessapp.btApplication;
-import com.example.multidevicechessapp.chessEngine.Board;
-import com.example.multidevicechessapp.chessEngine.ChessType;
-import com.example.multidevicechessapp.chessEngine.Move;
-import com.example.multidevicechessapp.chessEngine.MoveGenerator;
-import com.example.multidevicechessapp.chessEngine.Point;
+import com.example.multidevicechessapp.engine.Board;
+import com.example.multidevicechessapp.engine.ChessType;
+import com.example.multidevicechessapp.engine.Move;
+import com.example.multidevicechessapp.engine.MoveGenerator;
+import com.example.multidevicechessapp.engine.Point;
 import com.example.multidevicechessapp.util.ChessImageResourceHandler;
 
 import java.io.PrintWriter;
