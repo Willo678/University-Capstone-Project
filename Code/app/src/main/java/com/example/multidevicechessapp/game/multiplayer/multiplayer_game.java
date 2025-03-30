@@ -105,7 +105,7 @@ public class multiplayer_game extends GameActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_multiplayer_game);
+        setContentView(R.layout.activity_game);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
@@ -142,18 +142,18 @@ public class multiplayer_game extends GameActivity {
 
 
 
-        opponentInfoView = findViewById(R.id.multiplayer_opponentInfo);
-        selfInfoView = findViewById(R.id.multiplayer_selfInfo);
-        opponentImage = findViewById(R.id.multiplayer_OpponentImage);
-        selfImage = findViewById(R.id.multiplayer_SelfImage);
+        opponentInfoView = findViewById(R.id.game_opponentInfo);
+        selfInfoView = findViewById(R.id.game_selfInfo);
+        opponentImage = findViewById(R.id.game_OpponentImage);
+        selfImage = findViewById(R.id.game_SelfImage);
 
 
 
-        boardDisplay = findViewById(R.id.multiplayer_boardImage);
+        boardDisplay = findViewById(R.id.game_boardImage);
         boardDisplay.setColorFilter(new LightingColorFilter(boardColor, 0));
-        boardSelectionHighlight = findViewById(R.id.multiplayer_boardSelectionHighlight);
-        pastMoveHighlights[0] = findViewById(R.id.multiplayer_pastMoveHighlight1);
-        pastMoveHighlights[1] = findViewById(R.id.multiplayer_pastMoveHighlight2);
+        boardSelectionHighlight = findViewById(R.id.game_boardSelectionHighlight);
+        pastMoveHighlights[0] = findViewById(R.id.game_pastMoveHighlight1);
+        pastMoveHighlights[1] = findViewById(R.id.game_pastMoveHighlight2);
 
 
 
@@ -211,8 +211,8 @@ public class multiplayer_game extends GameActivity {
 
     //Responsible for displaying the turn indicator above respective player's profile
     private void updateTurnDisplay(){
-        TextView opponentIndicator = findViewById(R.id.multiplayer_opponent_turnIndicator);
-        TextView selfIndicator = findViewById(R.id.multiplayer_self_turnIndicator);
+        TextView opponentIndicator = findViewById(R.id.game_opponent_turnIndicator);
+        TextView selfIndicator = findViewById(R.id.game_self_turnIndicator);
 
         int g = View.GONE;
         int v = View.VISIBLE;
@@ -401,8 +401,8 @@ public class multiplayer_game extends GameActivity {
     //Responsible for displaying a list of taken pieces by each user's profile
     private void updateTakenDisplay(){
 
-        LinearLayout whiteTakenPieces = findViewById(R.id.multiplayer_selfInfoTakenPieces);
-        LinearLayout blackTakenPieces = findViewById(R.id.multiplayer_opponentInfoTakenPieces);
+        LinearLayout whiteTakenPieces = findViewById(R.id.game_selfInfoTakenPieces);
+        LinearLayout blackTakenPieces = findViewById(R.id.game_opponentInfoTakenPieces);
 
         //Removes, then re-adds all views
         whiteTakenPieces.removeAllViews();
@@ -447,8 +447,8 @@ public class multiplayer_game extends GameActivity {
 
         selfImage.setImageResource((playingAsWhite) ? wPawn : bPawn);
         opponentImage.setImageResource((!playingAsWhite) ? wPawn : bPawn);
-        ((TextView) findViewById(R.id.multiplayer_OpponentName)).setText("Opponent - "+opponentInfo[0]);
-        ((TextView) findViewById(R.id.multiplayer_SelfName)).setText("You - "+selfInfo[0]);
+        ((TextView) findViewById(R.id.game_OpponentName)).setText("Opponent - "+opponentInfo[0]);
+        ((TextView) findViewById(R.id.game_SelfName)).setText("You - "+selfInfo[0]);
 
         displayBoard();
         updateTurnDisplay();

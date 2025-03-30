@@ -92,7 +92,7 @@ public class singleplayer_passandplay extends GameActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_singleplayer_game);
+        setContentView(R.layout.activity_game);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
@@ -127,18 +127,18 @@ public class singleplayer_passandplay extends GameActivity {
 
 
 
-        opponentInfoView = findViewById(R.id.singleplayer_opponentInfo);
-        selfInfoView = findViewById(R.id.singleplayer_selfInfo);
-        opponentImage = findViewById(R.id.singleplayer_OpponentImage);
-        selfImage = findViewById(R.id.singleplayer_SelfImage);
+        opponentInfoView = findViewById(R.id.game_opponentInfo);
+        selfInfoView = findViewById(R.id.game_selfInfo);
+        opponentImage = findViewById(R.id.game_OpponentImage);
+        selfImage = findViewById(R.id.game_SelfImage);
 
 
 
-        boardDisplay = findViewById(R.id.singleplayer_boardImage);
+        boardDisplay = findViewById(R.id.game_boardImage);
         boardDisplay.setColorFilter(new LightingColorFilter(boardColor, 0));
-        boardSelectionHighlight = findViewById(R.id.singleplayer_boardSelectionHighlight);
-        pastMoveHighlights[0] = findViewById(R.id.singleplayer_pastMoveHighlight1);
-        pastMoveHighlights[1] = findViewById(R.id.singleplayer_pastMoveHighlight2);
+        boardSelectionHighlight = findViewById(R.id.game_boardSelectionHighlight);
+        pastMoveHighlights[0] = findViewById(R.id.game_pastMoveHighlight1);
+        pastMoveHighlights[1] = findViewById(R.id.game_pastMoveHighlight2);
 
 
 
@@ -193,8 +193,8 @@ public class singleplayer_passandplay extends GameActivity {
 
     //Responsible for displaying the turn indicator above respective player's profile
     private void updateTurnDisplay(){
-        TextView opponentIndicator = findViewById(R.id.singleplayer_opponent_turnIndicator);
-        TextView selfIndicator = findViewById(R.id.singleplayer_self_turnIndicator);
+        TextView opponentIndicator = findViewById(R.id.game_opponent_turnIndicator);
+        TextView selfIndicator = findViewById(R.id.game_self_turnIndicator);
 
         int g = View.GONE;
         int v = View.VISIBLE;
@@ -370,8 +370,8 @@ public class singleplayer_passandplay extends GameActivity {
     //Responsible for displaying a list of taken pieces by each user's profile
     private void updateTakenDisplay(){
 
-        LinearLayout whiteTakenPieces = findViewById(R.id.singleplayer_selfInfoTakenPieces);
-        LinearLayout blackTakenPieces = findViewById(R.id.singleplayer_opponentInfoTakenPieces);
+        LinearLayout whiteTakenPieces = findViewById(R.id.game_selfInfoTakenPieces);
+        LinearLayout blackTakenPieces = findViewById(R.id.game_opponentInfoTakenPieces);
 
         //Removes, then re-adds all views
         whiteTakenPieces.removeAllViews();
@@ -406,8 +406,8 @@ public class singleplayer_passandplay extends GameActivity {
 
         selfImage.setImageResource(wPawn);
         opponentImage.setImageResource(bPawn);
-        ((TextView) findViewById(R.id.singleplayer_OpponentName)).setText("Black");
-        ((TextView) findViewById(R.id.singleplayer_SelfName)).setText("White");
+        ((TextView) findViewById(R.id.game_OpponentName)).setText("Black");
+        ((TextView) findViewById(R.id.game_SelfName)).setText("White");
 
         displayBoard();
         updateTurnDisplay();
