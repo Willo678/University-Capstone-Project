@@ -26,7 +26,7 @@ import com.example.multidevicechessapp.game.singleplayer.singleplayer_passandpla
 public class MainActivity extends BaseActivity {
 
     private Button singleplayerButton;
-    private Button passNplayButton;
+    private Button passplayButton;
     private Button multiplayerButton;
 
     @Override
@@ -44,9 +44,9 @@ public class MainActivity extends BaseActivity {
         this.addContentView(settingsWheel, settingsWheel.getLayoutParams());
 
 
-        singleplayerButton = findViewById(R.id.SinglePlayerButton);
-        passNplayButton = findViewById(R.id.passNplayButton);
-        multiplayerButton = findViewById(R.id.MultiplayerButton);
+        singleplayerButton = findViewById(R.id.main_SinglePlayerButton);
+        passplayButton = findViewById(R.id.main_PassplayButton);
+        multiplayerButton = findViewById(R.id.main_MultiplayerButton);
 
         singleplayerButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -55,7 +55,7 @@ public class MainActivity extends BaseActivity {
             }
         });
 
-        passNplayButton.setOnClickListener(new View.OnClickListener() {
+        passplayButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 startActivity(new Intent(MainActivity.this, singleplayer_passandplay.class));

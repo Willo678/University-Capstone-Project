@@ -83,7 +83,7 @@
         tools:ignore="InefficientWeight">
 
         <Button
-            android:id="@+id/SinglePlayerButton"
+            android:id="@+id/main_SinglePlayerButton"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_marginHorizontal="30dp"
@@ -94,7 +94,7 @@
             android:text="@string/singleplayer_button" />
 
         <Button
-            android:id="@+id/passNplayButton"
+            android:id="@+id/main_PassplayButton"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_marginHorizontal="30dp"
@@ -105,7 +105,7 @@
             android:textColor="?android:textColorPrimary" />
 
         <Button
-            android:id="@+id/MultiplayerButton"
+            android:id="@+id/main_MultiplayerButton"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_marginHorizontal="30dp"
