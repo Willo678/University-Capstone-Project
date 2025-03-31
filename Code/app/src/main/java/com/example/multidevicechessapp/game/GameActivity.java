@@ -198,6 +198,7 @@ public abstract class GameActivity extends BaseActivity {
     }
 
 
+    @SuppressLint("SetTextI18n")
     protected void updateInfo() {
 
         if (this instanceof multiplayer_game) {
@@ -320,13 +321,12 @@ public abstract class GameActivity extends BaseActivity {
 
 
     protected void inputEvent(int xSquare, int ySquare) {
-        int x = xSquare;
         int y;
         if (this instanceof singleplayer_passandplay) {
             y = 7-ySquare;
         } else {y = (playingAsWhite) ? 7 - ySquare : ySquare;}
 
-        Point p = b.mailbox_Get(x, y);
+        Point p = b.mailbox_Get(xSquare, y);
         boolean isSelfSelection = true;
 
         updateTurnDisplay();
@@ -347,7 +347,7 @@ public abstract class GameActivity extends BaseActivity {
 
             if (selectingSelf) {
                 start = p;
-                possibleMoves = MoveGenerator.getPossibleLegalMoves(b, x, y);
+                possibleMoves = MoveGenerator.getPossibleLegalMoves(b, xSquare, y);
                 if (!possibleMoves.isEmpty()) {
                     selectingSelf = false;
                 }
@@ -433,6 +433,10 @@ public abstract class GameActivity extends BaseActivity {
         updateTurnDisplay();
 
         sfx_move.start();
+
+        if (b.n_half_moves>=50) {
+            showEndDialogue("Game Draw", "Fifty moves have been played without capture or pawn movement", "The game has come to a draw");
+        }
     }
 
 
