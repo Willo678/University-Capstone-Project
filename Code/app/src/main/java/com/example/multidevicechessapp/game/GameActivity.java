@@ -342,7 +342,7 @@ public abstract class GameActivity extends BaseActivity {
         }
 
 
-        if (isSelfSelection == selectingSelf || (start.holding!=null && p!=null && p.holding!=null && start.holding.getType()==ChessType.KING && p.holding.getType()==ChessType.ROOK)) {
+        if (isSelfSelection == selectingSelf || (start!=null && start.holding!=null && p!=null && p.holding!=null && start.holding.getType()==ChessType.KING && p.holding.getType()==ChessType.ROOK)) {
 
             boardSelectionHighlight.setX(boardXY[0] + (squareSize * (xSquare)));
             boardSelectionHighlight.setY(boardXY[1] + (squareSize * (ySquare)));
