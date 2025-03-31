@@ -5,7 +5,6 @@ import android.bluetooth.BluetoothSocket;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.MotionEvent;
-import android.view.View;
 
 import com.example.multidevicechessapp.engine.Move;
 import com.example.multidevicechessapp.engine.MoveGenerator;
@@ -111,29 +110,11 @@ public class multiplayer_game extends GameActivity {
         } else {
             status = 1;
         }
-        String taken = b.makeMove(x1, y1, x2, y2, m.moveType);
-        if (!taken.isEmpty()){takenPieces.merge(taken, 1, Integer::sum); updateTakenDisplay();}
 
-
-        //Highlights start position
-        pastMoveHighlights[0].setX(boardXY[0] + (squareSize * (x1)));
-        pastMoveHighlights[0].setY(boardXY[1] + (squareSize * ((playingAsWhite) ? 7-y1 : y1)));
-        pastMoveHighlights[0].setVisibility(View.VISIBLE);
-
-        //Highlights end position
-        pastMoveHighlights[1].setX(boardXY[0] + (squareSize * (x2)));
-        pastMoveHighlights[1].setY(boardXY[1] + (squareSize * ((playingAsWhite) ? 7-y2 : y2)));
-        pastMoveHighlights[1].setVisibility(View.VISIBLE);
-
+        super.MakeMove(selfOriginating, m);
 
         if (MoveGenerator.isCheckMated(b, true)) {showEndDialogue(false);}
         if (MoveGenerator.isCheckMated(b, false)) {showEndDialogue(true);}
-
-        displayBoard();
-        updateTakenDisplay();
-        updateTurnDisplay();
-
-        sfx_move.start();
     }
 
 

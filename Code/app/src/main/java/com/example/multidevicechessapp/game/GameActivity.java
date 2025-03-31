@@ -266,21 +266,24 @@ public abstract class GameActivity extends BaseActivity {
             boolean isWhite = b.pieceList_Get(i).isWhite();
 
 
+            ImageView im = boardPieces.get(i);
+
             //If piece has been taken or is null, hides icon and skips
-            if (boardPieces.get(i) == null || b.pieceList_Get(i)==null) {continue;}
-            if (b.pieceList_Get(i).getX()==-1){boardPieces.get(i).setVisibility(View.GONE); continue;}
+            if (b.pieceList_Get(i)==null) {continue;}
 
-            //Allocates appropriate image resource for the piece type in question
-            int resourceID = ResourceHandler.getPieceImage(b.pieceList_Get(i).getType(), isWhite);
-            boardPieces.get(i).setImageResource(resourceID);
+            if (im!=null) {
+                if (b.pieceList_Get(i).getX()==-1){im.setVisibility(View.GONE); continue;}
 
-            //Sets appropriate image location on the board
-            boardPieces.get(i).setX(boardXY[0]+(squareSize*(x)));
-            boardPieces.get(i).setY(boardXY[1]+(squareSize*((playingAsWhite) ? 7-y : y)));
-            boardPieces.get(i).bringToFront();
-            boardPieces.get(i).setVisibility(View.VISIBLE);
+                //Allocates appropriate image resource for the piece type in question
+                int resourceID = ResourceHandler.getPieceImage(b.pieceList_Get(i).getType(), isWhite);
+                im.setImageResource(resourceID);
 
-
+                //Sets appropriate image location on the board
+                im.setX(boardXY[0]+(squareSize*(x)));
+                im.setY(boardXY[1]+(squareSize*((playingAsWhite) ? 7-y : y)));
+                im.bringToFront();
+                im.setVisibility(View.VISIBLE);
+            }
         }
         //Brings past move highlights to front
         for (ImageView pastMove : pastMoveHighlights) {pastMove.bringToFront();}
@@ -336,7 +339,7 @@ public abstract class GameActivity extends BaseActivity {
         }
 
 
-        if (isSelfSelection == selectingSelf || (start.holding!=null && p.holding!=null && start.holding.getType()==ChessType.KING && p.holding.getType()==ChessType.ROOK)) {
+        if (isSelfSelection == selectingSelf || (start.holding!=null && p!=null && p.holding!=null && start.holding.getType()==ChessType.KING && p.holding.getType()==ChessType.ROOK)) {
 
             boardSelectionHighlight.setX(boardXY[0] + (squareSize * (xSquare)));
             boardSelectionHighlight.setY(boardXY[1] + (squareSize * (ySquare)));
@@ -405,7 +408,32 @@ public abstract class GameActivity extends BaseActivity {
 
 
     protected abstract void MakeMove(Move m);
-    protected abstract void MakeMove(boolean selfOriginating, Move m);
+    protected void MakeMove(boolean selfOriginating, Move m) {
+        int x1 = m.start.x; int y1 = m.start.y;
+        int x2 = m.end.x; int y2 = m.end.y;
+
+
+        String taken = b.makeMove(x1, y1, x2, y2, m.moveType);
+        if (!taken.isEmpty()){takenPieces.merge(taken, 1, Integer::sum); updateTakenDisplay();}
+
+
+        //Highlights start position
+        pastMoveHighlights[0].setX(boardXY[0] + (squareSize * (x1)));
+        pastMoveHighlights[0].setY(boardXY[1] + (squareSize * ((playingAsWhite) ? 7-y1 : y1)));
+        pastMoveHighlights[0].setVisibility(View.VISIBLE);
+
+        //Highlights end position
+        pastMoveHighlights[1].setX(boardXY[0] + (squareSize * (x2)));
+        pastMoveHighlights[1].setY(boardXY[1] + (squareSize * ((playingAsWhite) ? 7-y2 : y2)));
+        pastMoveHighlights[1].setVisibility(View.VISIBLE);
+
+
+        displayBoard();
+        updateTakenDisplay();
+        updateTurnDisplay();
+
+        sfx_move.start();
+    }
 
 
 
