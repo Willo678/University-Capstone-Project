@@ -1,18 +1,13 @@
 package com.example.multidevicechessapp.game.singleplayer;
 
 import android.annotation.SuppressLint;
-import android.app.Dialog;
-import android.graphics.LightingColorFilter;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
-import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import com.example.multidevicechessapp.R;
 import com.example.multidevicechessapp.engine.ArtificialOpponent;
@@ -21,7 +16,7 @@ import com.example.multidevicechessapp.engine.Move;
 import com.example.multidevicechessapp.engine.MoveGenerator;
 import com.example.multidevicechessapp.engine.Point;
 import com.example.multidevicechessapp.game.GameActivity;
-import com.example.multidevicechessapp.util.ChessImageResourceHandler;
+import com.example.multidevicechessapp.util.ResourceHandler;
 
 import java.util.ArrayList;
 import java.util.Map;
@@ -31,18 +26,8 @@ public class singleplayer_ai extends GameActivity {
 
 
 
-    Thread opponentThread = new Thread(new singleplayer_ai.AI_Thread());
-    boolean firstRun = true;
-
-
-
-    boolean playingAsWhite = true;
-
     boolean isPlayerTurn = true;
 
-    boolean isWhiteTurn = true;
-
-    boolean selectingSelf = true;
 
 
 
@@ -52,7 +37,7 @@ public class singleplayer_ai extends GameActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
+        opponentThread = new Thread(new singleplayer_ai.AI_Thread());
     }
 
 
@@ -60,30 +45,6 @@ public class singleplayer_ai extends GameActivity {
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-
-        if (firstRun) {
-            boardSize = boardDisplay.getMeasuredWidth();
-            boardDisplay.getLocationOnScreen(boardXY);
-            squareSize = (boardSize / 8);
-
-            boardSelectionHighlight.setLayoutParams(new ViewGroup.LayoutParams(squareSize, squareSize));
-            boardSelectionHighlight.setVisibility(View.GONE);
-
-            for (ImageView pastMove : pastMoveHighlights) {
-                pastMove.setImageResource(R.drawable.board_selection4);
-                pastMove.setColorFilter(new LightingColorFilter(1, pastMoveHighlightColour));
-                pastMove.setLayoutParams(new ViewGroup.LayoutParams(squareSize, squareSize));
-                pastMove.setVisibility(View.GONE);
-            }
-
-            updateInfo();
-            updateTurnDisplay();
-            displayBoard();
-
-            opponentThread.start();
-
-            firstRun = false;
-        }
     }
 
 
@@ -105,59 +66,14 @@ public class singleplayer_ai extends GameActivity {
 
 
     //Responsible for displaying the turn indicator above respective player's profile
-    private void updateTurnDisplay(){
-        TextView opponentIndicator = findViewById(R.id.game_opponent_turnIndicator);
-        TextView selfIndicator = findViewById(R.id.game_self_turnIndicator);
-
-        int g = View.GONE;
-        int v = View.VISIBLE;
-
-
-        Log.i("Turn", "isWhiteTurn: "+isWhiteTurn+" , playingAsWhite:"+playingAsWhite+" , isMyTurn:"+isPlayerTurn);
-
-        opponentIndicator.setVisibility((isPlayerTurn) ? g : v);
-        selfIndicator.setVisibility((isPlayerTurn) ? v : g);
-
+    protected void updateTurnDisplay(){
+        super.updateTurnDisplay();
     }
 
 
     //Displays the pieces on the correct areas of the screen
-    private void displayBoard(){
-
-        //Initialise board
-        if (boardPieces.isEmpty()){
-            for (int i=0; i<32; i++){
-                boardPieces.put(i, new ImageView(this));
-                this.addContentView(boardPieces.get(i), new ViewGroup.LayoutParams(squareSize, squareSize));
-            }
-        }
-
-
-        //Places piece icons (32 total)
-        for (int i=0; i<32; i++){
-            int x = b.pieceList_Get(i).getX();
-            int y = b.pieceList_Get(i).getY();
-            boolean isWhite = b.pieceList_Get(i).isWhite();
-
-
-            //If piece has been taken or is null, hides icon and skips
-            if (boardPieces.get(i) == null) {continue;}
-            if (b.pieceList_Get(i).getX()==-1){boardPieces.get(i).setVisibility(View.GONE); continue;}
-
-            //Allocates appropriate image resource for the piece type in question
-            int resourceID = ChessImageResourceHandler.getPieceImage(b.pieceList_Get(i).getType(), isWhite);
-            boardPieces.get(i).setImageResource(resourceID);
-
-            //Sets appropriate image location on the board
-            boardPieces.get(i).setX(boardXY[0]+(squareSize*(x)));
-            boardPieces.get(i).setY(boardXY[1]+(squareSize*((playingAsWhite) ? 7-y : y)));
-            boardPieces.get(i).bringToFront();
-            boardPieces.get(i).setVisibility(View.VISIBLE);
-
-
-        }
-        //Brings past move highlights to front
-        for (ImageView pastMove : pastMoveHighlights) {pastMove.bringToFront();}
+    protected void displayBoard(){
+        super.displayBoard();
     }
 
 
@@ -248,12 +164,14 @@ public class singleplayer_ai extends GameActivity {
         updateTurnDisplay();
     }
 
-    public void MakeMove(Move m){
+    @Override
+    protected void MakeMove(Move m){
         MakeMove(true, m);
         isWhiteTurn = !isWhiteTurn;
     }
 
-    public void MakeMove(boolean selfOriginating, Move m){
+    @Override
+    protected void MakeMove(boolean selfOriginating, Move m){
 
 
         int x1 = m.start.x; int y1 = m.start.y;
@@ -302,7 +220,7 @@ public class singleplayer_ai extends GameActivity {
             boolean isWhite = Objects.equals(splitPiece[0], "W");
 
             //Gets appropriate image resource for taken piece
-            int resourceID = ChessImageResourceHandler.getPieceImage(ChessType.valueOf(splitPiece[1]), isWhite);
+            int resourceID = ResourceHandler.getPieceImage(ChessType.valueOf(splitPiece[1]), isWhite);
 
             //Creates 'x' images and adds them to the display, where 'x' is number of taken pieces of that type
             for (int i=0; i<e.getValue(); i++){
@@ -318,117 +236,23 @@ public class singleplayer_ai extends GameActivity {
 
 
     @SuppressLint("MissingPermission")
-    public void updateInfo(){
-
-        playingAsWhite = Boolean.parseBoolean(selfInfo[2]);
-        Log.i("Updating info", "Changed playingAsWhite to: " + playingAsWhite);
+    protected void updateInfo(){
+        super.updateInfo();
 
         isPlayerTurn = playingAsWhite;
         Log.i("Updating info", "Status: "+ isPlayerTurn);
-
-        int bPawn = R.drawable.piece_bpawn;
-        int wPawn = R.drawable.piece_wpawn;
-
-        selfImage.setImageResource((playingAsWhite) ? wPawn : bPawn);
-        opponentImage.setImageResource((!playingAsWhite) ? wPawn : bPawn);
-        ((TextView) findViewById(R.id.game_OpponentName)).setText("Opponent - AI");
-        ((TextView) findViewById(R.id.game_SelfName)).setText("You - "+selfInfo[0]);
-
-        displayBoard();
-        updateTurnDisplay();
     }
 
 
-    //Handles promotion of pieces
-    private void showPromotionDialogue(Move m) {
-        //Creates new dialogue and gives it the appropriate layout
-        Dialog dialog = new Dialog(this);
-        dialog.setContentView(R.layout.dialogue_promotion);
 
-        //Gets respective ImageButtons
-        ImageButton btnPromoteQueen = dialog.findViewById(R.id.promote_btn_queen);
-        ImageButton btnPromoteKnight = dialog.findViewById(R.id.promote_btn_knight);
-        ImageButton btnPromoteRook = dialog.findViewById(R.id.promote_btn_rook);
-        ImageButton btnPromoteBishop = dialog.findViewById(R.id.promote_btn_bishop);
-
-        //Sets appropriate images depending on which colour player is promoting
-        btnPromoteQueen.setImageResource(ChessImageResourceHandler.getPieceImage(ChessType.QUEEN, playingAsWhite));
-        btnPromoteKnight.setImageResource(ChessImageResourceHandler.getPieceImage(ChessType.KNIGHT, playingAsWhite));
-        btnPromoteRook.setImageResource(ChessImageResourceHandler.getPieceImage(ChessType.ROOK, playingAsWhite));
-        btnPromoteBishop.setImageResource(ChessImageResourceHandler.getPieceImage(ChessType.BISHOP, playingAsWhite));
-
-
-        btnPromoteQueen.setOnClickListener(v -> {
-            //Call promotion method
-            Log.i("Dialogue Testing", "Attempting to promote to queen");
-            m.moveType = 3;
-            MakeMove(m);
-            dialog.dismiss();
-        });
-
-
-        btnPromoteKnight.setOnClickListener(v -> {
-            //Call promotion method
-            Log.i("Dialogue Testing", "Attempting to promote to knight");
-            m.moveType = 4;
-            MakeMove(m);
-            dialog.dismiss();
-        });
-
-
-        btnPromoteRook.setOnClickListener(v -> {
-            //Call promotion method
-            Log.i("Dialogue Testing", "Attempting to promote to rook");
-            m.moveType = 5;
-            MakeMove(m);
-            dialog.dismiss();
-        });
-
-
-        btnPromoteBishop.setOnClickListener(v -> {
-            //Call promotion method
-            Log.i("Dialogue Testing", "Attempting to promote to bishop");
-            m.moveType = 6;
-            MakeMove(m);
-            dialog.dismiss();
-        });
-
-
-        dialog.setOnCancelListener(dialog1 -> Log.i("Dialogue Testing", "Cancelled"));
-
-        dialog.show();
-    }
 
 
     //Displays victory / loss message upon checkmate
     private void showEndDialogue(boolean whiteWon) {
-        //Creates new dialogue and gives it the appropriate layout
-        Dialog dialog = new Dialog(this);
-        dialog.setContentView(R.layout.dialogue_end);
-        Objects.requireNonNull(dialog.getWindow()).setBackgroundDrawableResource(R.color.transparent);
+        String msg1 = ((whiteWon) ? "White" : "Black")+" won!";
+        String msg2 = (whiteWon==playingAsWhite) ? "Congratulations!" :"Better luck next time!";
 
-
-        //Gets and sets message labels
-        TextView msg1 = dialog.findViewById(R.id.endDialogue_message1);
-        TextView msg2 = dialog.findViewById(R.id.endDialogue_message2);
-
-        msg1.setText(((whiteWon) ? "White" : "Black")+" won!");
-        if (whiteWon==playingAsWhite) {
-            msg2.setText("Congratulations!");
-        } else {
-            msg2.setText("Better luck next time!");
-        }
-
-
-        //Sets button and cancel listeners to exit activity
-        Button btnExit = dialog.findViewById(R.id.endDialogue_exit);
-        btnExit.setOnClickListener(dialogX -> {
-            opponentThread.interrupt(); finish();});
-        dialog.setOnCancelListener(dialogX -> {
-            opponentThread.interrupt(); finish();});
-
-
-        dialog.show();
+        super.showEndDialogue("Game Over", msg1, msg2);
     }
 
 

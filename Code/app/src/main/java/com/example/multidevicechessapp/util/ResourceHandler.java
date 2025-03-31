@@ -5,7 +5,7 @@ import androidx.annotation.DrawableRes;
 import com.example.multidevicechessapp.R;
 import com.example.multidevicechessapp.engine.ChessType;
 
-public class ChessImageResourceHandler {
+public class ResourceHandler {
 
     public static @DrawableRes int getPieceImage(ChessType type, boolean isWhite) {
         int resID;
