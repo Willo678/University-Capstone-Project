@@ -9,6 +9,7 @@ import android.media.MediaPlayer;
 import android.os.Bundle;
 import android.util.Log;
 import android.util.TypedValue;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
@@ -29,9 +30,11 @@ import com.example.multidevicechessapp.btApplication;
 import com.example.multidevicechessapp.engine.Board;
 import com.example.multidevicechessapp.engine.ChessType;
 import com.example.multidevicechessapp.engine.Move;
+import com.example.multidevicechessapp.engine.MoveGenerator;
 import com.example.multidevicechessapp.engine.Point;
 import com.example.multidevicechessapp.game.multiplayer.multiplayer_game;
 import com.example.multidevicechessapp.game.singleplayer.singleplayer_ai;
+import com.example.multidevicechessapp.game.singleplayer.singleplayer_passandplay;
 import com.example.multidevicechessapp.util.ResourceHandler;
 
 import java.util.ArrayList;
@@ -177,6 +180,23 @@ public abstract class GameActivity extends BaseActivity {
     }
 
 
+    //Overrides default touch event handling, detects if touch was within bounds of board
+    //If so, calculates which square of the board the input was on
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+
+        if (boardSize!=0 && squareSize!=0 && event.getAction()==MotionEvent.ACTION_DOWN){
+            if (event.getY()<boardXY[1] || event.getY()>(boardXY[1]+boardSize)){return super.onTouchEvent(event);}
+            int xSquare = (int) (event.getX()-boardXY[0])/squareSize;
+            int ySquare = (int) (event.getY()-boardXY[1])/squareSize;
+
+            inputEvent(xSquare, ySquare);
+        }
+
+        return super.onTouchEvent(event);
+    }
+
+
     protected void updateInfo() {
 
         if (this instanceof multiplayer_game) {
@@ -264,6 +284,109 @@ public abstract class GameActivity extends BaseActivity {
         //Brings past move highlights to front
         for (ImageView pastMove : pastMoveHighlights) {pastMove.bringToFront();}
     }
+
+
+    protected void displayMoves() {
+
+        //If arraylist of ImageViews is empty, initialises 32 new image views
+        if (boardMoves.isEmpty()){
+            for (int i=0; i<32; i++){
+                boardMoves.add(new ImageView(this));
+                this.addContentView(boardMoves.get(i), new ViewGroup.LayoutParams(squareSize, squareSize));
+                boardMoves.get(i).setImageResource(R.drawable.possiblemove_0);
+            }
+        }
+
+        //Hides each image view, just to be safe
+        for (ImageView v : boardMoves){
+            v.setVisibility(View.GONE);
+        }
+
+        //Checks player is not selecting themselves, then places ImageViews at correct locations and makes them visible
+        if (!selectingSelf) {
+            for (int i=0; i<possibleMoves.size(); i++){
+                Move m = possibleMoves.get(i);
+                boardMoves.get(i).setX(boardXY[0] + (squareSize * (m.end.x)));
+                boardMoves.get(i).setY(boardXY[1] + (squareSize * ((playingAsWhite) ? 7-m.end.y : m.end.y)));
+                boardMoves.get(i).setVisibility(View.VISIBLE);
+            }
+        }
+
+    }
+
+
+    protected void inputEvent(int xSquare, int ySquare) {
+        int x = xSquare;
+        int y;
+        if (this instanceof singleplayer_passandplay) {
+            y = 7-ySquare;
+        } else {y = (playingAsWhite) ? 7 - ySquare : ySquare;}
+
+        Point p = b.mailbox_Get(x, y);
+        boolean isSelfSelection = true;
+
+        updateTurnDisplay();
+
+
+        if (this instanceof singleplayer_passandplay) {
+            if (p == null || p.holding == null || p.holding.isWhite() != isWhiteTurn) {isSelfSelection=false;}
+        } else {
+            if (p == null || p.holding == null || p.holding.isWhite() != playingAsWhite) {isSelfSelection=false;}
+        }
+
+
+        if (isSelfSelection == selectingSelf || (start.holding!=null && p.holding!=null && start.holding.getType()==ChessType.KING && p.holding.getType()==ChessType.ROOK)) {
+
+            boardSelectionHighlight.setX(boardXY[0] + (squareSize * (xSquare)));
+            boardSelectionHighlight.setY(boardXY[1] + (squareSize * (ySquare)));
+            boardSelectionHighlight.setVisibility(View.VISIBLE);
+
+            if (selectingSelf) {
+                start = p;
+                possibleMoves = MoveGenerator.getPossibleLegalMoves(b, x, y);
+                if (!possibleMoves.isEmpty()) {
+                    selectingSelf = false;
+                }
+            } else {
+                int moveIndex = possibleMoves.indexOf(new Move(start, p));
+
+                if (moveIndex!=-1){
+
+                    Move move = possibleMoves.get(moveIndex);
+                    if (move.moveType>=3 && move.moveType<=6) {showPromotionDialogue(move);}
+                    else {MakeMove(move);}
+
+
+                }
+                selectingSelf = true;
+            }
+        } else {
+            boardSelectionHighlight.setVisibility(View.GONE);
+            selectingSelf = true;
+            possibleMoves = new ArrayList<>();
+        }
+
+
+        displayMoves();
+        displayBoard();
+        updateTurnDisplay();
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
