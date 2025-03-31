@@ -111,6 +111,8 @@ public abstract class GameActivity extends BaseActivity {
         TypedValue val = new TypedValue(); getTheme().resolveAttribute(com.google.android.material.R.attr.colorSecondary, val, true);
         boardColor = val.data;
 
+        getTheme().resolveAttribute(com.google.android.material.R.attr.colorAccent, val, true);
+        pastMoveHighlightColour = val.data;
 
         app = (btApplication) getApplication();
         b.init_Board();
@@ -161,13 +163,13 @@ public abstract class GameActivity extends BaseActivity {
             squareSize = (boardSize / 8);
 
             boardSelectionHighlight.setLayoutParams(new ViewGroup.LayoutParams(squareSize, squareSize));
-            boardSelectionHighlight.setVisibility(View.GONE);
+            boardSelectionHighlight.setVisibility(View.INVISIBLE);
 
             for (ImageView pastMove : pastMoveHighlights) {
                 pastMove.setImageResource(R.drawable.board_selection4);
                 pastMove.setColorFilter(new LightingColorFilter(1, pastMoveHighlightColour));
                 pastMove.setLayoutParams(new ViewGroup.LayoutParams(squareSize, squareSize));
-                pastMove.setVisibility(View.GONE);
+                pastMove.setVisibility(View.INVISIBLE);
             }
 
             updateInfo();
@@ -288,6 +290,7 @@ public abstract class GameActivity extends BaseActivity {
         }
         //Brings past move highlights to front
         for (ImageView pastMove : pastMoveHighlights) {pastMove.bringToFront();}
+        boardSelectionHighlight.bringToFront();
     }
 
 
@@ -321,15 +324,15 @@ public abstract class GameActivity extends BaseActivity {
 
 
     protected void inputEvent(int xSquare, int ySquare) {
-        int y;
-        if (this instanceof singleplayer_passandplay) {
-            y = 7-ySquare;
-        } else {y = (playingAsWhite) ? 7 - ySquare : ySquare;}
+        int y = (playingAsWhite || (this instanceof singleplayer_passandplay)) ? 7 - ySquare : ySquare;
 
         Point p = b.mailbox_Get(xSquare, y);
         boolean isSelfSelection = true;
 
         updateTurnDisplay();
+
+        Log.i("Selection Highlight", "X: "+boardXY[0] + (squareSize * (xSquare)));
+        Log.i("Selection Highlight", "Y: "+boardXY[1] + (squareSize * (ySquare)));
 
 
         if (this instanceof singleplayer_passandplay) {
