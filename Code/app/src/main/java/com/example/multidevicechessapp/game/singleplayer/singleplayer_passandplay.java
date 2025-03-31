@@ -4,25 +4,12 @@ import android.annotation.SuppressLint;
 import android.os.Bundle;
 import android.view.MotionEvent;
 import android.view.View;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
 
-import com.example.multidevicechessapp.R;
-import com.example.multidevicechessapp.engine.ChessType;
 import com.example.multidevicechessapp.engine.Move;
 import com.example.multidevicechessapp.engine.MoveGenerator;
 import com.example.multidevicechessapp.game.GameActivity;
-import com.example.multidevicechessapp.util.ResourceHandler;
-
-import java.util.Map;
-import java.util.Objects;
 
 public class singleplayer_passandplay extends GameActivity {
-
-
-
-
-
 
 
     @SuppressLint("MissingInflatedId")
@@ -31,7 +18,6 @@ public class singleplayer_passandplay extends GameActivity {
         super.onCreate(savedInstanceState);
         playingAsWhite = true;
     }
-
 
 
     @Override
@@ -47,6 +33,7 @@ public class singleplayer_passandplay extends GameActivity {
         return super.onTouchEvent(event);
     }
 
+
     //Responsible for displaying the turn indicator above respective player's profile
     protected void updateTurnDisplay(){
         super.updateTurnDisplay();
@@ -57,7 +44,6 @@ public class singleplayer_passandplay extends GameActivity {
     protected void displayBoard(){
         super.displayBoard();
     }
-
 
 
     //Displays a 'dot' overlay above available moves upon move selection
@@ -110,33 +96,8 @@ public class singleplayer_passandplay extends GameActivity {
 
 
     //Responsible for displaying a list of taken pieces by each user's profile
-    private void updateTakenDisplay(){
-
-        LinearLayout whiteTakenPieces = findViewById(R.id.game_selfInfoTakenPieces);
-        LinearLayout blackTakenPieces = findViewById(R.id.game_opponentInfoTakenPieces);
-
-        //Removes, then re-adds all views
-        whiteTakenPieces.removeAllViews();
-        blackTakenPieces.removeAllViews();
-
-        //Iterates through map of taken pieces and amounts,
-        for (Map.Entry<String, Integer> e : takenPieces.entrySet()){
-            String[] splitPiece = e.getKey().split(" ");
-            boolean isWhite = Objects.equals(splitPiece[0], "W");
-
-            //Gets appropriate image resource for taken piece
-            int resourceID = ResourceHandler.getPieceImage(ChessType.valueOf(splitPiece[1]), isWhite);
-
-            //Creates 'x' images and adds them to the display, where 'x' is number of taken pieces of that type
-            for (int i=0; i<e.getValue(); i++){
-                ImageView takenPiece = new ImageView(this);
-                takenPiece.setImageResource(resourceID);
-                takenPiece.setAdjustViewBounds(true);
-                if (isWhite==isWhiteTurn){
-                    blackTakenPieces.addView(takenPiece);
-                } else {whiteTakenPieces.addView(takenPiece);}
-            }
-        }
+    protected void updateTakenDisplay(){
+        super.updateTakenDisplay();
     }
 
 

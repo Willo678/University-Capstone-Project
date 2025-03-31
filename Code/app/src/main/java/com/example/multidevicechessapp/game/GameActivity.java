@@ -15,6 +15,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
@@ -374,6 +375,37 @@ public abstract class GameActivity extends BaseActivity {
 
 
 
+    protected void updateTakenDisplay() {
+        LinearLayout selfTakenPieces = findViewById(R.id.game_selfInfoTakenPieces);
+        LinearLayout opponentTakenPieces = findViewById(R.id.game_opponentInfoTakenPieces);
+
+        //Removes, then re-adds all views
+        selfTakenPieces.removeAllViews();
+        opponentTakenPieces.removeAllViews();
+
+        //Iterates through map of taken pieces and amounts,
+        for (Map.Entry<String, Integer> e : takenPieces.entrySet()){
+            String[] splitPiece = e.getKey().split(" ");
+            boolean isWhite = Objects.equals(splitPiece[0], "W");
+
+            //Gets appropriate image resource for taken piece
+            int resourceID = ResourceHandler.getPieceImage(ChessType.valueOf(splitPiece[1]), isWhite);
+
+            //Creates 'x' images and adds them to the display, where 'x' is number of taken pieces of that type
+            for (int i=0; i<e.getValue(); i++){
+                ImageView takenPiece = new ImageView(this);
+                takenPiece.setImageResource(resourceID);
+                takenPiece.setAdjustViewBounds(true);
+                if (isWhite==playingAsWhite){
+                    opponentTakenPieces.addView(takenPiece);
+                } else {selfTakenPieces.addView(takenPiece);}
+            }
+        }
+    }
+
+
+    protected abstract void MakeMove(Move m);
+    protected abstract void MakeMove(boolean selfOriginating, Move m);
 
 
 
@@ -478,8 +510,5 @@ public abstract class GameActivity extends BaseActivity {
         dialog.show();
     }
 
-
-    protected abstract void MakeMove(Move m);
-    protected abstract void MakeMove(boolean selfOriginating, Move m);
 
 }
