@@ -1,10 +1,13 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
+
     <PreferenceCategory app:title="@string/displayName_header">
 
         <EditTextPreference
             app:key="displayName"
+            app:singleLineTitle="true"
+            app:summary="%s"
             app:title="@string/displayName_title"
             app:useSimpleSummaryProvider="true" />
 
@@ -17,7 +20,10 @@
             android:entryValues="@array/colour_values"
             android:key="chosenColour"
             android:title="@string/playingAs_title"
-            app:isPreferenceVisible="true" />
+            app:isPreferenceVisible="true"
+            app:singleLineTitle="true"
+            app:summary="%s"
+            app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
     <PreferenceCategory android:title="@string/theme_header">
         <ListPreference
@@ -25,7 +31,10 @@
             android:entries="@array/theme_options"
             android:entryValues="@array/theme_values"
             android:key="theme"
-            android:title="@string/theme_title" />
+            android:title="@string/theme_title"
+            app:singleLineTitle="true"
+            app:summary="%s"
+            app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
 
 </PreferenceScreen>

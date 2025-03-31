@@ -16,17 +16,17 @@
 
     <!-- PlayingAs Preferences -->
     <string name="playingAs_header">Preferred Colour</string>
-    <string name="playingAs_title">Colour when hosting</string>
+    <string name="playingAs_title">Colour: </string>
 
 
     <!-- DisplayName Preferences -->
     <string name="displayName_header">Display Name</string>
-    <string name="displayName_title">Your Display Name</string>
+    <string name="displayName_title">Name: </string>
 
 
     <!-- App Theme Preferences -->
     <string name="theme_header">Select App Theme</string>
-    <string name="theme_title">App Theme</string>
+    <string name="theme_title">App Theme: </string>
 
     <string name="theme_name_default">Default</string>
     <string name="theme_name_dark">Eclipse</string>

@@ -1,4 +1,4 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <!-- Base application theme. -->
 
 
@@ -16,7 +16,7 @@
         <!-- Accents and Text -->
         <item name="android:colorAccent">#009688</item>
         <item name="android:textColorPrimary">#212121</item>
-        <item name="android:textColorSecondary">#E2E2E2</item>
+        <item name="android:textColorSecondary">#434343</item>
     </style>
 
 
@@ -34,7 +34,7 @@
         <!-- Accents and Text -->
         <item name="android:colorAccent">#878787</item>
         <item name="android:textColorPrimary">#FFFFFF</item>
-        <item name="android:textColorSecondary">#2F2F2F</item>
+        <item name="android:textColorSecondary">#D3D3D3</item>
     </style>
 
 
@@ -52,7 +52,7 @@
         <!-- Accents and Text -->
         <item name="android:colorAccent">#009688</item>
         <item name="android:textColorPrimary">#212121</item>
-        <item name="android:textColorSecondary">#E2E2E2</item>
+        <item name="android:textColorSecondary">#434343</item>
     </style>
 
 
@@ -70,7 +70,7 @@
         <!-- Accents and Text -->
         <item name="android:colorAccent">#9E9E9E</item>
         <item name="android:textColorPrimary">#212121</item>
-        <item name="android:textColorSecondary">#E2E2E2</item>
+        <item name="android:textColorSecondary">#434343</item>
     </style>
 
     <style name="Theme.MultiDeviceChessApp" parent="Base.Theme.MultiDeviceChessApp" />
