@@ -1,6 +1,6 @@
-import com.example.multidevicechessapp.chessEngine.ArtificialOpponent;
-import com.example.multidevicechessapp.chessEngine.Board;
-import com.example.multidevicechessapp.chessEngine.Evaluator;
+import com.example.multidevicechessapp.engine.ArtificialOpponent;
+import com.example.multidevicechessapp.engine.Board;
+import com.example.multidevicechessapp.engine.Evaluator;
 
 public class tmp {
     public static void main(String[] args) {

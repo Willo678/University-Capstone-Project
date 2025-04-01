@@ -1,4 +1,4 @@
-package com.example.multidevicechessapp.chessEngine;
+package com.example.multidevicechessapp.engine;
 
 
 import java.util.*;
@@ -18,8 +18,8 @@ public class Board {
 
 
     boolean expectedWhiteTurn;
-    int n_moves;
-    int n_half_moves;
+    public int n_moves;
+    public int n_half_moves;
 
     public Board(){
         expectedWhiteTurn = true;
