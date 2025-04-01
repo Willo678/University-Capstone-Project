@@ -3,10 +3,13 @@ package com.example.multidevicechessapp;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
+import android.util.Log;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.preference.PreferenceManager;
+
+import com.example.multidevicechessapp.util.ResourceHandler;
 
 import java.util.Map;
 
@@ -21,7 +24,7 @@ public class BaseActivity extends AppCompatActivity {
             h.postDelayed(new Runnable() {
                 @Override
                 public void run() {
-                    updateTheme();
+                    updateOptions();
                     runOnUiThread(BaseActivity.this::recreate);
                 }
             }, 200);
@@ -31,10 +34,10 @@ public class BaseActivity extends AppCompatActivity {
     };
 
 
-    private void updateTheme() {
-        Map<String, ?> preferences = PreferenceManager.getDefaultSharedPreferences(getBaseContext()).getAll();
+    private void updateOptions() {
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getBaseContext());
         int resourceID;
-        int option = ((preferences.containsKey("theme")) ? Integer.valueOf((String) preferences.get("theme")) : 0);
+        int option = Integer.parseInt(preferences.getString("theme", "0"));
         switch (option) {
             case 0:
                 resourceID = R.style.DefaultStyle;
@@ -55,12 +58,13 @@ public class BaseActivity extends AppCompatActivity {
 
         setTheme(resourceID);
 
+        ResourceHandler.drawBorders = !preferences.getString("border", "0").equals("0");
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        updateTheme();
+        updateOptions();
         
 
         PreferenceManager.getDefaultSharedPreferences(this).registerOnSharedPreferenceChangeListener(preferenceChangeListener);

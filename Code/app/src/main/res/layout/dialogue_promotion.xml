@@ -35,7 +35,7 @@
             app:layout_constraintEnd_toStartOf="@+id/promote_btn_knight"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/piece_wqueen" />
+            app:srcCompat="@drawable/piece_w_queen" />
 
         <ImageButton
             android:id="@+id/promote_btn_knight"
@@ -50,7 +50,7 @@
             app:layout_constraintEnd_toStartOf="@+id/promote_btn_rook"
             app:layout_constraintStart_toEndOf="@+id/promote_btn_queen"
             app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/piece_wknight" />
+            app:srcCompat="@drawable/piece_w_knight" />
 
         <ImageButton
             android:id="@+id/promote_btn_rook"
@@ -65,7 +65,7 @@
             app:layout_constraintEnd_toStartOf="@+id/promote_btn_bishop"
             app:layout_constraintStart_toEndOf="@+id/promote_btn_knight"
             app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/piece_wrook" />
+            app:srcCompat="@drawable/piece_w_rook" />
 
         <ImageButton
             android:id="@+id/promote_btn_bishop"
@@ -80,7 +80,7 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@+id/promote_btn_rook"
             app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/piece_wbishop" />
+            app:srcCompat="@drawable/piece_w_bishop" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

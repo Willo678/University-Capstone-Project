@@ -1,6 +1,7 @@
 package com.example.multidevicechessapp.settings;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.ImageButton;
 
@@ -26,15 +27,8 @@ public class SettingsActivity extends BaseActivity {
         if (actionBar != null) {
             actionBar.setDisplayHomeAsUpEnabled(true);
         }
-
         ImageButton backButton = findViewById(R.id.settings_exitButton);
-        backButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                SettingsActivity.this.finish();
-            }
-        });
-
+        backButton.setOnClickListener(v -> finish());
     }
 
 

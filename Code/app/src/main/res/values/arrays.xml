@@ -1,27 +1,37 @@
 <resources>
-    <!-- Reply Preference -->
+    <!-- Colour Preference -->
     <string-array name="colour_options">
         <item>White</item>
         <item>Black</item>
     </string-array>
-
     <string-array name="colour_values">
         <item>1</item>
         <item>0</item>
     </string-array>
 
+    <!-- Theme Preference -->
     <string-array name="theme_options">
         <item>@string/theme_name_default</item>
         <item>@string/theme_name_dark</item>
         <item>@string/theme_name_green</item>
         <item>@string/theme_name_gray</item>
     </string-array>
-
     <string-array name="theme_values">
         <item>0</item>
         <item>1</item>
         <item>2</item>
         <item>3</item>
+    </string-array>
+
+
+    <!-- Border Preference -->
+    <string-array name="border_options">
+        <item>No Border</item>
+        <item>Bordered</item>
+    </string-array>
+    <string-array name="border_values">
+        <item>0</item>
+        <item>1</item>
     </string-array>
 
 </resources>

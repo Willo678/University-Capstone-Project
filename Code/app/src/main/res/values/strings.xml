@@ -14,19 +14,17 @@
     <string name="title_activity_settings">SettingsActivity</string>
 
 
-    <!-- PlayingAs Preferences -->
-    <string name="playingAs_header">Preferred Colour</string>
-    <string name="playingAs_title">Colour: </string>
+    <!-- Game Preferences -->
+    <string name="options_game_header">Game Options</string>
+    <string name="options_playingAs">Preferred Colour: </string>
+    <string name="options_displayName">Display Name: </string>
 
 
-    <!-- DisplayName Preferences -->
-    <string name="displayName_header">Display Name</string>
-    <string name="displayName_title">Name: </string>
+    <!-- App Appearance Preferences -->
+    <string name="options_appearance_header">App Appearance</string>
+    <string name="options_theme">App Theme: </string>
+    <string name="options_border">Piece Borders: </string>
 
-
-    <!-- App Theme Preferences -->
-    <string name="theme_header">Select App Theme</string>
-    <string name="theme_title">App Theme: </string>
 
     <string name="theme_name_default">Default</string>
     <string name="theme_name_dark">Eclipse</string>

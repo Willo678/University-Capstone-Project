@@ -60,7 +60,7 @@
                         android:layout_marginEnd="3dp"
                         android:layout_marginBottom="3dp"
                         android:background="?colorOnSecondary"
-                        app:srcCompat="@drawable/piece_bpawn" />
+                        app:srcCompat="@drawable/profile_black" />
 
                     <TextView
                         android:id="@+id/game_opponent_turnIndicator"
@@ -208,7 +208,7 @@
                         android:layout_marginEnd="3dp"
                         android:layout_marginBottom="3dp"
                         android:background="?colorOnSecondary"
-                        app:srcCompat="@drawable/piece_wpawn" />
+                        app:srcCompat="@drawable/profile_white" />
 
                     <TextView
                         android:id="@+id/game_self_turnIndicator"

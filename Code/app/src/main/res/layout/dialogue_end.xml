@@ -45,7 +45,7 @@
                 app:layout_constraintEnd_toStartOf="@+id/endDialogue_titleText"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                app:srcCompat="@drawable/piece_bking" />
+                app:srcCompat="@drawable/piece_b_king" />
 
             <TextView
                 android:id="@+id/endDialogue_titleText"
@@ -70,7 +70,7 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@+id/endDialogue_titleText"
                 app:layout_constraintTop_toTopOf="parent"
-                app:srcCompat="@drawable/piece_wking" />
+                app:srcCompat="@drawable/piece_w_king" />
         </androidx.constraintlayout.widget.ConstraintLayout>
 
         <TextView
