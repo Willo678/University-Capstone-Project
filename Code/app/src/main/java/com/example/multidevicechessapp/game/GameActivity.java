@@ -536,10 +536,8 @@ public abstract class GameActivity extends BaseActivity {
 
         //Sets button and cancel listeners to exit activity
         Button btnExit = dialog.findViewById(R.id.endDialogue_exit);
-        btnExit.setOnClickListener(dialogX -> {
-            opponentThread.interrupt(); finish();});
-        dialog.setOnCancelListener(dialogX -> {
-            opponentThread.interrupt(); finish();});
+        btnExit.setOnClickListener(dialogX -> {finish();});
+        dialog.setOnCancelListener(dialogX -> {finish();});
 
 
         dialog.show();

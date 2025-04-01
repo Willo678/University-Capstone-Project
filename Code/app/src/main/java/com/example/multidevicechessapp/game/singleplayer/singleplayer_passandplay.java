@@ -99,4 +99,9 @@ public class singleplayer_passandplay extends GameActivity {
     }
 
 
+    @Override
+    protected void onDestroy() {
+        opponentThread.interrupt();
+        super.onDestroy();
+    }
 }

@@ -21,19 +21,8 @@ public class multiplayer_game extends GameActivity {
 
 
     BluetoothSocket socket;
-
-
-
     volatile int status = 2; //0=waiting for opponent, 1=waiting for user, 2=sending move
     volatile int[] move_broadcast = new int[]{};
-
-
-
-
-
-
-
-
 
 
 
@@ -148,6 +137,13 @@ public class multiplayer_game extends GameActivity {
         super.showEndDialogue("Game Over", msg1, msg2);
     }
 
+
+
+    @Override
+    protected void onDestroy() {
+        opponentThread.interrupt();
+        super.onDestroy();
+    }
 
 
     private class btThread implements Runnable{

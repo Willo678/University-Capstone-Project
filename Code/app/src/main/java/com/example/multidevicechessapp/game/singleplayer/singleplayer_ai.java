@@ -102,15 +102,19 @@ public class singleplayer_ai extends GameActivity {
     }
 
 
-
-
-
     //Displays victory / loss message upon checkmate
     private void showEndDialogue(boolean whiteWon) {
         String msg1 = ((whiteWon) ? "White" : "Black")+" won!";
         String msg2 = (whiteWon==playingAsWhite) ? "Congratulations!" :"Better luck next time!";
 
         super.showEndDialogue("Game Over", msg1, msg2);
+    }
+
+
+    @Override
+    protected void onDestroy() {
+        opponentThread.interrupt();
+        super.onDestroy();
     }
 
 
