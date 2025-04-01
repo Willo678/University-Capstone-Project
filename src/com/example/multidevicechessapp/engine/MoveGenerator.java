@@ -265,7 +265,7 @@ public class MoveGenerator {
         ArrayList<Move> legalMoves = new ArrayList<>();
 
         ArrayList<Move> possibleMoves = getPossibleMoves(b, x, y, false);
-        possibleMoves = possibleMoves.stream().filter(i->canMoveToSpace(b, i.end, i.start.holding.isWhite())!=null).collect(Collectors.toCollection(ArrayList::new));
+        possibleMoves = possibleMoves.stream().filter(i->(canMoveToSpace(b, i.end, i.start.holding.isWhite())!=null)||i.moveType==2).collect(Collectors.toCollection(ArrayList::new));
 
         for (Move m : possibleMoves){
             if (b.checkMoveLegal(m)){
