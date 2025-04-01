@@ -223,8 +223,8 @@ public abstract class GameActivity extends BaseActivity {
 
 
 
-        int bPawn = R.drawable.piece_bpawn;
-        int wPawn = R.drawable.piece_wpawn;
+        int bPawn = R.drawable.profile_white;
+        int wPawn = R.drawable.profile_black;
 
         selfImage.setImageResource((playingAsWhite) ? wPawn : bPawn);
         opponentImage.setImageResource((!playingAsWhite) ? wPawn : bPawn);
