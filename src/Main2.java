@@ -1,4 +1,4 @@
-import com.example.multidevicechessapp.chessEngine.*;
+import com.example.multidevicechessapp.engine.*;
 
 import java.util.ArrayList;
 import java.util.Scanner;
