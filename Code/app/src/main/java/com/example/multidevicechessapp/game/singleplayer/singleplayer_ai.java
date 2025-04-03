@@ -139,6 +139,7 @@ public class singleplayer_ai extends GameActivity {
                     isPlayerTurn = true;
                 }
             }
+            Log.i("AI Opponent", "Unable to find valid move");
         }
     }
 

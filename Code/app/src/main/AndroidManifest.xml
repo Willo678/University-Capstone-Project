@@ -8,7 +8,9 @@
     <uses-feature android:name="android.software.companion_device_setup" />
 
     <uses-permission android:name="android.permission.BLUETOOTH" />
-    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation"/>
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
@@ -28,20 +30,16 @@
         <activity
             android:name=".game.singleplayer.singleplayer_ai"
             android:exported="false" />
-
         <activity
             android:name=".game.singleplayer.singleplayer_passandplay"
             android:exported="false" />
-
         <activity
             android:name=".settings.SettingsActivity"
             android:exported="false"
             android:label="@string/title_activity_settings" />
-
         <activity
             android:name=".game.multiplayer.multiplayer_game"
             android:exported="false" />
-
         <activity
             android:name=".MainActivity"
             android:exported="true" >
@@ -51,7 +49,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
         <activity
             android:name=".game.multiplayer.btConnector.bluetoothConnectionPage"
             android:exported="true" >
@@ -61,7 +58,6 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
-
     </application>
 
 </manifest>
