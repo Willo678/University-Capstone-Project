@@ -1,9 +1,10 @@
 package com.example.multidevicechessapp.engine;
 
 
+import java.io.Serializable;
 import java.util.Objects;
 
-public class Piece {
+public class Piece implements Serializable {
 
     int ID = -1; //White = 0-15, black 16-31
 

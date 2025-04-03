@@ -1,6 +1,10 @@
 package com.example.multidevicechessapp.engine;
 
-public class Move {
+import androidx.annotation.NonNull;
+
+import java.io.Serializable;
+
+public class Move implements Serializable {
     public Point start;
     public Point end;
 
@@ -24,6 +28,7 @@ public class Move {
         return super.equals(obj);
     }
 
+    @NonNull
     @Override
     public String toString(){
         if (moveType==2) {return "Castling: "+end.toString();}
