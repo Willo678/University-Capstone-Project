@@ -18,7 +18,8 @@ public class singleplayer_passandplay extends GameActivity {
         playingAsWhite = true;
     }
 
-
+    @Override
+    protected void onFirstRun() {}
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
@@ -67,8 +68,6 @@ public class singleplayer_passandplay extends GameActivity {
 
         if (MoveGenerator.isCheckMated(b, true)) {showEndDialogue(false);}
         if (MoveGenerator.isCheckMated(b, false)) {showEndDialogue(true);}
-
-        isWhiteTurn = !isWhiteTurn;
     }
 
 

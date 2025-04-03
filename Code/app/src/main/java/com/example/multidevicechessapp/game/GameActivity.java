@@ -152,6 +152,7 @@ public abstract class GameActivity extends BaseActivity {
     }
 
 
+    protected abstract void onFirstRun();
 
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
@@ -176,6 +177,7 @@ public abstract class GameActivity extends BaseActivity {
             updateTurnDisplay();
             displayBoard();
 
+            onFirstRun();
             opponentThread.start();
 
             firstRun = false;
@@ -223,8 +225,8 @@ public abstract class GameActivity extends BaseActivity {
 
 
 
-        int bPawn = R.drawable.profile_white;
-        int wPawn = R.drawable.profile_black;
+        int bPawn = R.drawable.profile_black;
+        int wPawn = R.drawable.profile_white;
 
         selfImage.setImageResource((playingAsWhite) ? wPawn : bPawn);
         opponentImage.setImageResource((!playingAsWhite) ? wPawn : bPawn);
@@ -440,6 +442,8 @@ public abstract class GameActivity extends BaseActivity {
         if (b.n_half_moves>=50) {
             showEndDialogue("Game Draw", "Fifty moves have been played without capture or pawn movement", "The game has come to a draw");
         }
+
+        isWhiteTurn = !isWhiteTurn;
     }
 
 
@@ -539,6 +543,7 @@ public abstract class GameActivity extends BaseActivity {
         btnExit.setOnClickListener(dialogX -> finish());
         dialog.setOnCancelListener(dialogX -> finish());
 
+        opponentThread.interrupt();
 
         dialog.show();
     }

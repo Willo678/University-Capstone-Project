@@ -1,8 +1,11 @@
 package com.example.multidevicechessapp.engine;
 
+import androidx.annotation.NonNull;
+
+import java.io.Serializable;
 import java.util.Objects;
 
-public class Point {
+public class Point implements Serializable {
     public int x;
     public int y;
 
@@ -69,6 +72,7 @@ public class Point {
 
 
 
+    @NonNull
     @Override
     public String toString(){
         return "{"+(x+1)+","+(y+1)+"}";

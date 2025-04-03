@@ -29,6 +29,8 @@ public class singleplayer_ai extends GameActivity {
     }
 
 
+    @Override
+    protected void onFirstRun() {}
 
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {

@@ -8,38 +8,47 @@ import android.view.MotionEvent;
 
 import com.example.multidevicechessapp.engine.Move;
 import com.example.multidevicechessapp.engine.MoveGenerator;
-import com.example.multidevicechessapp.engine.Point;
 import com.example.multidevicechessapp.game.GameActivity;
 
-import java.io.PrintWriter;
-import java.util.ArrayList;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.util.Arrays;
 import java.util.Objects;
-import java.util.Scanner;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedDeque;
 
 public class multiplayer_game extends GameActivity {
 
+    private static class TransmissionPair {
+        public String left;
+        public Object right;
+        public TransmissionPair(String l, Object r) {
+            left = l; right = r;
+        }
+    }
 
     BluetoothSocket socket;
-    volatile int status = 2; //0=waiting for opponent, 1=waiting for user, 2=sending move
-    volatile int[] move_broadcast = new int[]{};
-
+    volatile Queue<TransmissionPair> outgoing = new ConcurrentLinkedDeque<>();
 
 
     @SuppressLint("MissingInflatedId")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        socket = app.getBtConnection();
-        opponentThread = new Thread(new btThread());
+
     }
 
 
+    @Override
+    protected void onFirstRun() {
+        socket = app.getBtConnection();
+        opponentThread = new Thread(new btThread());
+        outgoing.add(new TransmissionPair("INFO", selfInfo));
+    }
 
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-
     }
 
 
@@ -73,7 +82,7 @@ public class multiplayer_game extends GameActivity {
 
     //Handles input events within the board area of the screen
     protected void inputEvent(int xSquare, int ySquare){
-        if (status!=1){return;}
+        if (playingAsWhite!=isWhiteTurn){return;}
 
         super.inputEvent(xSquare, ySquare);
     }
@@ -81,23 +90,13 @@ public class multiplayer_game extends GameActivity {
     @Override
     protected void MakeMove(Move m){
         MakeMove(true, m);
-        isWhiteTurn = !isWhiteTurn;
     }
 
     @Override
     protected void MakeMove(boolean selfOriginating, Move m){
-        int x1 = m.start.x; int y1 = m.start.y;
-        int x2 = m.end.x; int y2 = m.end.y;
 
         if (selfOriginating){
-            move_broadcast = new int[] {
-                    x1, y1,
-                    x2, y2,
-                    m.moveType
-            };
-            status = 2;
-        } else {
-            status = 1;
+            outgoing.add(new TransmissionPair("MAKEMOVE", m));
         }
 
         super.MakeMove(selfOriginating, m);
@@ -116,9 +115,6 @@ public class multiplayer_game extends GameActivity {
     @SuppressLint("MissingPermission")
     protected void updateInfo(){
         super.updateInfo();
-
-        status = playingAsWhite ? 1 : 0;
-        Log.i("Updating info", "Status: "+status);
     }
 
 
@@ -146,82 +142,96 @@ public class multiplayer_game extends GameActivity {
     }
 
 
-    private class btThread implements Runnable{
+    private class btThread implements Runnable {
 
-        public btThread(){}
+        Thread in;
+        Thread out;
 
-
+        @Override
         public void run() {
+            in = new Thread(new inThread());
+            out = new Thread(new outThread());
 
-            try (Scanner reader = new Scanner(socket.getInputStream());
-                 PrintWriter writer = new PrintWriter(socket.getOutputStream(), true))
-            {
-                try {
-                    for (String s : selfInfo){
-                        writer.println(s);
-                    }
+            in.start(); out.start();
 
-                    ArrayList<String> tmpInfo = new ArrayList<>();
-                    for (String ignored : selfInfo) {
-                        tmpInfo.add(reader.nextLine());
-                    }
-
-                    Log.i("Info", "SelfInfo: "+ Arrays.toString(selfInfo));
-                    Log.i("Info", "OppInfo: "+tmpInfo);
-
-
-                    runOnUiThread(() -> {
-                        opponentInfo = tmpInfo.toArray(new String[0]);
-                        updateInfo();
-                        updateTurnDisplay();
-                        displayBoard();
-                    });
-
-
-                    while (!Thread.currentThread().isInterrupted()){
-                        try {
-                            if (status == 2 && move_broadcast.length==5) {
-                                String outLine = "MAKEMOVE "
-                                        + move_broadcast[0] + ","
-                                        + move_broadcast[1] + ","
-                                        + move_broadcast[2] + ","
-                                        + move_broadcast[3] + ","
-                                        + move_broadcast[4];
-                                writer.println(outLine);
-                                runOnUiThread(()->move_broadcast=new int[]{});
-                                status = 0;
-                                Log.i("Sending", outLine);
-                            }
-                            if (status == 0) {
-                                String line = reader.nextLine();
-                                Log.i("Recieving", line);
-                                String[] splitLine = line.split(" ");
-
-                                if (Objects.equals(splitLine[0], "MAKEMOVE")) {
-                                    status = 1;
-                                    int[] coords = Arrays.stream(splitLine[1].split(",")).mapToInt(Integer::parseInt).toArray();
-
-                                    runOnUiThread(() -> MakeMove(false, new Move(new Point(coords[0], coords[1]), new Point(coords[2], coords[3]), coords[4])));
-
-                                }
-                            }
-
-                        } catch (Exception ignored){}
-                    }
-                    Log.i("Bluetooth Thread", "Thread Interrupted");
-                } catch (Exception e) {
-                    Log.e("Bluetooth Thread", e.getMessage());
-                    writer.println("ERROR "+ e.getMessage());
+            while (true) {
+                if (Thread.currentThread().isInterrupted()) {
+                    in.interrupt();
+                    out.interrupt();
+                    break;
                 }
-            } catch (Exception e){
-                Log.e("Bluetooth Thread", e.toString());}
-            finally {
-                Log.i("Bluetooth Thread", "Thread ended");
-                Log.i("Bluetooth Thread", socket.toString());
             }
         }
+    }
 
+    private class outThread implements Runnable {
 
+        @Override
+        public void run() {
+            try (ObjectOutputStream writer = new ObjectOutputStream(socket.getOutputStream())){
+                while (!Thread.currentThread().isInterrupted()) {
+                    if (!outgoing.isEmpty()) {
+                        TransmissionPair out = outgoing.poll();
+                        Log.i("Outgoing Bluetooth Thread", "Broadcasting: "+ Objects.requireNonNull(out).left);
+
+                        writer.writeObject(out.left);
+
+                        if (out.right!=null) {
+                            Log.i("Outgoing Bluetooth Thread", "Writing Payload"+ out.right);
+                            writer.writeObject(out.right);
+                        }
+                    }
+                }
+                writer.writeObject("QUIT");
+                Log.i("Outgoing Bluetooth Thread", "Interrupted, shutting down");
+            } catch (Exception e){
+                Log.e("Outgoing Bluetooth Thread", e.toString());
+            }
+        }
+    }
+
+    private class inThread implements Runnable {
+
+        @Override
+        public void run() {
+            try (ObjectInputStream reader = new ObjectInputStream(socket.getInputStream())) {
+                while (!Thread.currentThread().isInterrupted()) {
+                    Log.i("TEST", "WAITING FOR MSG");
+                    String line = (String) reader.readObject();
+                    Log.i("Receiving", line);
+
+                    switch (line) {
+                        case "INFO":
+                            Log.i("TEST", "ON INFO CASE");
+                            String[] tmpInfo = (String[]) reader.readObject();
+                            Log.i("TEST", "Reading object");
+                            Log.i("Incoming Bluetooth Thread", "Received Opponent Info: "+ Arrays.toString(tmpInfo));
+
+                            runOnUiThread(() -> {
+                                opponentInfo = tmpInfo;
+                                updateInfo();
+                                updateTurnDisplay();
+                                displayBoard();
+                            });
+                            break;
+                        case "MAKEMOVE":
+                            Move received = (Move) reader.readObject();
+                            Log.i("Incoming Bluetooth Thread", "Received Move: "+ received);
+                            runOnUiThread(() -> MakeMove(false, received));
+                            break;
+                        case "QUIT":
+                            runOnUiThread(()->opponentThread.interrupt());
+                            runOnUiThread(()->showEndDialogue("Disconnect", "Your Opponent Disconnected!", "Ah well, you were probably going to win anyway ;)"));
+                            break;
+                        default:
+                            Log.w("Incoming Bluetooth Thread", "Unrecognised communication: '"+line+"'");
+                    }
+
+                } Log.i("Incoming Bluetooth Thread", "Interrupted, shutting down");
+            } catch (Exception e){
+                Log.e("Incoming Bluetooth Thread", e.toString());
+            }
+        }
     }
 
 
