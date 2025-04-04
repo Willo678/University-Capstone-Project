@@ -166,7 +166,7 @@ public class bluetoothConnectionPage extends BaseActivity {
         if (btMode == 1) {
             app.isHost = true;
             loadingDisplay.setVisibility(View.VISIBLE);
-            loadingText.setText("Hosting, waiting for client");
+            loadingText.setText(R.string.btConn_hosting);
             hostButton.setPressed(true);
             bt_Host();
             Log.i("Bluetooth Visibility", String.valueOf(btAdapter.isEnabled()));
@@ -174,7 +174,7 @@ public class bluetoothConnectionPage extends BaseActivity {
         } else if (btMode == 2) {
             app.isHost = false;
             loadingDisplay.setVisibility(View.VISIBLE);
-            loadingText.setText("Searching for a match");
+            loadingText.setText(R.string.btConn_searching);
             clientButton.setPressed(true);
             bt_Client();
         }
@@ -200,7 +200,7 @@ public class bluetoothConnectionPage extends BaseActivity {
     private void bt_Host(){
         try {
             thread.cancel();
-        } catch (Exception e){Log.i("Error closing thread", e.getMessage());}
+        } catch (Exception e){Log.e("Error closing thread", e.getMessage());}
         thread = new HostBluetoothThread(self);
         thread.start();
     }
@@ -244,7 +244,7 @@ public class bluetoothConnectionPage extends BaseActivity {
                 killallThreads();
                 try {
                     thread.cancel();
-                } catch (Exception e){Log.i("Error closing thread", e.getMessage());}
+                } catch (Exception e){Log.e("Error closing thread", e.getMessage());}
                 thread = new ConnectBluetoothThread(self, btD);
                 thread.start();
             }
@@ -261,7 +261,7 @@ public class bluetoothConnectionPage extends BaseActivity {
     private void killallThreads(){
         try {
             thread.cancel();
-        } catch (Exception e){Log.i("Error closing thread", e.getMessage());}
+        } catch (Exception e){Log.e("Error closing thread", e.getMessage());}
         thread = null;
     }
 
@@ -273,7 +273,7 @@ public class bluetoothConnectionPage extends BaseActivity {
         if (socket != null) {
             app.setBtConnection(socket);
             startActivity(new Intent(bluetoothConnectionPage.this, multiplayer_game.class));
-        } else {Log.e("btConnectionPage - Success", "btDevice was null");}
+        } else {Log.i("btConnectionPage - Success", "btDevice was null");}
     }
 
     private void missingBTPermissions(String messageTitle, String message) {

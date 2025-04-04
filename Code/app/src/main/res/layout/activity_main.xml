@@ -15,7 +15,7 @@
         android:layout_height="wrap_content"
         android:clickable="false"
         android:gravity="center"
-        android:text="@string/app_title"
+        android:text="@string/home_app_title"
         android:textAlignment="center"
         android:textSize="48sp"
         android:textStyle="bold"
@@ -91,7 +91,7 @@
             android:textColor="?android:textColorPrimary"
             android:background="@drawable/shape_circular"
             android:backgroundTint="?colorSecondaryVariant"
-            android:text="@string/singleplayer_button" />
+            android:text="@string/home_singleplayer_button" />
 
         <Button
             android:id="@+id/main_PassplayButton"
@@ -101,7 +101,7 @@
             android:layout_marginVertical="5dp"
             android:background="@drawable/shape_circular"
             android:backgroundTint="?colorSecondaryVariant"
-            android:text="@string/passNplay_button"
+            android:text="@string/home_passandplay_button"
             android:textColor="?android:textColorPrimary" />
 
         <Button
@@ -113,7 +113,7 @@
             android:textColor="?android:textColorPrimary"
             android:background="@drawable/shape_circular"
             android:backgroundTint="?colorSecondaryVariant"
-            android:text="@string/multiplayer_button" />
+            android:text="@string/home_multiplayer_button" />
 
     </LinearLayout>
 

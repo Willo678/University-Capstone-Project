@@ -36,7 +36,7 @@
         <activity
             android:name=".settings.SettingsActivity"
             android:exported="false"
-            android:label="@string/title_activity_settings" />
+            android:label="@string/settings_title" />
         <activity
             android:name=".game.multiplayer.multiplayer_game"
             android:exported="false" />

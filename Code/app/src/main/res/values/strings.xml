@@ -1,17 +1,37 @@
 <resources>
     <string name="app_name">multiDeviceChessApp</string>
-    <string name="app_title">Chess App</string>
-    <string name="singleplayer_button">Singleplayer</string>
-    <string name="passNplay_button">Pass N\' Play</string>
-    <string name="multiplayer_button">Multiplayer</string>
+
+    <string name="settings_title">SettingsActivity</string>
 
 
-    <string name="bt_Connect_Title">Connect over BlueTooth</string>
-    <string name="bt_hostButton">Host Match</string>
-    <string name="bt_joinButton">Join Match</string>
+    <!-- Main Activity -->
+    <string name="home_app_title">Chess App</string>
+    <string name="home_singleplayer_button">Singleplayer</string>
+    <string name="home_passandplay_button">Pass N\' Play</string>
+    <string name="home_multiplayer_button">Multiplayer</string>
 
-    <string name="chess_turnIndicator">My Turn</string>
-    <string name="title_activity_settings">SettingsActivity</string>
+
+    <!-- Bluetooth Connection Page -->
+    <string name="btConn_Title">Connect over BlueTooth</string>
+    <string name="btConn_hostButton">Host Match</string>
+    <string name="btConn_joinButton">Join Match</string>
+    <string name="btConn_loading">Loading…</string>
+    <string name="btConn_wait">Please Wait</string>
+    <string name="btConn_searching">Searching for a match</string>
+    <string name="btConn_hosting">Hosting, waiting for client</string>
+
+
+    <!-- Game Activity -->
+    <string name="game_opponent_name">Opponent</string>
+    <string name="game_self_name">You</string>
+    <string name="game_turnIndicator">My Turn</string>
+
+
+    <!-- End Dialogue -->
+    <string name="endDialogue_title">Game Over</string>
+    <string name="endDialogue_line1">[colour] won!</string>
+    <string name="endDialogue_line2">Good Job / Better Job Next Time</string>
+    <string name="endDialogue_exit">Exit</string>
 
 
     <!-- Game Preferences -->
@@ -25,7 +45,6 @@
     <string name="options_theme">App Theme: </string>
     <string name="options_border">Piece Borders: </string>
 
-
     <string name="theme_name_default">Default</string>
     <string name="theme_name_dark">Eclipse</string>
     <string name="theme_name_green">Emerald</string>
@@ -33,12 +52,10 @@
 
 
     <!-- Promotion Content Descriptions -->
-    <string name="promote_pawn_to_bishop">Promote Pawn to Bishop</string>
-    <string name="promote_pawn_to_knight">Promote Pawn to Knight</string>
-    <string name="promote_pawn_to_rook">Promote Pawn to Rook</string>
-    <string name="promote_pawn_to_queen">Promote Pawn to Queen</string>
+    <string name="promotionDialogue_to_bishop">Promote Pawn to Bishop</string>
+    <string name="promotionDialogue_to_knight">Promote Pawn to Knight</string>
+    <string name="promotionDialogue_to_rook">Promote Pawn to Rook</string>
+    <string name="promotionDialogue_to_queen">Promote Pawn to Queen</string>
 
-
-    <!-- Sync Preferences -->
 
 </resources>

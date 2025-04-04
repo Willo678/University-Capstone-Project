@@ -22,7 +22,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif"
-            android:text="@string/bt_Connect_Title"
+            android:text="@string/btConn_Title"
             android:textAlignment="center"
             android:textColor="?android:textColorPrimary"
             android:textSize="34sp"
@@ -54,7 +54,7 @@
             android:id="@+id/loadingText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Loading..."
+            android:text="@string/btConn_loading"
             android:textAlignment="center"
             android:textColor="?android:textColorPrimary"
             android:textSize="24sp"
@@ -76,7 +76,7 @@
             android:id="@+id/loadingText2"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Please Wait"
+            android:text="@string/btConn_wait"
             android:textAlignment="center"
             android:textColor="?android:textColorPrimary"
             android:textSize="24sp"
@@ -113,7 +113,7 @@
             android:background="@drawable/shape_rounded"
             android:backgroundTint="?colorSecondaryVariant"
             android:gravity="center|center_vertical"
-            android:text="@string/bt_hostButton" />
+            android:text="@string/btConn_hostButton" />
 
         <Button
             android:id="@+id/bt_joinButton"
@@ -124,7 +124,7 @@
             android:background="@drawable/shape_rounded"
             android:backgroundTint="?colorSecondaryVariant"
             android:gravity="center|center_vertical"
-            android:text="@string/bt_joinButton" />
+            android:text="@string/btConn_joinButton" />
 
 
     </LinearLayout>
