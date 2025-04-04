@@ -2,7 +2,6 @@ package com.example.multidevicechessapp.settings;
 
 import android.content.Context;
 import android.view.Gravity;
-import android.view.View;
 import android.widget.FrameLayout;
 import android.content.Intent;
 
