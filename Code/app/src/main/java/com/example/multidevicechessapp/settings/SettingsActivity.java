@@ -1,8 +1,6 @@
 package com.example.multidevicechessapp.settings;
 
 import android.os.Bundle;
-import android.util.Log;
-import android.view.View;
 import android.widget.ImageButton;
 
 import androidx.appcompat.app.ActionBar;

@@ -1,19 +1,12 @@
 package com.example.multidevicechessapp.settings;
 
-import android.app.Activity;
 import android.content.Context;
-import android.graphics.Point;
-import android.util.AttributeSet;
-import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
-import android.widget.ImageButton;
 import android.content.Intent;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.constraintlayout.widget.ConstraintLayout;
 
 import com.example.multidevicechessapp.R;
 
@@ -35,12 +28,7 @@ public class SettingsWheel extends androidx.appcompat.widget.AppCompatImageButto
         this.setLayoutParams(layoutParams);
 
 
-        this.setOnClickListener(new OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                context.startActivity(new Intent(context, com.example.multidevicechessapp.settings.SettingsActivity.class));
-            }
-        });
+        this.setOnClickListener(v -> context.startActivity(new Intent(context, SettingsActivity.class)));
 
 
     }
