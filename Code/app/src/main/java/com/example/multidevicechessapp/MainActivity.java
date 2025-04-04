@@ -8,7 +8,6 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.util.Log;
-import android.view.View;
 import android.widget.Button;
 
 import androidx.activity.EdgeToEdge;
@@ -25,10 +24,6 @@ import com.example.multidevicechessapp.game.singleplayer.singleplayer_passandpla
 
 public class MainActivity extends BaseActivity {
 
-    private Button singleplayerButton;
-    private Button passplayButton;
-    private Button multiplayerButton;
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -44,32 +39,19 @@ public class MainActivity extends BaseActivity {
         this.addContentView(settingsWheel, settingsWheel.getLayoutParams());
 
 
-        singleplayerButton = findViewById(R.id.main_SinglePlayerButton);
-        passplayButton = findViewById(R.id.main_PassplayButton);
-        multiplayerButton = findViewById(R.id.main_MultiplayerButton);
+        Button singleplayerButton = findViewById(R.id.main_SinglePlayerButton);
+        Button passplayButton = findViewById(R.id.main_PassplayButton);
+        Button multiplayerButton = findViewById(R.id.main_MultiplayerButton);
 
-        singleplayerButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(new Intent(MainActivity.this, singleplayer_ai.class));
-            }
-        });
+        singleplayerButton.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, singleplayer_ai.class)));
 
-        passplayButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(new Intent(MainActivity.this, singleplayer_passandplay.class));
-            }
-        });
+        passplayButton.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, singleplayer_passandplay.class)));
 
-        multiplayerButton.setOnClickListener(new View.OnClickListener(){
-            @Override
-            public void onClick(View v){
-                if (BluetoothEnabled()) {
-                    startActivity(new Intent(MainActivity.this, bluetoothConnectionPage.class));
-                } else {
-                    requestBluetoothPermissions();
-                }
+        multiplayerButton.setOnClickListener(v -> {
+            if (BluetoothEnabled()) {
+                startActivity(new Intent(MainActivity.this, bluetoothConnectionPage.class));
+            } else {
+                requestBluetoothPermissions();
             }
         });
     }
