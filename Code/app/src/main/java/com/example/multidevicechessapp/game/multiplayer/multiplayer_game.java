@@ -144,18 +144,17 @@ public class multiplayer_game extends GameActivity {
 
     private class btThread implements Runnable {
 
-        Thread in;
-        Thread out;
-
         @Override
         public void run() {
-            in = new Thread(new inThread());
-            out = new Thread(new outThread());
+            Thread in = new Thread(new inThread());
+            Thread out = new Thread(new outThread());
 
+            Log.i("Bluetooth Control Thread", "Starting communication threads");
             in.start(); out.start();
 
             while (true) {
                 if (Thread.currentThread().isInterrupted()) {
+                    Log.i("Bluetooth Control Thread", "Interrupted, shutting down communication threads");
                     in.interrupt();
                     out.interrupt();
                     break;
@@ -172,13 +171,14 @@ public class multiplayer_game extends GameActivity {
                 while (!Thread.currentThread().isInterrupted()) {
                     if (!outgoing.isEmpty()) {
                         TransmissionPair out = outgoing.poll();
-                        Log.i("Outgoing Bluetooth Thread", "Broadcasting: "+ Objects.requireNonNull(out).left);
-
+                        Log.i("Outgoing Bluetooth Thread", "Broadcasting Command: '"+ Objects.requireNonNull(out).left+"'");
                         writer.writeObject(out.left);
 
                         if (out.right!=null) {
-                            Log.i("Outgoing Bluetooth Thread", "Writing Payload"+ out.right);
+                            Log.i("Outgoing Bluetooth Thread", "Writing Payload: '"+ out.right+"'");
                             writer.writeObject(out.right);
+                        } else {
+                            Log.i("Outgoing Bluetooth Thread", "No Payload Attached");
                         }
                     }
                 }
@@ -196,16 +196,13 @@ public class multiplayer_game extends GameActivity {
         public void run() {
             try (ObjectInputStream reader = new ObjectInputStream(socket.getInputStream())) {
                 while (!Thread.currentThread().isInterrupted()) {
-                    Log.i("TEST", "WAITING FOR MSG");
                     String line = (String) reader.readObject();
-                    Log.i("Receiving", line);
+                    Log.i("Incoming Bluetooth Thread", "Command: '"+line+"'");
 
                     switch (line) {
                         case "INFO":
-                            Log.i("TEST", "ON INFO CASE");
                             String[] tmpInfo = (String[]) reader.readObject();
-                            Log.i("TEST", "Reading object");
-                            Log.i("Incoming Bluetooth Thread", "Received Opponent Info: "+ Arrays.toString(tmpInfo));
+                            Log.i("Incoming Bluetooth Thread", "Received Opponent Info: '"+ Arrays.toString(tmpInfo)+"'");
 
                             runOnUiThread(() -> {
                                 opponentInfo = tmpInfo;
@@ -214,15 +211,19 @@ public class multiplayer_game extends GameActivity {
                                 displayBoard();
                             });
                             break;
+
                         case "MAKEMOVE":
                             Move received = (Move) reader.readObject();
-                            Log.i("Incoming Bluetooth Thread", "Received Move: "+ received);
+                            Log.i("Incoming Bluetooth Thread", "Received Move: '"+ received+"'");
                             runOnUiThread(() -> MakeMove(false, received));
                             break;
+
                         case "QUIT":
+                            Log.i("Incoming Bluetooth Thread", "Received Quit Signal");
                             runOnUiThread(()->opponentThread.interrupt());
                             runOnUiThread(()->showEndDialogue("Disconnect", "Your Opponent Disconnected!", "Ah well, you were probably going to win anyway ;)"));
                             break;
+
                         default:
                             Log.w("Incoming Bluetooth Thread", "Unrecognised communication: '"+line+"'");
                     }
