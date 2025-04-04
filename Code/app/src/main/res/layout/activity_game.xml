@@ -60,6 +60,7 @@
                         android:layout_marginEnd="3dp"
                         android:layout_marginBottom="3dp"
                         android:background="?colorOnSecondary"
+                        android:contentDescription="@string/game_contentDesc_profile_opponent"
                         app:srcCompat="@drawable/profile_black" />
 
                     <TextView
@@ -70,7 +71,7 @@
                         android:layout_marginEnd="0dp"
                         android:background="@drawable/shape_rounded_bottomleft"
                         android:backgroundTint="?colorAccent"
-                        android:paddingLeft="4dp"
+                        android:paddingStart="4dp"
                         android:paddingBottom="2dp"
                         android:text="@string/game_turnIndicator"
                         android:textAlignment="textEnd"
@@ -147,6 +148,7 @@
             android:id="@+id/game_boardImage"
             android:layout_width="fill_parent"
             android:layout_height="0dp"
+            android:contentDescription="@string/game_contentDesc_boardImage"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintDimensionRatio="1:1"
             app:layout_constraintEnd_toEndOf="parent"
@@ -208,6 +210,7 @@
                         android:layout_marginEnd="3dp"
                         android:layout_marginBottom="3dp"
                         android:background="?colorOnSecondary"
+                        android:contentDescription="@string/game_contentDesc_profile_self"
                         app:srcCompat="@drawable/profile_white" />
 
                     <TextView
@@ -218,7 +221,7 @@
                         android:layout_marginEnd="0dp"
                         android:background="@drawable/shape_rounded_bottomleft"
                         android:backgroundTint="?colorAccent"
-                        android:paddingLeft="4dp"
+                        android:paddingStart="4dp"
                         android:paddingTop="1dp"
                         android:paddingBottom="2dp"
                         android:text="@string/game_turnIndicator"
@@ -286,6 +289,7 @@
         android:id="@+id/game_boardSelectionHighlight"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:contentDescription="@string/game_contentDesc_boardSelection"
         android:visibility="gone"
         app:srcCompat="@drawable/board_selection3"
         tools:ignore="MissingConstraints"
@@ -295,6 +299,7 @@
         android:id="@+id/game_pastMoveHighlight1"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:contentDescription="@string/game_contentDesc_pastMove1"
         android:visibility="gone"
         app:srcCompat="@drawable/board_selection3"
         tools:ignore="MissingConstraints"
@@ -304,6 +309,7 @@
         android:id="@+id/game_pastMoveHighlight2"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:contentDescription="@string/game_contentDesc_pastMove2"
         android:visibility="gone"
         app:srcCompat="@drawable/board_selection3"
         tools:ignore="MissingConstraints"

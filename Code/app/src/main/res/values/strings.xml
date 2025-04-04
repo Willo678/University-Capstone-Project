@@ -10,6 +10,8 @@
     <string name="home_passandplay_button">Pass N\' Play</string>
     <string name="home_multiplayer_button">Multiplayer</string>
 
+    <string name="home_contentDesc_logo">Logo</string>
+
 
     <!-- Bluetooth Connection Page -->
     <string name="btConn_Title">Connect over BlueTooth</string>
@@ -26,6 +28,13 @@
     <string name="game_self_name">You</string>
     <string name="game_turnIndicator">My Turn</string>
 
+    <string name="game_contentDesc_boardImage">The Chess Board</string>
+    <string name="game_contentDesc_boardSelection">Board Selection Highlight</string>
+    <string name="game_contentDesc_pastMove1">Past Move Highlight 1</string>
+    <string name="game_contentDesc_pastMove2">Past Move Highlight 2</string>
+    <string name="game_contentDesc_profile_self">Self Profile Picture</string>
+    <string name="game_contentDesc_profile_opponent">Opponent Profile Picture</string>
+
 
     <!-- End Dialogue -->
     <string name="endDialogue_title">Game Over</string>
@@ -33,29 +42,35 @@
     <string name="endDialogue_line2">Good Job / Better Job Next Time</string>
     <string name="endDialogue_exit">Exit</string>
 
-
-    <!-- Game Preferences -->
-    <string name="options_game_header">Game Options</string>
-    <string name="options_playingAs">Preferred Colour: </string>
-    <string name="options_displayName">Display Name: </string>
+    <string name="endDialogue_contentDesc_icon_left">Left End Icon</string>
+    <string name="endDialogue_contentDesc_icon_right">Right End Icon</string>
 
 
-    <!-- App Appearance Preferences -->
-    <string name="options_appearance_header">App Appearance</string>
-    <string name="options_theme">App Theme: </string>
-    <string name="options_border">Piece Borders: </string>
+    <!-- Settings -->
+    <string name="settings_contentDesc_exitButton">Exit Button</string>
 
-    <string name="theme_name_default">Default</string>
-    <string name="theme_name_dark">Eclipse</string>
-    <string name="theme_name_green">Emerald</string>
-    <string name="theme_name_gray">Charcoal</string>
+        <!-- Game Preferences -->
+        <string name="options_game_header">Game Options</string>
+        <string name="options_playingAs">Preferred Colour: </string>
+        <string name="options_displayName">Display Name: </string>
+
+        <!-- App Appearance Preferences -->
+        <string name="options_appearance_header">App Appearance</string>
+        <string name="options_theme">App Theme: </string>
+        <string name="options_border">Piece Borders: </string>
+
+        <string name="theme_name_default">Default</string>
+        <string name="theme_name_dark">Eclipse</string>
+        <string name="theme_name_green">Emerald</string>
+        <string name="theme_name_gray">Charcoal</string>
+
+        <!-- Promotion Content Descriptions -->
+        <string name="promotionDialogue_to_bishop">Promote Pawn to Bishop</string>
+        <string name="promotionDialogue_to_knight">Promote Pawn to Knight</string>
+        <string name="promotionDialogue_to_rook">Promote Pawn to Rook</string>
+        <string name="promotionDialogue_to_queen">Promote Pawn to Queen</string>
 
 
-    <!-- Promotion Content Descriptions -->
-    <string name="promotionDialogue_to_bishop">Promote Pawn to Bishop</string>
-    <string name="promotionDialogue_to_knight">Promote Pawn to Knight</string>
-    <string name="promotionDialogue_to_rook">Promote Pawn to Rook</string>
-    <string name="promotionDialogue_to_queen">Promote Pawn to Queen</string>
-
+    <!-- Newly added uncategorised strings -->
 
 </resources>

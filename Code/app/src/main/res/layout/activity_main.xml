@@ -58,6 +58,7 @@
             android:background="@drawable/shape_circular"
             android:backgroundTint="?colorSecondaryVariant"
             android:baselineAlignBottom="false"
+            android:contentDescription="@string/home_contentDesc_logo"
             android:padding="10dp"
             android:scaleType="fitCenter"
             android:src="@drawable/logo"
