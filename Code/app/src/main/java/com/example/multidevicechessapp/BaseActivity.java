@@ -3,34 +3,23 @@ package com.example.multidevicechessapp;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
-import android.util.Log;
 
-import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.preference.PreferenceManager;
 
 import com.example.multidevicechessapp.util.ResourceHandler;
 
-import java.util.Map;
-
 public class BaseActivity extends AppCompatActivity {
 
 
-    private final SharedPreferences.OnSharedPreferenceChangeListener preferenceChangeListener = new SharedPreferences.OnSharedPreferenceChangeListener() {
-        @Override
-        public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, @Nullable String key) {
-
-            Handler h = new Handler();
-            h.postDelayed(new Runnable() {
-                @Override
-                public void run() {
-                    updateOptions();
-                    runOnUiThread(BaseActivity.this::recreate);
-                }
-            }, 200);
+    private final SharedPreferences.OnSharedPreferenceChangeListener preferenceChangeListener = (sharedPreferences, key) -> {
+        Handler h = new Handler();
+        h.postDelayed(() -> {
+            updateOptions();
+            runOnUiThread(BaseActivity.this::recreate);
+        }, 200);
 
 
-        }
     };
 
 

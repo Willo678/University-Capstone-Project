@@ -1,7 +1,5 @@
 package com.example.multidevicechessapp.util;
 
-import android.util.Log;
-
 import androidx.annotation.DrawableRes;
 
 import com.example.multidevicechessapp.R;
