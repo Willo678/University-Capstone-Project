@@ -18,11 +18,9 @@ import android.content.IntentFilter;
 import android.content.IntentSender;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
-import android.os.ParcelUuid;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
@@ -129,10 +127,10 @@ public class bluetoothConnectionPage extends BaseActivity {
 
 
 
-        loadingDisplay = (ConstraintLayout) findViewById(R.id.connection_loadingDisplay);
-        loadingText = (TextView) findViewById(R.id.loadingText);
-        hostButton = (Button) findViewById(R.id.bt_hostButton);
-        clientButton = (Button) findViewById(R.id.bt_joinButton);
+        loadingDisplay = findViewById(R.id.connection_loadingDisplay);
+        loadingText = findViewById(R.id.loadingText);
+        hostButton = findViewById(R.id.bt_hostButton);
+        clientButton = findViewById(R.id.bt_joinButton);
 
 
         loadingDisplay.setVisibility(View.GONE);
@@ -209,19 +207,13 @@ public class bluetoothConnectionPage extends BaseActivity {
     private void bt_Client(){
         BluetoothDeviceFilter dv = new BluetoothDeviceFilter.Builder()
                 .setNamePattern(Pattern.compile("Chess Host"))
-                .addServiceUuid(new ParcelUuid(uuid), null)
                 .build();
         AssociationRequest pairingRequest = new AssociationRequest.Builder()
-                //.addDeviceFilter(dv)
+                .addDeviceFilter(dv)
                 .build();
 
         CompanionDeviceManager deviceManager = (CompanionDeviceManager) getSystemService(Context.COMPANION_DEVICE_SERVICE);
-        Executor executor = new Executor() {
-            @Override
-            public void execute(Runnable command) {
-                command.run();
-            }
-        };
+        Executor executor = Runnable::run;
         deviceManager.associate(pairingRequest, executor, new CompanionDeviceManager.Callback() {
             // Called when a device is found. Launch the IntentSender so the user can
             // select the device they want to pair with.
