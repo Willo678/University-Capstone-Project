@@ -4,6 +4,11 @@ import androidx.annotation.NonNull;
 
 import java.io.Serializable;
 
+/**
+ * A class representing a move within chess
+ * <br>
+ * Stores information corresponding to start and end coordinates, and type of move
+ */
 public class Move implements Serializable {
     /**
      * Start {@link Point} of the move
