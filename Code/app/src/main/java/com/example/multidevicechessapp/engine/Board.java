@@ -4,6 +4,17 @@ package com.example.multidevicechessapp.engine;
 import java.util.*;
 
 
+/**
+ * Represents the chessboard used within the Chess App
+ * <br>
+ * Handles operations such as:
+ * <ul>
+ *     <li>Making Moves</li>
+ *     <li>Checking for check</li>
+ *     <li>Exporting to FEN string</li>
+ *     <li>Importing from FEN string</li>
+ * </ul>
+ */
 public class Board {
 
     /**
