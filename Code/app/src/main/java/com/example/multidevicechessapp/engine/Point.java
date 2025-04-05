@@ -45,6 +45,7 @@ public class Point implements Serializable {
      */
     public Point(int x, int y, Piece holding){
         this.holding = holding;
+        this.holding.x = x; this.holding.y = y;
         this.x = x; this.y = y;
     }
 
