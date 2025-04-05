@@ -589,10 +589,9 @@ public class Board {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
         if (!(o instanceof Board)) return false;
         Board board = (Board) o;
-        return Objects.equals(pieceList, board.pieceList) && Objects.equals(mailbox, board.mailbox) && Objects.deepEquals(passant, board.passant);
+        return expectedWhiteTurn == board.expectedWhiteTurn && n_moves == board.n_moves && n_half_moves == board.n_half_moves && Objects.equals(mailbox, board.mailbox) && Objects.equals(passant, board.passant) && Objects.deepEquals(castlingTracker, board.castlingTracker);
     }
 
     @Override
