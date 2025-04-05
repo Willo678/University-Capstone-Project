@@ -9,11 +9,14 @@ import java.util.*;
  * <br>
  * Handles operations such as:
  * <ul>
- *     <li>Making Moves</li>
- *     <li>Checking for check</li>
- *     <li>Exporting to FEN string</li>
- *     <li>Importing from FEN string</li>
+ *     <li>{@link #makeMove Making Moves}</li>
+ *     <li>{@link #isChecked Checking for check}</li>
+ *     <li>{@link #toFEN() Exporting to FEN string}</li>
+ *     <li>{@link #Board(String)  Board Importing from FEN string}</li>
  * </ul>
+ * @see MoveGenerator
+ * @see Evaluator
+ * @see ArtificialOpponent
  */
 public class Board {
 
@@ -92,12 +95,12 @@ public class Board {
     }
 
     /**
-     * Copy constructor for {@link Board} class
+     * Copy constructor
      * <br>
      * Performs a deep copy of the provided Board instance
      * @param b {@link Board} to be copied
      */
-    public Board(Board b){ //Copy constructor
+    public Board(Board b){
         expectedWhiteTurn = b.expectedWhiteTurn;
         n_moves = b.n_moves;
         n_half_moves = b.n_half_moves;
@@ -225,7 +228,7 @@ public class Board {
         //Set passant tracker from 4th section
         if (!Objects.equals(split_FEN[3], "-")) {
             String[] coords = split_FEN[3].split(":");
-            passant = new Piece(Integer.parseInt(coords[0]), Integer.parseInt(coords[1]), ChessType.PASSANT);
+            passant = new Piece(-1, Integer.parseInt(coords[0]), Integer.parseInt(coords[1]), ChessType.PASSANT);
         } else {passant = null;}
 
         //Set half-turn tracker from 5th section

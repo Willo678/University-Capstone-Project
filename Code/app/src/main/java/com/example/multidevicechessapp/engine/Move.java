@@ -8,6 +8,8 @@ import java.io.Serializable;
  * A class representing a move within chess
  * <br>
  * Stores information corresponding to start and end coordinates, and type of move
+ * @see Board
+ * @see MoveGenerator
  */
 public class Move implements Serializable {
     /**
