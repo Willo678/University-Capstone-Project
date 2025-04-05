@@ -228,7 +228,7 @@ public class Board {
         //Set passant tracker from 4th section
         if (!Objects.equals(split_FEN[3], "-")) {
             String[] coords = split_FEN[3].split(":");
-            passant = new Piece(-1, Integer.parseInt(coords[0]), Integer.parseInt(coords[1]), ChessType.PASSANT);
+            passant = new Piece((expectedWhiteTurn) ? 32 : -1, Integer.parseInt(coords[0]), Integer.parseInt(coords[1]), ChessType.PASSANT);
         } else {passant = null;}
 
         //Set half-turn tracker from 5th section
