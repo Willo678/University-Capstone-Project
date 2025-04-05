@@ -5,23 +5,49 @@ import androidx.annotation.NonNull;
 import java.io.Serializable;
 
 public class Move implements Serializable {
+    /**
+     * Start {@link Point} of the move
+     */
     public Point start;
+    /**
+     * End {@link Point} of the move
+     */
     public Point end;
 
-    public int moveType; //0=normal, 1=passant, 2=castling, 3=Queen_Promotion, 4=Knight_Promotion, 5=Rook_Promotion, 6=Bishop_Promotion
+    /**
+     * Values correspond to moves of type:
+     *  0 = normal, 1 = passant, 2 = castling,
+     *  3-6 = Promotion (Queen, Knight, Rook, Bishop respectively)
+     */
+    public int moveType;
 
+    /**
+     * Constructs a new {@link Move} object of normal move type
+     * @param p1 Start {@link Point}
+     * @param p2 End {@link Point}
+     */
     public Move(Point p1, Point p2){
         start = p1;
         end = p2;
         moveType = 0;
     }
 
+    /**
+     * Constructs a new {@link Move} object of provided move type
+     * @param p1 Start {@link Point}
+     * @param p2 End {@link Point}
+     * @param type Move type, e.g. normal, passant, etc.
+     * @see #moveType
+     */
     public Move(Point p1, Point p2, int type){
         start = p1;
         end = p2;
         moveType = type;
     }
 
+    /**
+     * Overridden equals method, returns True if {@link #end} is the same
+     */
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof Move) {return (this.end.equals(((Move) obj).end));}
@@ -35,6 +61,10 @@ public class Move implements Serializable {
         return end.toString();
     }
 
+    /**
+     * Used for printing both start and end move
+     * @return String containing representation of both start and end move
+     */
     public String print(){
         return "["+start.toString()+"->"+end.toString()+"]";
     }
