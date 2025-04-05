@@ -65,6 +65,7 @@ public class Move implements Serializable {
     @Override
     public String toString(){
         if (moveType==2) {return "Castling: "+end.toString();}
+        if (moveType>=3 && moveType<=6) {return "Promoting: "+end.toString();}
         return end.toString();
     }
 
