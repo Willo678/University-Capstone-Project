@@ -1,6 +1,8 @@
 package com.example.multidevicechessapp.engine;
 
 
+import android.content.SharedPreferences;
+
 import java.util.*;
 
 
@@ -157,6 +159,12 @@ public class Board {
 
 
     //Getters and setters for mailbox
+    /**
+     * Gets the Point held at the given location on the chessboard
+     * @param x X-coordinate (ranges 0-7)
+     * @param y Y-coordinate (ranges 0-7)
+     * @return The {@link Piece} class corresponding to grid location
+     */
     public Point mailbox_Get(int x, int y){if (x<8 && x>=0 && y<8 && y>=0) {return mailbox.get(x + (8*y));} else{ return null;}}
     public void mailbox_Set(int x, int y, Point p){mailbox.set((x+(8*y)), p);}
     public void mailbox_SetPiece(int x, int y, Piece p){if (x<8 && x>=0 && y<8 && y>=0) {p.setXY(x, y); mailbox_Get(x, y).holding = p; }}
