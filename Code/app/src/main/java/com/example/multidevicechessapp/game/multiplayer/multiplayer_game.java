@@ -214,7 +214,7 @@ public class multiplayer_game extends GameActivity {
 
                         case "MAKEMOVE":
                             Move received = (Move) reader.readObject();
-                            Log.i("Incoming Bluetooth Thread", "Received Move: '"+ received+"'");
+                            Log.i("Incoming Bluetooth Thread", "Received Move: '"+ received.print()+"'");
                             runOnUiThread(() -> MakeMove(false, received));
                             break;
 
