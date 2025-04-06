@@ -16,7 +16,7 @@ public class ArtificialOpponent {
 
     private List<Pair<Move, Float>> rootsChildrenScores;
     private boolean playingAsWhite;
-    int maxDepth;
+    public int maxDepth;
 
     public ArtificialOpponent() {this.maxDepth=5;}
     public ArtificialOpponent(int maxDepth) {this.maxDepth = maxDepth;}

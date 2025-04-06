@@ -3,6 +3,9 @@ package com.example.multidevicechessapp;
 import com.example.multidevicechessapp.engine.*;
 
 import org.junit.Test;
+import static org.junit.Assert.*;
+
+import java.util.Objects;
 
 
 /**
@@ -12,11 +15,24 @@ import org.junit.Test;
  */
 public class EngineArtificialOpponentUnitTest {
 
+
+    /**
+     * Tests {@link ArtificialOpponent} to ensure generated move is not null
+     */
     @Test
-    public void test() {
+    public void startBoardStateTest() {
+        Board b = new Board();
+        b.init_Board();
+        String startFEN = b.toFEN();
 
+        ArtificialOpponent lowAI = new ArtificialOpponent(1);
+        Move m1 = lowAI.search(startFEN);
+
+        ArtificialOpponent highAI = new ArtificialOpponent(4);
+        Move m2 = highAI.search(startFEN);
+
+        assertNotNull(m1);
+        assertNotNull(m2);
     }
-
-
 
 }

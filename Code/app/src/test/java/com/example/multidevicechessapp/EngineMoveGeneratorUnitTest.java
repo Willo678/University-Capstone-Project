@@ -19,7 +19,7 @@ public class EngineMoveGeneratorUnitTest {
      * Tests {@link MoveGenerator#getAllPossibleLegalMoves}
      */
     @Test
-    public void getAllLegalMoves() {
+    public void getAllLegalMovesTest() {
         Board b;
         ArrayList<Move> moves;
 
@@ -44,7 +44,7 @@ public class EngineMoveGeneratorUnitTest {
      * Tests {@link MoveGenerator#getPossibleLegalMoves(Board, int, int)}
      */
     @Test
-    public void getPossibleLegalMoves() {
+    public void getPossibleLegalMovesTest() {
         Board b;
         ArrayList<Move> moves;
 
@@ -71,7 +71,7 @@ public class EngineMoveGeneratorUnitTest {
      * Tests {@link MoveGenerator#getPossibleMoves(Board, int, int, boolean)}
      */
     @Test
-    public void getPossibleMoves() {
+    public void getPossibleMovesTest() {
         Board b;
         ArrayList<Move> moves;
 
@@ -98,7 +98,7 @@ public class EngineMoveGeneratorUnitTest {
      * Tests {@link MoveGenerator#getAllLegalDefendingMoves(Board, boolean)}
      */
     @Test
-    public void getAllLegalDefendingMoves() {
+    public void getAllLegalDefendingMovesTest() {
         Board b;
         ArrayList<Move> moves;
 
