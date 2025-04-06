@@ -6,7 +6,8 @@ import java.util.stream.Collectors;
 public class Evaluator {
 
     public static double materialWeight = 1.5;
-    public static double mobileRiskWeight = 1;
+    public static double mobilityWeight = 0.3;
+    public static double riskWeight = 1.1;
     public static double defenceWeight = 0.4; //0.5;
     public static double kingWeight = 1.0;
     public static double rookWeight = 0.4;
@@ -44,7 +45,8 @@ public class Evaluator {
         float result;
         result = (float) (
                         (materialWeight * evaluateMaterial(b))
-                        + (mobileRiskWeight * evaluateRiskAndMobility(b))
+                        + (mobilityWeight * evaluateMobility(b))
+                        + (riskWeight * evaluateRisk(b))
                         + (defenceWeight * evaluateDefence(b))
                         + (kingWeight * evaluateKings(b))
                         + (rookWeight * evaluateRooks(b))
@@ -58,10 +60,11 @@ public class Evaluator {
 
     public static float EvaluateMove(String board, Move m) {return EvaluateMove(new Board(board), m);}
     public static float EvaluateMove(Board board, Move m) {
+        Board b = new Board(board);
         boolean isWhite = m.start.holding.isWhite();
-        float startScore = EvaluateBoard(board);
-        board.makeMove(m);
-        float endScore = EvaluateBoard(board);
+        float startScore = EvaluateBoard(b);
+        b.makeMove(m);
+        float endScore = EvaluateBoard(b);
         return (isWhite) ? endScore - startScore : startScore - endScore;
     }
 
@@ -78,7 +81,16 @@ public class Evaluator {
     }
 
 
-    private static int evaluateRiskAndMobility(Board b) {
+    private static int evaluateMobility(Board b) {
+
+        ArrayList<Move> wMoves = MoveGenerator.getAllPossibleLegalMoves(b, true);
+        ArrayList<Move> bMoves = MoveGenerator.getAllPossibleLegalMoves(b, false);
+
+
+        return wMoves.size()-bMoves.size();
+    }
+
+    private static int evaluateRisk(Board b) {
 
         ArrayList<Piece> wMoves = MoveGenerator.getAllLegalDefendingMoves(b, true).stream().map(x->x.end.holding).filter(Objects::nonNull).collect(Collectors.toCollection(ArrayList::new));
         ArrayList<Piece> bMoves = MoveGenerator.getAllLegalDefendingMoves(b, false).stream().map(x->x.end.holding).filter(Objects::nonNull).collect(Collectors.toCollection(ArrayList::new));
