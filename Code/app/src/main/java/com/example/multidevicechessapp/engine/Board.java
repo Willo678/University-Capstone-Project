@@ -483,7 +483,7 @@ public class Board {
     }
 
     /**
-     * Checks a given move is legal
+     * Checks a given move is legal; it does not leave the moving colour's king in check
      * <br>
      * Creates a copy of current board to test upon
      * @param m {@link Move} to be checked
