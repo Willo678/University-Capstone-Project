@@ -58,9 +58,10 @@ public class Evaluator {
 
     public static float EvaluateMove(String board, Move m) {return EvaluateMove(new Board(board), m);}
     public static float EvaluateMove(Board board, Move m) {
-        Board b = new Board(board);
-        b.makeMove(m);
-        return (m.start.holding.isWhite()) ? EvaluateBoard(b) - EvaluateBoard(board) : EvaluateBoard(board) - EvaluateBoard(b);
+        float startScore = EvaluateBoard(board);
+        board.makeMove(m);
+        float endScore = EvaluateBoard(board);
+        return (m.start.holding.isWhite()) ? endScore - startScore : startScore - endScore;
     }
 
 
