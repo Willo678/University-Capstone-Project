@@ -70,8 +70,8 @@ public class EngineBoardUnitTest {
     @Test
     public void isCheckedTest() {
         Board neitherChecked = new Board("rnbqkbnr/ppppppp1/8/7p/8/P7/1PPPPPPP/RNBQKBNR w kqKQ 7:5 0 1");
-        Board bChecked = new Board("rnbqkbnr/ppppppp1/8/7p/8/P7/1PPPPPPP/RNBQKBNR w kqKQ 7:5 0 1");
-        Board wChecked = new Board("rnbqkbnr/ppppppp1/8/7p/8/P7/1PPPPPPP/RNBQKBNR w kqKQ 7:5 0 1");
+        Board bChecked = new Board("rnbqkbnr/ppppp2p/5p2/6pQ/8/4P3/PPPP1PPP/RNB1KBNR b kqKQ - 2 1");
+        Board wChecked = new Board("rnb1kbnr/pppp1ppp/4p3/8/6Pq/5P2/PPPPP2P/RNBQKBNR w kqKQ - 2 1");
 
         assertFalse(neitherChecked.isChecked(true));
         assertFalse(neitherChecked.isChecked(false));
