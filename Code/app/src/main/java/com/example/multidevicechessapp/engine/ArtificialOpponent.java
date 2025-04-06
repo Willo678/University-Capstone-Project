@@ -47,6 +47,7 @@ public class ArtificialOpponent {
 
     private float minimax(int depth, boolean whiteTurn, String board, float alpha, float beta) {
 
+        boolean maximising = (whiteTurn==playingAsWhite);
         //If 'turn' is True, playing as White
 
         Board b = new Board(board);
@@ -57,7 +58,7 @@ public class ArtificialOpponent {
         //Gets all available points
         ArrayList<Move> movesAvailable = MoveGenerator.getAllPossibleLegalMoves(b, whiteTurn);
         //If no points available, or has reached max depth, returns the heuristic evaluation of the board
-        if (movesAvailable.isEmpty() || depth>maxDepth) return ( ((playingAsWhite) ? 1 : -1) *Evaluator.EvaluateBoard(b));
+        if (movesAvailable.isEmpty() || depth>maxDepth) return ( ((whiteTurn) ? 1 : -1) *Evaluator.EvaluateBoard(b));
 
         float score;
 
@@ -66,9 +67,9 @@ public class ArtificialOpponent {
 
             Board tmp = new Board(b);
 
-            if (!whiteTurn) { //If it is the AI's turn, maximises
+            if (maximising) { //If it is the AI's turn, maximises
                 tmp.makeMove(move); //Places a temporary move for the current point
-                score = minimax(depth + 1, true, tmp.toFEN(), alpha, beta); //Recurses with the new board state and player's turn
+                score = minimax(depth + 1, !whiteTurn, tmp.toFEN(), alpha, beta); //Recurses with the new board state and player's turn
                 if (depth == 0) {
                     rootsChildrenScores.add(new Pair<>(move, score));
                 }
@@ -76,13 +77,13 @@ public class ArtificialOpponent {
 
             } else { //Player's turn; minimises
                 tmp.makeMove(move); //Places a temporary move for the current point
-                score = minimax(depth + 1, false, tmp.toFEN(), alpha, beta); //Recurses with the new board state and AI's turn
+                score = minimax(depth + 1, !whiteTurn, tmp.toFEN(), alpha, beta); //Recurses with the new board state and AI's turn
                 if (score<beta) {beta= score;}
             }
             if (alpha >= beta){
                 break;} //This is the pruning
         }
-        return whiteTurn ? beta : alpha;
+        return (maximising) ? alpha : beta;
     }
 
 }
