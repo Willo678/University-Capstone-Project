@@ -111,8 +111,6 @@ public class MoveGenerator {
         Point p = b.mailbox_Get(x, y);
         if (p==null || p.holding == null) {return new ArrayList<>();}
         switch (p.holding.type) {
-            default:
-                return new ArrayList<>();
             case PAWN:
                 if (findDefence) {return getDefendingPawnMoves(b, p);}
                 else {return getLegalPawnMoves(b, p);}
@@ -126,6 +124,8 @@ public class MoveGenerator {
                 return getAllQueenMoves(b, p);
             case KING:
                 return getAllKingMoves(b, p);
+            default:
+                return new ArrayList<>();
         }
     }
 
@@ -423,6 +423,7 @@ public class MoveGenerator {
      * @param x X-Coordinate
      * @param y Y-Coordinate
      * @return {@link ArrayList} of all possible legal {@link Move}s for given coordinates
+     * @see #getPossibleMoves
      * @see Move
      * @see Board#checkMoveLegal 
      */

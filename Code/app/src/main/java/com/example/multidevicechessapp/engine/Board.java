@@ -405,12 +405,6 @@ public class Board {
          }
 
          switch (moveType){
-             default:
-                 if (end.holding!=null){pieceList_EmptySpace(end.holding.ID);}
-                 mailbox_SetPiece(x2, y2, start.holding);
-                 pieceList_SetXY(start.holding.ID, x2, y2);
-                 mailbox_EmptySpace(x1, y1);
-                 break;
              case 1:
                  if (end.holding!=null){pieceList_EmptySpace(end.holding.ID);}
                  mailbox_SetPiece(x2, y2, start.holding);
@@ -434,6 +428,12 @@ public class Board {
                  mailbox_SetPiece(x2b, y2, end.holding);
                  pieceList_SetXY(end.holding.ID, x2b, y2);
                  mailbox_EmptySpace(x2, y2);
+                 break;
+             default:
+                 if (end.holding!=null){pieceList_EmptySpace(end.holding.ID);}
+                 mailbox_SetPiece(x2, y2, start.holding);
+                 pieceList_SetXY(start.holding.ID, x2, y2);
+                 mailbox_EmptySpace(x1, y1);
                  break;
          }
 
