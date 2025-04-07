@@ -3,7 +3,7 @@ import com.example.multidevicechessapp.engine.*;
 import java.util.ArrayList;
 import java.util.Scanner;
 
-public class Main2 {
+public class PlayVsAI {
     public static void main(String[] args) {
         Board b = new Board();
         b.init_Board();

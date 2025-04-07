@@ -4,23 +4,76 @@ package com.example.multidevicechessapp.engine;
 import java.util.*;
 
 
+/**
+ * Represents the chessboard used within the Chess App
+ * <br>
+ * Handles operations such as:
+ * <ul>
+ *     <li>{@link #makeMove Making Moves}</li>
+ *     <li>{@link #isChecked Checking for check}</li>
+ *     <li>{@link #toFEN() Exporting to FEN string}</li>
+ *     <li>{@link #Board(String)  Board Importing from FEN string}</li>
+ * </ul>
+ * @see MoveGenerator
+ * @see Evaluator
+ * @see ArtificialOpponent
+ */
 public class Board {
 
-    public List<Piece> pieceList = new ArrayList<>(32); //List of each piece, with location and other info
+    /**
+     * Stores a 32-element list of each piece currently active on the board
+     * <br>
+     * Taken pieces are set to {@link null}
+     * <br>
+     * <b>Only to be accessed through methods within the class</b>
+     * @see #pieceList_Get
+     * @see #pieceList_Set
+     */
+    protected List<Piece> pieceList = new ArrayList<>(32); //List of each piece, with location and other info
 
-    //0-7 first row, 8-15 second row, etc.
-    public List<Point> mailbox = new ArrayList<>(Collections.nCopies(64, null)); //Array of board
 
-    public Piece passant = null; //Passant piece
+    /**
+     * Stores the chess board in list form; every eight elements corresponds to a different row:
+     * <br>
+     * <i>e.g. 0-7 first row, 8-15 second row, etc.</i>
+     * <br>
+     * <b>Only to be accessed through methods within the class</b>
+     * @see #mailbox_Get
+     * @see #mailbox_SetPiece
+     */
+    protected List<Point> mailbox = new ArrayList<>(Collections.nCopies(64, null)); //Array of board
+
+    /** Stores the passant piece if applicable*/
+    protected Piece passant = null;
 
 
-    public boolean[] castlingTracker = {true, true, true, true}; //Boolean array of available castling moves (kqKQ)
+    /** Boolean array corresponding to still available castling moves (kqKQ in FEN)*/
+    protected boolean[] castlingTracker = {true, true, true, true};
 
 
-    boolean expectedWhiteTurn;
+    /** Tracks expected move colour per move*/
+    public boolean expectedWhiteTurn;
+
+    /**
+     * Tracks number of moves over the course of a game
+     * <br>
+     * Only increments after each black move
+     */
     public int n_moves;
+    /**
+     * Tracks number of half-moves over the course of a game
+     * <br>
+     * Half moves are defined as moves where no piece is taken or pawn moved
+     */
     public int n_half_moves;
 
+    /**
+     * Default constructor for the {@link Board} class
+     * <br>
+     * Sets {@link #expectedWhiteTurn}, {@link #n_moves}, and {@link #n_half_moves} to default values
+     * <br>
+     * Initialises {@link #mailbox} with empty {@link Point} objects with correct X&Y coords and {@link #pieceList} with null values
+     */
     public Board(){
         expectedWhiteTurn = true;
         n_moves = 1;
@@ -36,7 +89,13 @@ public class Board {
         }
     }
 
-    public Board(Board b){ //Copy constructor
+    /**
+     * Copy constructor
+     * <br>
+     * Performs a deep copy of the provided Board instance
+     * @param b {@link Board} to be copied
+     */
+    public Board(Board b){
         expectedWhiteTurn = b.expectedWhiteTurn;
         n_moves = b.n_moves;
         n_half_moves = b.n_half_moves;
@@ -67,6 +126,25 @@ public class Board {
     }
 
 
+    /**
+     * Constructs a new {@link Board} instance based upon a provided FEN string
+     * <br>
+     * FEN strings can be split into six sections:
+     * <ul>
+     *     <li>Board Layout; black pieces lowercase, white pieces uppercase, each row separated by '/'</li>
+     *     <li>Current turn (white/black)</li>
+     *     <li>Castling tracker (kingside, queenside for each colour)</li>
+     *     <li>Passant tracker; placeholder location and target square</li>
+     *     <li>Half-move counter</li>
+     *     <li>Move counter, only incremented after black move</li>
+     * </ul>
+     * <br>
+     * <i>
+     * e.g.
+     * {@code "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w kqKQ - 0 0"}
+     * </i>
+     * @param FEN Specified FEN string
+     */
     public Board(String FEN) {
         //Split FEN string into sections
         String[] split_FEN = FEN.split(" ");
@@ -145,7 +223,7 @@ public class Board {
         //Set passant tracker from 4th section
         if (!Objects.equals(split_FEN[3], "-")) {
             String[] coords = split_FEN[3].split(":");
-            passant = new Piece(Integer.parseInt(coords[0]), Integer.parseInt(coords[1]), ChessType.PASSANT);
+            passant = new Piece((expectedWhiteTurn) ? 32 : -1, Integer.parseInt(coords[0]), Integer.parseInt(coords[1]), ChessType.PASSANT);
         } else {passant = null;}
 
         //Set half-turn tracker from 5th section
@@ -157,22 +235,88 @@ public class Board {
 
 
     //Getters and setters for mailbox
+    /**
+     * Gets the Point held at the given location on the chessboard
+     * @param x X-coordinate (ranges 0-7)
+     * @param y Y-coordinate (ranges 0-7)
+     * @return The {@link Piece} class corresponding to grid location
+     */
     public Point mailbox_Get(int x, int y){if (x<8 && x>=0 && y<8 && y>=0) {return mailbox.get(x + (8*y));} else{ return null;}}
-    public void mailbox_Set(int x, int y, Point p){mailbox.set((x+(8*y)), p);}
+
+    /**
+     * Sets the specified location's value of the {@link #mailbox}
+     * <br>
+     * Automatically corrects the X&Y-coordinates of the 'p' parameter
+     * @param x Target X-coordinate of the mailbox
+     * @param y Target Y-coordinate of the mailbox
+     * @param p New {@link Piece value}
+     */
     public void mailbox_SetPiece(int x, int y, Piece p){if (x<8 && x>=0 && y<8 && y>=0) {p.setXY(x, y); mailbox_Get(x, y).holding = p; }}
+
+    /**
+     * Updates the {@link #mailbox} with the provided piece
+     * <br>
+     * Infers target X&Y-coordinates from internal values of the parameter
+     * @param p {@link Piece} used for updating the mailbox
+     */
     public void mailbox_SetPiece(Piece p){if (p!=null){mailbox_SetPiece(p.x, p.y, p);}}
-    public void mailbox_SetType(int x, int y, ChessType t){mailbox_Get(x,y).setType(t);}
+
+    /**
+     * Empties the {@link Point} at the given coordinates within the {@link #mailbox}
+     * @param x Target X-coordinate
+     * @param y Target Y-coordinate
+     */
     public void mailbox_EmptySpace(int x, int y){mailbox_Get(x,y).holding = null;}
 
     //Getters and setters for piece list
+
+    /**
+     * Gets the {@link Piece} at the specified index of the {@link #pieceList}
+     * @param index Target index
+     * @return Stored {@link Piece}
+     */
     public Piece pieceList_Get(int index){return pieceList.get(index);}
+
+    /**
+     * Sets the {@link Piece} at the specified index of the {@link #pieceList}
+     * @param index Target index
+     * @param p New value
+     */
     public void pieceList_Set(int index, Piece p){pieceList.set(index, p);}
+
+    /**
+     * Sets the X&Y coordinate of the {@link Piece} at the specified index within the {@link #pieceList}
+     * @param index Target index
+     * @param x New X-coordinate
+     * @param y New Y-coordinate
+     */
     public void pieceList_SetXY(int index, int x, int y){pieceList.get(index).setXY(x, y);}
+
+    /**
+     * Sets the type of the {@link Piece} at the specified index within the {@link #pieceList}
+     * @param index Target index
+     * @param t New {@link ChessType}
+     */
     public void pieceList_SetType(int index, ChessType t){pieceList_Get(index).type = t;}
+
+    /**
+     * Empties the specified index within the {@link #pieceList}
+     * @param index Target index
+     */
     public void pieceList_EmptySpace(int index){if (index>=0 && index<pieceList.size()) {pieceList.get(index).setXY(-1,-1);}}
 
 
-
+    /**
+     * Makes a given move, handling cases relating to type of move (e.g. promotion, castling, etc.)
+     * <br>
+     * Affects {@link #castlingTracker Castling tracking}, {@link #n_moves move} and {@link #n_half_moves half-move} counting, {@link #passant}, {@link #pieceList} and {@link #mailbox}
+     * @param x1 Starting x-coordinate
+     * @param y1 Starting y-coordinate
+     * @param x2 Ending x-coordinate
+     * @param y2 Ending y-coordinate
+     * @param moveType Integer corresponding to selected {@link Move#moveType move type}
+     * @return String corresponding to the colour and type of the taken piece if applicable (e.g. WPAWN)
+     */
     public String makeMove(int x1, int y1, int x2, int y2, int moveType){
          Point start = mailbox_Get(x1, y1);
          Point end = mailbox_Get(x2, y2);
@@ -180,7 +324,7 @@ public class Board {
          String returnVal = "";
          if (end.holding!=null){
              returnVal+= (end.holding.isWhite()) ? "W " : "B ";
-             returnVal+=end.holding.type.toString();
+             returnVal+= end.holding.type.toString();
          }
 
          if (start==null || start.holding == null){
@@ -256,12 +400,6 @@ public class Board {
          }
 
          switch (moveType){
-             default:
-                 if (end.holding!=null){pieceList_EmptySpace(end.holding.ID);}
-                 mailbox_SetPiece(x2, y2, start.holding);
-                 pieceList_SetXY(start.holding.ID, x2, y2);
-                 mailbox_EmptySpace(x1, y1);
-                 break;
              case 1:
                  if (end.holding!=null){pieceList_EmptySpace(end.holding.ID);}
                  mailbox_SetPiece(x2, y2, start.holding);
@@ -285,6 +423,12 @@ public class Board {
                  mailbox_SetPiece(x2b, y2, end.holding);
                  pieceList_SetXY(end.holding.ID, x2b, y2);
                  mailbox_EmptySpace(x2, y2);
+                 break;
+             default:
+                 if (end.holding!=null){pieceList_EmptySpace(end.holding.ID);}
+                 mailbox_SetPiece(x2, y2, start.holding);
+                 pieceList_SetXY(start.holding.ID, x2, y2);
+                 mailbox_EmptySpace(x1, y1);
                  break;
          }
 
@@ -311,14 +455,35 @@ public class Board {
          return returnVal;
     }
 
-    public void makeMove(Point p1, Point p2, int moveType){
-        makeMove(p1.x, p1.y, p2.x, p2.y, moveType);
+    /**
+     * See other implementation of method for description
+     * @see #makeMove(int, int, int, int, int)
+     * @param p1 Start {@link Point}
+     * @param p2 End  {@link Point}
+     * @param moveType Integer corresponding to selected {@link Move#moveType move type}
+     * @return String corresponding to the colour and type of the taken piece if applicable (e.g. WPAWN)
+     */
+    public String makeMove(Point p1, Point p2, int moveType){
+        return makeMove(p1.x, p1.y, p2.x, p2.y, moveType);
     }
 
-    public void makeMove(Move m){
-        makeMove(m.start, m.end, m.moveType);
+    /**
+     * See other implementation of method for description
+     * @see #makeMove(int, int, int, int, int)
+     * @param m {@link Move} object representing the move to be made
+     * @return String corresponding to the colour and type of the taken piece if applicable (e.g. WPAWN)
+     */
+    public String makeMove(Move m){
+        return makeMove(m.start, m.end, m.moveType);
     }
 
+    /**
+     * Checks a given move is legal; it does not leave the moving colour's king in check
+     * <br>
+     * Creates a copy of current board to test upon
+     * @param m {@link Move} to be checked
+     * @return boolean corresponding to whether a move is legal
+     */
     public boolean checkMoveLegal(Move m){
         if (m.start==null || m.end==null || (m.end.holding!=null && m.end.holding.type==ChessType.KING)) {return false;}
         boolean isWhite = m.start.holding.isWhite();
@@ -327,13 +492,24 @@ public class Board {
         return !testBoard.isChecked(isWhite);
     }
 
+    /**
+     * Promotes piece at target location to specified type
+     * <br>
+     * Can be actually be used to modify the type of any piece
+     * @param p {@link Point} on the board holding the target piece
+     * @param t {@link ChessType Type} to promote to
+     */
     private void promotePawn(Point p, ChessType t){
         mailbox_Get(p.x, p.y).holding.type = t;
         pieceList_SetType(p.holding.ID, t);
     }
 
 
-
+    /**
+     * Checks whether a king of specified colour is currently checked
+     * @param isWhite Boolean indicating whether to check the white or black king
+     * @return Boolean indicating whether specified king is checked
+     */
     public boolean isChecked(boolean isWhite){
         Optional<Piece> k = pieceList.stream().filter(x->x!=null && x.type==ChessType.KING && x.isWhite()==isWhite).limit(1).findFirst();
         if (k.isEmpty()) {return true;}
@@ -429,7 +605,31 @@ public class Board {
     }
 
 
+    /**
+     * Initialises board to starting state:
+     * <table style="border: 1px solid; border-collapse: collapse;">
+     *   <tr>
+     *     <td>B Rook</td> <td>B Knight</td> <td>B Bishop</td> <td>B Queen</td> <td>B King</td> <td>B Bishop</td> <td>B Knight</td> <td>B Rook</td>
+     *   </tr>
+     *   <tr></tr><td>B Pawn</td> <td>B Pawn</td> <td>B Pawn</td> <td>B Pawn</td> <td>B Pawn</td> <td>B Pawn</td> <td>B Pawn</td> <td>B Pawn</td></tr>
+     *   <tr></tr>
+     *   <tr></tr>
+     *   <tr></tr>
+     *   <tr></tr>
+     *   <tr><tr></tr><td>W Pawn</td> <td>W Pawn</td> <td>W Pawn</td> <td>W Pawn</td> <td>W Pawn</td> <td>W Pawn</td> <td>W Pawn</td> <td>W Pawn</td></tr></tr>
+     *   <tr>
+     *     <td>W Rook</td> <td>W Knight</td> <td>W Bishop</td> <td>W Queen</td> <td>W King</td> <td>W Bishop</td> <td>W Knight</td> <td>W Rook</td>
+     *   </tr>
+     * </table>
+     */
     public void init_Board(){
+        n_moves = 0;
+        n_half_moves = 0;
+        expectedWhiteTurn = true;
+
+        passant = null;
+        castlingTracker = new boolean[]{true, true, true, true};
+
         //Clear board
         for (int y=0; y<8; y++){
             for (int x=0; x<8; x++){
@@ -470,6 +670,25 @@ public class Board {
     }
 
 
+    /**
+     * Converts the current state of the {@link Board} into a FEN string representation.
+     * <br>
+     * FEN strings can be split into six sections:
+     * <ul>
+     *     <li>Board Layout; black pieces lowercase, white pieces uppercase, each row separated by '/'</li>
+     *     <li>Current turn (white/black)</li>
+     *     <li>Castling tracker (kingside, queenside for each colour)</li>
+     *     <li>Passant tracker; placeholder location and target square</li>
+     *     <li>Half-move counter</li>
+     *     <li>Move counter, only incremented after black move</li>
+     * </ul>
+     * <br>
+     * <i>
+     * e.g.
+     * {@code "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w kqKQ - 0 0"}
+     * </i>
+     * @return String representing the current state of the board
+     */
     public String toFEN() {
         StringBuilder s = new StringBuilder();
 
@@ -554,6 +773,10 @@ public class Board {
     }
 
 
+    /**
+     * Converts current state of the board to a string for text-based display
+     * @return String for text-based display of board
+     */
     @Override
     public String toString(){
         StringBuilder out = new StringBuilder();
@@ -581,10 +804,9 @@ public class Board {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
         if (!(o instanceof Board)) return false;
         Board board = (Board) o;
-        return Objects.equals(pieceList, board.pieceList) && Objects.equals(mailbox, board.mailbox) && Objects.deepEquals(passant, board.passant);
+        return expectedWhiteTurn == board.expectedWhiteTurn && n_moves == board.n_moves && n_half_moves == board.n_half_moves && Objects.equals(mailbox, board.mailbox) && Objects.equals(passant, board.passant) && Objects.deepEquals(castlingTracker, board.castlingTracker);
     }
 
     @Override

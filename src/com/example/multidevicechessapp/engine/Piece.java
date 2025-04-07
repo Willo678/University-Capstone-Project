@@ -4,15 +4,45 @@ package com.example.multidevicechessapp.engine;
 import java.io.Serializable;
 import java.util.Objects;
 
+/**
+ * Represents a piece within a chessboard
+ * <br>
+ * Contains fields such as '{@link #ID}', '{@link #x}', '{@link #y}', and '{@link #type}' along with corresponding helper methods
+ * @see Board
+ * @see Point
+ */
 public class Piece implements Serializable {
 
-    int ID = -1; //White = 0-15, black 16-31
+    /**
+     * ID of piece: the range 0-15 correspond to white pieces; 16-31 correspond to black pieces
+     * <br>
+     * -1 corresponds to passant
+     */
+    int ID = -1;
 
+    /** {@link ChessType Type} of piece*/
     ChessType type;
 
+    /**
+     * X-coordinate of piece
+     * <br>
+     * Must be within range 0-7
+     */
     protected int x;
+    /**
+     * Y-coordinate of piece
+     * <br>
+     * Must be within range 0-7
+     */
     protected int y;
 
+    /**
+     * Constructs a new {@link Piece} object according to provided parameters
+     * @param ID Integer corresponding to {@link #ID} of Piece
+     * @param x Integer corresponding to {@link #x X-coordinate} of Piece
+     * @param y Integer corresponding to {@link #y Y-coordinate} of Piece
+     * @param type {@link ChessType Type} of piece
+     */
     public Piece(int ID, int x, int y, ChessType type) {
         this.ID = ID;
 
@@ -22,23 +52,14 @@ public class Piece implements Serializable {
         this.type = type;
     }
 
-    public Piece(int ID, int x, int y, int type){
-        this.ID = ID;
 
-        this.x = x; this.y = y;
-
-        switch (type){
-            default: break;
-            case 0: this.type = ChessType.PAWN; break;
-            case 1: this.type = ChessType.ROOK; break;
-            case 2: this.type = ChessType.KNIGHT; break;
-            case 3: this.type = ChessType.BISHOP; break;
-            case 4: this.type = ChessType.QUEEN; break;
-            case 5: this.type = ChessType.KING; break;
-        }
-    }
-
-    public Piece(Piece p) { //Copy constructor
+    /**
+     * Copy constructor
+     * <br>
+     * Performs a deep copy of the provided Piece instance
+     * @param p {@link Piece} to be copied
+     */
+    public Piece(Piece p) {
         this.ID = p.ID;
 
         this.x = p.x;
@@ -47,18 +68,22 @@ public class Piece implements Serializable {
         this.type = p.type;
     }
 
-    public Piece(int x, int y, ChessType type) {
-        this.x = x; this.y = y;
 
-        this.type = type;
-    }
-
-
+    /**
+     * Helper method for determining whether current piece is White
+     * <br>
+     * Checks to see if {@link #ID} less than 16
+     * @return Boolean
+     */
     public boolean isWhite(){
         return (ID<16);
     }
 
 
+    /**
+     * Helper method for displaying pieces when using text-based display
+     * @return String containing name and coordinates
+     */
     public String print(){
         return type.name() + " {"+(x+1)+","+(y+1)+"}";
     }
@@ -71,6 +96,11 @@ public class Piece implements Serializable {
     }
 
 
+    /**
+     * Sets the X&Y coordinates of the {@link Piece}
+     * @param x X-coordinate
+     * @param y Y-coordinate
+     */
     public void setXY(int x, int y){this.x=x; this.y=y;}
 
     public int getX(){return x;}
