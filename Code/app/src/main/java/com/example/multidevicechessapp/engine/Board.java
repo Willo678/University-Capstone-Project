@@ -676,7 +676,7 @@ public class Board {
 
 
     /**
-     * Converts the current state of the board into a FEN string representation.
+     * Converts the current state of the {@link Board} into a FEN string representation.
      * <br>
      * FEN strings can be split into six sections:
      * <ul>
