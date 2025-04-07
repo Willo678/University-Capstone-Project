@@ -18,6 +18,8 @@ public class Evaluator {
     public static double defenceWeight = 0.4; //0.5;
     /** How the score returned from {@link #evaluateKings} is weighed in final calculation*/
     public static double kingWeight = 1.0;
+    /** How the score returned from {@link #evaluateQueens(Board)} is weighed in final calculation*/
+    public static double queenWeight = 1.0;
     /** How the score returned from {@link #evaluateRooks} is weighed in final calculation*/
     public static double rookWeight = 0.4;
     /** How the score returned from {@link #evaluateKnights} is weighed in final calculation*/
@@ -28,8 +30,7 @@ public class Evaluator {
     public static double pawnWeight = 0.2;
 
 
-
-
+    /** Stores a mapping of {@link ChessType} to values, reflecting how 'valuable' each type of piece is*/
     public static Map<ChessType, Integer> pieceScores = Map.of(ChessType.PAWN, 1,
                                                 ChessType.PASSANT, 1,
                                                 ChessType.BISHOP, 3,
@@ -39,21 +40,48 @@ public class Evaluator {
                                                 ChessType.KING, 100);
 
 
-
-
-
-
+    /** Stores each point known to be defended by White*/
     private static ArrayList<Point> wDefending = new ArrayList<>();
+    
+    /** Stores each point known to be defended by Black*/
     private static ArrayList<Point> bDefending = new ArrayList<>();
 
 
+    /**
+     * Evaluates the state of game from a FEN string
+     * <br>
+     * Result is in White's favour if positive, black's if negative
+     *
+     * @param fen String containing FEN representation of the {@link Board}
+     * @return Float - evaluated score of the board
+     * @see #EvaluateBoard
+     */
     public static float EvaluateFEN(String fen) {
         return EvaluateBoard(new Board(fen));
     }
 
+    /**
+     * Evaluates the state of game from a {@link Board} object
+     * <br>
+     * Calls each respective method for different aspects of evaluation, weighs them, and sums the result
+     * <br>
+     * Result is in White's favour if positive, black's if negative
+     *
+     * @param b {@link Board} to be evaluated
+     * @return {@link Float} - evaluated score of the board
+     * @see #evaluateMaterial
+     * @see #evaluateMobility
+     * @see #evaluateRisk
+     * @see #evaluateDefence
+     * @see #evaluateKings
+     * @see #evaluateQueens
+     * @see #evaluateRooks
+     * @see #evaluateKnights
+     * @see #evaluateBishops
+     * @see #evaluatePawns
+     */
     public static float EvaluateBoard(Board b) {
 
-        //int result = evaluateMaterial(b);
         float result;
         result = (float) (
                         (materialWeight * evaluateMaterial(b))
@@ -61,6 +89,7 @@ public class Evaluator {
                         + (riskWeight * evaluateRisk(b))
                         + (defenceWeight * evaluateDefence(b))
                         + (kingWeight * evaluateKings(b))
+                        + (queenWeight * evaluateQueens(b))
                         + (rookWeight * evaluateRooks(b))
                         + (knightWeight * evaluateKnights(b))
                         + (bishopWeight * evaluateBishops(b))
@@ -70,7 +99,26 @@ public class Evaluator {
         return result;
     }
 
+    /**
+     * Evaluates benefit a given {@link Move} brings
+     * <br>
+     * Result is positive irrespective of for which colour the move is made
+     * @param board FEN string of {@link Board} to be used in evaluation
+     * @param m {@link Move} to be evaluated
+     * @return Positive {@link Float} representing the degree of improvement this move brings
+     * @see #EvaluateMove(Board, Move)
+     * @see #EvaluateMove
+     */
     public static float EvaluateMove(String board, Move m) {return EvaluateMove(new Board(board), m);}
+    /**
+     * Evaluates benefit a given {@link Move} brings, by comparing the evaluation of the {@link Board} before and after a move
+     * <br>
+     * Result is positive irrespective of for which colour the move is made
+     * @param board {@link Board} to be used in evaluation
+     * @param m {@link Move} to be evaluated
+     * @return Positive {@link Float} representing the degree of improvement this move brings
+     * @see #EvaluateBoard
+     */
     public static float EvaluateMove(Board board, Move m) {
         Board b = new Board(board);
         boolean isWhite = m.start.holding.isWhite();
@@ -81,7 +129,13 @@ public class Evaluator {
     }
 
 
-
+    /**
+     * Evaluates the state of a Board in terms of material
+     * @param b {@link Board} to be evaluated
+     * @return {@link Float} result (positive if white advantage, negative if black advantage)
+     * @see #materialWeight
+     * @see #pieceScores
+     */
     private static int evaluateMaterial(Board b) {
         int score = 0;
         for (Piece p : b.pieceList) {
@@ -93,17 +147,28 @@ public class Evaluator {
     }
 
 
+    /**
+     * Evaluates the state of a Board in terms of mobility
+     * @param b {@link Board} to be evaluated
+     * @return {@link Float} result (positive if white advantage, negative if black advantage)
+     * @see #mobilityWeight
+     * @see #pieceScores
+     */
     private static int evaluateMobility(Board b) {
-
         ArrayList<Move> wMoves = MoveGenerator.getAllPossibleLegalMoves(b, true);
         ArrayList<Move> bMoves = MoveGenerator.getAllPossibleLegalMoves(b, false);
-
 
         return wMoves.size()-bMoves.size();
     }
 
+    /**
+     * Evaluates the state of a Board in terms of risk
+     * @param b {@link Board} to be evaluated
+     * @return {@link Float} result (positive if white advantage, negative if black advantage)
+     * @see #riskWeight
+     * @see #pieceScores
+     */
     private static int evaluateRisk(Board b) {
-
         ArrayList<Piece> wMoves = MoveGenerator.getAllLegalDefendingMoves(b, true).stream().map(x->x.end.holding).filter(Objects::nonNull).collect(Collectors.toCollection(ArrayList::new));
         ArrayList<Piece> bMoves = MoveGenerator.getAllLegalDefendingMoves(b, false).stream().map(x->x.end.holding).filter(Objects::nonNull).collect(Collectors.toCollection(ArrayList::new));
 
@@ -118,14 +183,19 @@ public class Evaluator {
             }
         }
 
-
-
         return score;
     }
 
 
+    /**
+     * Evaluates the state of a Board in terms of defence
+     * @param b {@link Board} to be evaluated
+     * @return {@link Float} result (positive if white advantage, negative if black advantage)
+     * @see #defenceWeight
+     * @see #pieceScores
+     */
     private static int evaluateDefence(Board b) {
-        int score = 0;
+        int score;
 
         ArrayList<Move> wDefence = MoveGenerator.getAllLegalDefendingMoves(b, true);
         ArrayList<Move> bDefence = MoveGenerator.getAllLegalDefendingMoves(b, false);
@@ -140,6 +210,19 @@ public class Evaluator {
     }
 
 
+    /**
+     * Evaluates the state of a Board in terms of {@link ChessType#PAWN Pawn} structure
+     * <ul>
+     *      <li>Connected pawns</li>
+     *      <li>Passed pawns</li>
+     *      <li>Doubled pawns</li>
+     *      <li>Center control</li>
+     * </ul>
+     * @param b {@link Board} to be evaluated
+     * @return {@link Float} result (positive if white advantage, negative if black advantage)
+     * @see #pawnWeight
+     * @see #pieceScores
+     */
     private static int evaluatePawns(Board b) {
         Piece[] pawns = b.pieceList.stream().filter(x->x!=null && x.type==ChessType.PAWN).toArray(Piece[]::new);
         int score = 0;
@@ -183,15 +266,22 @@ public class Evaluator {
 
 
         }
-        //Pawn structure
-            //Connected pawns - y
-            //Passed pawns - y
-            //Doubled pawns - y
-        //Center control - y
 
         return score;
     }
 
+    /**
+     * Evaluates the state of a Board in terms of {@link ChessType#BISHOP Bishop} structure
+     * <ul>
+     *      <li>Minor bonus if a side has two bishops</li>
+     *      <li>Penalty if blocked by own pawns</li>
+     *      <li>Penalty if bishop blocked by own pieces</li>
+     * </ul>
+     * @param b {@link Board} to be evaluated
+     * @return {@link Float} result (positive if white advantage, negative if black advantage)
+     * @see #bishopWeight
+     * @see #pieceScores
+     */
     private static int evaluateBishops(Board b) {
 
         Piece[] bishops = b.pieceList.stream().filter(x->x!=null && x.type==ChessType.BISHOP).toArray(Piece[]::new);
@@ -235,6 +325,18 @@ public class Evaluator {
     }
 
 
+    /**
+     * Evaluates the state of a Board in terms of {@link ChessType#KNIGHT Knight} structure
+     * <ul>
+     *      <li>Decreasing value as pawns disappear</li>
+     *      <li>Is current space defended by pawn?</li>
+     *      <li>//Is target space controlled by opponent?</li>
+     * </ul>
+     * @param b {@link Board} to be evaluated
+     * @return {@link Float} result (positive if white advantage, negative if black advantage)
+     * @see #knightWeight
+     * @see #pieceScores
+     */
     private static int evaluateKnights(Board b) {
 
         Piece[] knights = b.pieceList.stream().filter(x->x!=null && x.type==ChessType.KNIGHT).toArray(Piece[]::new);
@@ -287,6 +389,20 @@ public class Evaluator {
     }
 
 
+    /**
+     * Evaluates the state of a Board in terms of {@link ChessType#ROOK Rook} structure
+     * <ul>
+     *      <li>Check if rook is on open file</li>
+     *      <li>Check if rook on semi-open file</li>
+     *      <li>Check if rook on 7th rank</li>
+     *      <li>Small bonus for rook with enemy queen on same file (open or not)</li>
+     *      <li>Bonus for rooks defending each other</li>
+     * </ul>
+     * @param b {@link Board} to be evaluated
+     * @return {@link Float} result (positive if white advantage, negative if black advantage)
+     * @see #rookWeight
+     * @see #pieceScores
+     */
     private static int evaluateRooks(Board b) {
 
         Piece[] rooks = b.pieceList.stream().filter(x->x!=null && x.type==ChessType.ROOK).toArray(Piece[]::new);
@@ -336,17 +452,21 @@ public class Evaluator {
                 }
             }
 
-            //Check if rook is on open file - y
-            //Check if rook on semi-open file - y
-            //Check if rook on 7th rank - y
-            //Small bonus for rook with enemy queen on same file (open or not) - y
-            //Bonus for rooks defending each other - y
         }
 
         return score;
     }
 
 
+    /**
+     * Evaluates the state of a Board in terms of {@link ChessType#QUEEN Queen} structure
+     * <br>
+     * Currently queens have no special evaluation
+     * @param b {@link Board} to be evaluated
+     * @return {@link Float} result (positive if white advantage, negative if black advantage)
+     * @see #queenWeight
+     * @see #pieceScores
+     */
     private static int evaluateQueens(Board b) {
 
         Piece[] queens = b.pieceList.stream().filter(x->x!=null && x.type==ChessType.QUEEN).toArray(Piece[]::new);
@@ -357,7 +477,15 @@ public class Evaluator {
     }
 
 
-    //Currently only evaluates whether kings are checked
+    /**
+     * Evaluates the state of a Board in terms of {@link ChessType#QUEEN Queen} structure
+     * <br>
+     * Currently only evaluates whether kings are checked
+     * @param b {@link Board} to be evaluated
+     * @return {@link Float} result (positive if white advantage, negative if black advantage)
+     * @see #kingWeight
+     * @see #pieceScores
+     */
     private static int evaluateKings(Board b) {
 
         int score = 0;

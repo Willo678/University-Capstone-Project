@@ -13,9 +13,7 @@ import java.util.Objects;
  */
 public class ArtificialOpponent {
 
-    /**
-     * Internal helper class, stores a [{@link Move}:score] pair
-     */
+    /** Internal helper class, stores a [{@link Move}:score] pair*/
     private static class Pair {
         public Move move;
         public Float score;
@@ -24,22 +22,14 @@ public class ArtificialOpponent {
         }
     }
 
-    /**
-     * A list of {@link Pair Pairs} for each available move of the initial board state
-     */
+    /** A list of {@link Pair Pairs} for each available move of the initial board state*/
     private List<Pair> rootsChildrenScores;
-    /**
-     * Tracks whether the AI is playing as White or Black
-     */
+    /** Tracks whether the AI is playing as White or Black*/
     private boolean playingAsWhite;
-    /**
-     * Limits the maximum search depth
-     */
+    /** Limits the maximum search depth*/
     public int maxDepth;
 
-    /**
-     * Default constructor, sets {@link #maxDepth} to 5
-     */
+    /** Default constructor, sets {@link #maxDepth} to 5*/
     public ArtificialOpponent() {this.maxDepth=5;}
 
     /**
