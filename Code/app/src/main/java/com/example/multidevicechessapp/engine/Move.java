@@ -12,13 +12,10 @@ import java.io.Serializable;
  * @see MoveGenerator
  */
 public class Move implements Serializable {
-    /**
-     * Start {@link Point} of the move
-     */
+    /** Start {@link Point} of the move*/
     public Point start;
-    /**
-     * End {@link Point} of the move
-     */
+
+    /** End {@link Point} of the move*/
     public Point end;
 
     /**

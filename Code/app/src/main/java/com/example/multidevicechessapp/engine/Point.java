@@ -13,18 +13,12 @@ import java.util.Objects;
  * @see Piece
  */
 public class Point implements Serializable {
-    /**
-     * X-coordinate of current Point
-     */
+    /** X-coordinate of current Point*/
     public int x;
-    /**
-     * Y-coordinate of current point
-     */
+    /** Y-coordinate of current point*/
     public int y;
 
-    /**
-     * The {@link Piece} held at this point (may be null)
-     */
+    /** The {@link Piece} held at this point (may be null)*/
     public Piece holding = null;
 
 

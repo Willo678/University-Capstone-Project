@@ -20,9 +20,7 @@ public class Piece implements Serializable {
      */
     int ID = -1;
 
-    /**
-     * {@link ChessType Type} of piece
-     */
+    /** {@link ChessType Type} of piece*/
     ChessType type;
 
     /**

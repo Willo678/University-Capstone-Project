@@ -43,22 +43,17 @@ public class Board {
      */
     protected List<Point> mailbox = new ArrayList<>(Collections.nCopies(64, null)); //Array of board
 
-    /**
-     * Stores the passant piece if applicable
-     */
+    /** Stores the passant piece if applicable*/
     protected Piece passant = null;
 
 
-    /**
-     * Boolean array corresponding to still available castling moves (kqKQ in FEN)
-     */
+    /** Boolean array corresponding to still available castling moves (kqKQ in FEN)*/
     protected boolean[] castlingTracker = {true, true, true, true};
 
 
-    /**
-     * Tracks expected move colour per move
-     */
+    /** Tracks expected move colour per move*/
     public boolean expectedWhiteTurn;
+
     /**
      * Tracks number of moves over the course of a game
      * <br>

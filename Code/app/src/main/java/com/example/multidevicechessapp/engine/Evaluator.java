@@ -3,16 +3,28 @@ package com.example.multidevicechessapp.engine;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * 
+ */
 public class Evaluator {
 
+    /** How the score returned from {@link #evaluateMaterial} is weighed in final calculation*/
     public static double materialWeight = 1.5;
+    /** How the score returned from {@link #evaluateMaterial} is weighed in final calculation*/
     public static double mobilityWeight = 0.3;
+    /** How the score returned from {@link #evaluateMobility} is weighed in final calculation*/
     public static double riskWeight = 1.1;
+    /** How the score returned from {@link #evaluateDefence} is weighed in final calculation*/
     public static double defenceWeight = 0.4; //0.5;
+    /** How the score returned from {@link #evaluateKings} is weighed in final calculation*/
     public static double kingWeight = 1.0;
+    /** How the score returned from {@link #evaluateRooks} is weighed in final calculation*/
     public static double rookWeight = 0.4;
+    /** How the score returned from {@link #evaluateKnights} is weighed in final calculation*/
     public static double knightWeight = 1.0;
+    /** How the score returned from {@link #evaluateBishops} is weighed in final calculation*/
     public static double bishopWeight = 1.0;
+    /** How the score returned from {@link #evaluatePawns} is weighed in final calculation*/
     public static double pawnWeight = 0.2;
 
 
