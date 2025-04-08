@@ -1,95 +1,30 @@
 package com.example.multidevicechessapp.game;
 
-import android.annotation.SuppressLint;
-import android.os.Bundle;
-import android.view.MotionEvent;
-
-import com.example.multidevicechessapp.engine.Move;
-import com.example.multidevicechessapp.engine.MoveGenerator;
-
+/**
+ * Pass and Play mode derived from {@link GameActivity}
+ */
 public class game_passandplay extends GameActivity {
 
 
-    @SuppressLint("MissingInflatedId")
+    /**
+     * Contains code to be executed on first run
+     * <br>
+     * Unlike super method, ensures that {@link #playingAsWhite} is set to true
+     */
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    protected void onFirstRun() {
         playingAsWhite = true;
+        super.onFirstRun();
     }
 
+
+    /**
+     * Shows an appropriate game end message
+     * @param whiteWon Whether White won (true) or Black won (false)
+     * @see #showEndDialogue(String, String, String)
+     */
     @Override
-    protected void onFirstRun() {}
-    @Override
-    public void onWindowFocusChanged(boolean hasFocus) {
-        super.onWindowFocusChanged(hasFocus);
-    }
-
-
-    //Overrides default touch event handling, detects if touch was within bounds of board
-    //If so, calculates which square of the board the input was on
-    @Override
-    public boolean onTouchEvent(MotionEvent event) {
-        return super.onTouchEvent(event);
-    }
-
-
-    //Responsible for displaying the turn indicator above respective player's profile
-    protected void updateTurnDisplay(){
-        super.updateTurnDisplay();
-    }
-
-
-    //Displays the pieces on the correct areas of the screen
-    protected void displayBoard(){
-        super.displayBoard();
-    }
-
-
-    //Displays a 'dot' overlay above available moves upon move selection
-    protected void displayMoves(){
-        super.displayMoves();
-    }
-
-
-    //Handles input events within the board area of the screen
-    protected void boardInputEvent(int xSquare, int ySquare){
-        super.boardInputEvent(xSquare, ySquare);
-    }
-
-    @Override
-    protected void MakeMove(Move m){
-        MakeMove(true, m);
-    }
-
-    @Override
-    protected void MakeMove(boolean selfOriginating, Move m){
-        super.MakeMove(selfOriginating, m);
-
-        if (MoveGenerator.isCheckMated(internalBoard, true)) {showEndDialogue(false);}
-        if (MoveGenerator.isCheckMated(internalBoard, false)) {showEndDialogue(true);}
-    }
-
-
-    //Responsible for displaying a list of taken pieces by each user's profile
-    protected void updateTakenDisplay(){
-        super.updateTakenDisplay();
-    }
-
-
-    @SuppressLint("MissingPermission")
-    public void updateInfo(){
-        super.updateInfo();
-    }
-
-
-    //Handles promotion of pieces
-    protected void showPromotionDialogue(Move m) {
-        super.showPromotionDialogue(m);
-    }
-
-
-    //Displays victory / loss message upon checkmate
-    private void showEndDialogue(boolean whiteWon) {
+    protected void showEndDialogue(boolean whiteWon) {
         String msg1 = ((whiteWon) ? "White" : "Black")+" won!";
         String msg2 = "Well Played!";
 
@@ -97,9 +32,4 @@ public class game_passandplay extends GameActivity {
     }
 
 
-    @Override
-    protected void onDestroy() {
-        opponentThread.interrupt();
-        super.onDestroy();
-    }
 }

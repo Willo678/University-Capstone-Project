@@ -1,14 +1,10 @@
 package com.example.multidevicechessapp.game;
 
-import android.annotation.SuppressLint;
 import android.bluetooth.BluetoothSocket;
-import android.os.Bundle;
 import android.util.Log;
-import android.view.MotionEvent;
 
 import com.example.multidevicechessapp.baseApplication;
 import com.example.multidevicechessapp.engine.Move;
-import com.example.multidevicechessapp.engine.MoveGenerator;
 
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -17,28 +13,43 @@ import java.util.Objects;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedDeque;
 
+/**
+ * Multiplayer over Bluetooth mode derived from {@link GameActivity}
+ */
 public class game_Bluetooth extends GameActivity {
 
+    /**
+     * Internal helper class, used for passing outgoing command:data pairs to communication threads
+     * <br> e.g.
+     * <ul>
+     *     <li>"MAKEMOVE"  :  {@link Move}</li>
+     *     <li>"INFO       :  {@link #selfInfo}</li>
+     *     <li>"QUIT"      :  null</li>
+     * </ul>
+     * @see outThread
+     */
     private static class TransmissionPair {
-        public String left;
-        public Object right;
-        public TransmissionPair(String l, Object r) {
-            left = l; right = r;
+        /** Command to be sent through output socket*/
+        public String command;
+        /** Optional payload to be sent through output socket*/
+        public Object payload;
+
+        public TransmissionPair(String a, Object b) {
+            command = a; payload = b;
         }
     }
 
+    /** Reference to bluetooth communication socket*/
     BluetoothSocket socket;
+    /** Queue data structure used to pass {@link TransmissionPair}s to {@link outThread outgoing thread}*/
     volatile Queue<TransmissionPair> outgoing = new ConcurrentLinkedDeque<>();
 
 
-    @SuppressLint("MissingInflatedId")
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-
-    }
-
-
+    /**
+     * Contains code to be executed on first run
+     * <br>
+     * Sets {@link #socket} value, initialises {@link #opponentThread}, and transmits self info
+     */
     @Override
     protected void onFirstRun() {
         socket = baseApplication.getBtConnection();
@@ -46,87 +57,43 @@ public class game_Bluetooth extends GameActivity {
         outgoing.add(new TransmissionPair("INFO", selfInfo));
     }
 
-    @Override
-    public void onWindowFocusChanged(boolean hasFocus) {
-        super.onWindowFocusChanged(hasFocus);
-    }
 
-
-    //Overrides default touch event handling, detects if touch was within bounds of board
-    //If so, calculates which square of the board the input was on
-    @Override
-    public boolean onTouchEvent(MotionEvent event) {
-        return super.onTouchEvent(event);
-    }
-
-
-    //Responsible for displaying the turn indicator above respective player's profile
-    protected void updateTurnDisplay(){
-        super.updateTurnDisplay();
-
-    }
-
-
-    //Displays the pieces on the correct areas of the screen
-    protected void displayBoard(){
-        super.displayBoard();
-    }
-
-
-
-    //Displays a 'dot' overlay above available moves upon move selection
-    protected void displayMoves(){
-        super.displayMoves();
-    }
-
-
-    //Handles input events within the board area of the screen
+    /**
+     * Returns without processing input if <code>playingAsWhite!=isWhiteTurn</code>
+     * <br><br>
+     * {@inheritDoc}
+     */
     protected void boardInputEvent(int xSquare, int ySquare){
         if (playingAsWhite!=isWhiteTurn){return;}
 
         super.boardInputEvent(xSquare, ySquare);
     }
 
-    @Override
-    protected void MakeMove(Move m){
-        MakeMove(true, m);
-    }
 
+    /**
+     * If move was originated from this device, broadcasts it to opponent
+     * <br><br>
+     * {@inheritDoc}
+     * @see outThread
+     * @see inThread
+     */
     @Override
     protected void MakeMove(boolean selfOriginating, Move m){
-
         if (selfOriginating){
             outgoing.add(new TransmissionPair("MAKEMOVE", m));
         }
 
         super.MakeMove(selfOriginating, m);
-
-        if (MoveGenerator.isCheckMated(internalBoard, true)) {showEndDialogue(false);}
-        if (MoveGenerator.isCheckMated(internalBoard, false)) {showEndDialogue(true);}
     }
 
 
-    //Responsible for displaying a list of taken pieces by each user's profile
-    protected void updateTakenDisplay(){
-        super.updateTakenDisplay();
-    }
-
-
-    @SuppressLint("MissingPermission")
-    protected void updateInfo(){
-        super.updateInfo();
-    }
-
-
-    //Handles promotion of pieces
-    protected void showPromotionDialogue(Move m) {
-        super.showPromotionDialogue(m);
-    }
-
-
-
-    //Displays victory / loss message upon checkmate
-    private void showEndDialogue(boolean whiteWon) {
+    /**
+     * Shows an appropriate game end message
+     * @param whiteWon Whether White won (true) or Black won (false)
+     * @see #showEndDialogue(String, String, String)
+     */
+    @Override
+    protected void showEndDialogue(boolean whiteWon) {
         String msg1 = (((whiteWon) ? "White" : "Black")+" won!");
         String msg2 = (whiteWon==playingAsWhite) ? ("Congratulations!") : "Better luck next time!";
 
@@ -134,15 +101,21 @@ public class game_Bluetooth extends GameActivity {
     }
 
 
-
     @Override
     protected void onDestroy() {
-        opponentThread.interrupt();
         baseApplication.setBtConnection(null);
         super.onDestroy();
     }
 
 
+    //Threads
+
+
+    /**
+     * Internal class responsible for handling both {@link inThread inThread} and {@link outThread outThread}
+     * <br>
+     * Upon receiving interrupt, immediately interrupts both child Threads.
+     */
     private class btThread implements Runnable {
 
         @Override
@@ -164,6 +137,13 @@ public class game_Bluetooth extends GameActivity {
         }
     }
 
+    /**
+     * Internal class responsible for handling outgoing communication. Designed with extensibility in mind.
+     * <br>
+     * Always broadcasts the first item in the queue, sending command and then payload if applicable.
+     * Upon interrupt, broadcasts "QUIT" command.
+     * @see btThread
+     */
     private class outThread implements Runnable {
 
         @Override
@@ -172,12 +152,12 @@ public class game_Bluetooth extends GameActivity {
                 while (!Thread.currentThread().isInterrupted()) {
                     if (!outgoing.isEmpty()) {
                         TransmissionPair out = outgoing.poll();
-                        Log.i("Outgoing Bluetooth Thread", "Broadcasting Command: '"+ Objects.requireNonNull(out).left+"'");
-                        writer.writeObject(out.left);
+                        Log.i("Outgoing Bluetooth Thread", "Broadcasting Command: '"+ Objects.requireNonNull(out).command +"'");
+                        writer.writeObject(out.command);
 
-                        if (out.right!=null) {
-                            Log.i("Outgoing Bluetooth Thread", "Writing Payload: '"+ out.right+"'");
-                            writer.writeObject(out.right);
+                        if (out.payload !=null) {
+                            Log.i("Outgoing Bluetooth Thread", "Writing Payload: '"+ out.payload +"'");
+                            writer.writeObject(out.payload);
                         } else {
                             Log.i("Outgoing Bluetooth Thread", "No Payload Attached");
                         }
@@ -191,6 +171,19 @@ public class game_Bluetooth extends GameActivity {
         }
     }
 
+    /**
+     * Internal class responsible for handling incoming communication. Designed with extensibility in mind.
+     * <br>
+     * Awaits incoming communication, then switches behaviour appropriately.
+     * Handles:
+     * <ul>
+     *     <li>INFO command - awaits for expected payload, decodes it, then assigns {@link #opponentInfo}</li>
+     *     <li>MAKEMOVE command - awaits for expected payload, decodes it, then makes the move</li>
+     *     <li>QUIT command - interrupts, and shows appropriately titled {@link #showEndDialogue endDialogue}</li>
+     *     <li>Unexpected input - ignores and writes a message to the log</li>
+     * </ul>
+     * @see btThread
+     */
     private class inThread implements Runnable {
 
         @Override

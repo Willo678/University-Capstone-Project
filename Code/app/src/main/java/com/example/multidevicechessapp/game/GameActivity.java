@@ -198,8 +198,8 @@ public abstract class GameActivity extends BaseActivity {
     }
 
 
-    /** Abstract method, contains non-shared code to be executed on first run*/
-    protected abstract void onFirstRun();
+    /** Method intended to be overridden, for non-shared code that is to be executed on first run*/
+    protected void onFirstRun() {}
 
     /**
      * Detects whether window focus changed
@@ -519,10 +519,13 @@ public abstract class GameActivity extends BaseActivity {
 
 
     /**
-     * Abstract method for making moves to be overridden by each mode
+     * Makes a given move, always set to be originating from a user
      * @param m Move to be made
+     * @see #MakeMove(boolean, Move)
      */
-    protected abstract void MakeMove(Move m);
+    protected void MakeMove(Move m) {
+        MakeMove(true, m);
+    }
 
     /**
      * <ul>
@@ -530,10 +533,11 @@ public abstract class GameActivity extends BaseActivity {
      *     <li>Updates {@link #takenPieces} tracker</li>
      *     <li>Puts highlighted overlays over start and end position for UX</li>
      *     <li>Plays move sfx</li>
+     *     <li>Checks for victory</li>
      *     <li>Checks for draw</li>
      *     <li>Toggles {@link #isWhiteTurn}</li>
      * </ul>
-     * @param selfOriginating Whether the move originated from user input or was
+     * @param selfOriginating Whether the move originated from user input
      * @param m Move to be made
      */
     protected void MakeMove(boolean selfOriginating, Move m) {
@@ -562,9 +566,14 @@ public abstract class GameActivity extends BaseActivity {
 
         sfx_move.start();
 
+
+        if (MoveGenerator.isCheckMated(internalBoard, true)) {showEndDialogue(false);}
+        if (MoveGenerator.isCheckMated(internalBoard, false)) {showEndDialogue(true);}
+
         if (internalBoard.n_half_moves>=50) {
             showEndDialogue("Game Draw", "Fifty moves have been played without capture or pawn movement", "The game has come to a draw");
         }
+
 
         isWhiteTurn = !isWhiteTurn;
     }
@@ -573,12 +582,11 @@ public abstract class GameActivity extends BaseActivity {
     /** onDestroy method, releases resources and interrupts any running threads*/
     @Override
     protected void onDestroy() {
-        this.sfx_move.release();
-        this.opponentThread.interrupt();
+        sfx_move.release();
+        opponentThread.interrupt();
         super.onDestroy();
     }
 
-    //Handles promotion of pieces
 
     /**
      * This method is called if a move is to be made in which a {@link ChessType#PAWN Pawn} is to be promoted
@@ -651,6 +659,13 @@ public abstract class GameActivity extends BaseActivity {
         dialog.show();
     }
 
+    /**
+     * Single parameter abstract version of {@link #showEndDialogue(String, String, String)}
+     * <br>
+     * Should be implemented to show an appropriate game end message
+     * @param whiteWon Whether White won (true) or Black won (false)
+     */
+    protected abstract void showEndDialogue(boolean whiteWon);
     /**
      * Displays a 'game over' dialogue to the user, with given title and two messages
      * <br><br>

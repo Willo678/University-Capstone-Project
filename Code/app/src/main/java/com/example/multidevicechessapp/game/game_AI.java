@@ -1,110 +1,45 @@
 package com.example.multidevicechessapp.game;
 
-import android.annotation.SuppressLint;
-import android.os.Bundle;
 import android.util.Log;
-import android.view.MotionEvent;
 
 import com.example.multidevicechessapp.engine.ArtificialOpponent;
 import com.example.multidevicechessapp.engine.Move;
-import com.example.multidevicechessapp.engine.MoveGenerator;
 
 public class game_AI extends GameActivity {
 
 
-
-    boolean isPlayerTurn = true;
-
-
-
-
-
-
-    @SuppressLint("MissingInflatedId")
+    /**
+     * Contains code to be executed on first run
+     * <br>
+     * Initialises {@link #opponentThread}
+     */
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    protected void onFirstRun() {
         opponentThread = new Thread(new game_AI.AI_Thread());
+        super.onFirstRun();
     }
 
 
-    @Override
-    protected void onFirstRun() {}
-
-    @Override
-    public void onWindowFocusChanged(boolean hasFocus) {
-        super.onWindowFocusChanged(hasFocus);
-    }
-
-
-    //Overrides default touch event handling, detects if touch was within bounds of board
-    //If so, calculates which square of the board the input was on
-    @Override
-    public boolean onTouchEvent(MotionEvent event) {
-        return super.onTouchEvent(event);
-    }
-
-
-    //Responsible for displaying the turn indicator above respective player's profile
-    protected void updateTurnDisplay(){
-        super.updateTurnDisplay();
-    }
-
-
-    //Displays the pieces on the correct areas of the screen
-    protected void displayBoard(){
-        super.displayBoard();
-    }
-
-
-
-    //Displays a 'dot' overlay above available moves upon move selection
-    protected void displayMoves(){
-        super.displayMoves();
-    }
-
-
-    //Handles input events within the board area of the screen
+    /**
+     * Returns without processing input if <code>playingAsWhite!=isWhiteTurn</code>
+     * <br><br>
+     * {@inheritDoc}
+     */
     protected void boardInputEvent(int xSquare, int ySquare){
-        if (!isPlayerTurn){return;}
+        if (playingAsWhite!=isWhiteTurn){return;}
 
         super.boardInputEvent(xSquare, ySquare);
     }
 
+
+
+    /**
+     * Shows an appropriate game end message
+     * @param whiteWon Whether White won (true) or Black won (false)
+     * @see #showEndDialogue(String, String, String)
+     */
     @Override
-    protected void MakeMove(Move m){
-        MakeMove(true, m);
-        isWhiteTurn = !isWhiteTurn;
-    }
-
-    @Override
-    protected void MakeMove(boolean selfOriginating, Move m){
-        super.MakeMove(selfOriginating, m);
-
-        if (MoveGenerator.isCheckMated(internalBoard, true)) {showEndDialogue(false);}
-        if (MoveGenerator.isCheckMated(internalBoard, false)) {showEndDialogue(true);}
-
-        isPlayerTurn = !selfOriginating;
-    }
-
-
-    //Responsible for displaying a list of taken pieces by each user's profile
-    protected void updateTakenDisplay(){
-        super.updateTakenDisplay();
-    }
-
-
-    @SuppressLint("MissingPermission")
-    protected void updateInfo(){
-        super.updateInfo();
-
-        isPlayerTurn = playingAsWhite;
-        Log.i("Updating info", "Status: "+ isPlayerTurn);
-    }
-
-
-    //Displays victory / loss message upon checkmate
-    private void showEndDialogue(boolean whiteWon) {
+    protected void showEndDialogue(boolean whiteWon) {
         String msg1 = ((whiteWon) ? "White" : "Black")+" won!";
         String msg2 = (whiteWon==playingAsWhite) ? "Congratulations!" :"Better luck next time!";
 
@@ -112,33 +47,44 @@ public class game_AI extends GameActivity {
     }
 
 
-    @Override
-    protected void onDestroy() {
-        opponentThread.interrupt();
-        super.onDestroy();
-    }
 
 
+    //Threads
+
+
+    /**
+     * Internal class responsible for handling {@link ArtificialOpponent}
+     * <br>
+     * Whenever it is the AI's turn, generates and explores a search space for the highest-evaluated {@link Move}, then makes said move
+     */
     private class AI_Thread implements Runnable {
         private final ArtificialOpponent ai;
 
+        /** Default constructor, initialises {@link ArtificialOpponent} with search depth of 2*/
         public AI_Thread() {ai = new ArtificialOpponent(2);}
+        /** Alternate constructor, initialises {@link ArtificialOpponent} with provided search depth*/
         public AI_Thread(int depth) {
             ai = new ArtificialOpponent(depth);
         }
 
         @Override
         public void run() {
-            while (true) {
-                if (!isPlayerTurn) {
-                    Log.i("AI Opponent", "Searching for move");
-                    Move m = ai.search(internalBoard.toFEN());
-                    if (m==null) {break;}
-                    runOnUiThread(() -> MakeMove(false, m));
-                    isPlayerTurn = true;
+            try {
+                while (!Thread.currentThread().isInterrupted()) {
+                    if (isWhiteTurn != playingAsWhite) {
+                        Log.i("AI Opponent", "Searching for move");
+                        Move m = ai.search(internalBoard.toFEN());
+                        if (m == null) {
+                            break;
+                        }
+                        if (!Thread.currentThread().isInterrupted()) {
+                            runOnUiThread(() -> MakeMove(false, m));
+                        }
+                    }
                 }
+            } catch (NullPointerException e) {
+                Log.i("AI Opponent", "Error - Unable to find valid move");
             }
-            Log.i("AI Opponent", "Unable to find valid move");
         }
     }
 
