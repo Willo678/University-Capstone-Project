@@ -24,6 +24,7 @@ import com.example.multidevicechessapp.settings.SettingsWheel;
 
 /**
  * Homescreen Activity for the application, allows for user to select game mode and ensures Bluetooth permissions for Multiplayer mode
+ * @see #onCreate
  */
 public class MainActivity extends BaseActivity {
 

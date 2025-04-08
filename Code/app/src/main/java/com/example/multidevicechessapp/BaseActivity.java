@@ -2,17 +2,19 @@ package com.example.multidevicechessapp;
 
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.os.Handler;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.preference.PreferenceManager;
 
 import com.example.multidevicechessapp.util.ResourceHandler;
 
+import java.util.concurrent.Executor;
+
 /**
  * Base class for all activities within the app.
  * <br>
  * Responsible for automatically refreshing and applying options, such as Theme or Bordered-Pieces
+ * @see #onCreate
  * @see #updateOptions()
  * @see SharedPreferences.OnSharedPreferenceChangeListener
  */
@@ -21,11 +23,11 @@ public class BaseActivity extends AppCompatActivity {
 
     /** Listener that triggers whenever {@link SharedPreferences} is updated, calls {@link #updateOptions()} and recreates {@link android.app.Activity Activity}*/
     private final SharedPreferences.OnSharedPreferenceChangeListener preferenceChangeListener = (sharedPreferences, key) -> {
-        Handler h = new Handler();
-        h.postDelayed(() -> {
+        Executor h = Runnable::run;
+        h.execute(() -> {
             updateOptions();
             runOnUiThread(BaseActivity.this::recreate);
-        }, 200);
+        });
 
 
     };

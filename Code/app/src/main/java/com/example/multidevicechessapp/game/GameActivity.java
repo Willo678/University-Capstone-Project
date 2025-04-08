@@ -148,7 +148,7 @@ public abstract class GameActivity extends BaseActivity {
         pastMoveHighlights[0] = findViewById(R.id.game_pastMoveHighlight1);
         pastMoveHighlights[1] = findViewById(R.id.game_pastMoveHighlight2);
 
-        sfx_move = MediaPlayer.create(this, R.raw.chess_move_2);
+        sfx_move = ResourceHandler.getMoveSound(this);
     }
 
 
@@ -447,19 +447,12 @@ public abstract class GameActivity extends BaseActivity {
     }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+    @Override
+    protected void onDestroy() {
+        this.sfx_move.release();
+        this.opponentThread.interrupt();
+        super.onDestroy();
+    }
 
     //Handles promotion of pieces
     protected void showPromotionDialogue(Move m) {

@@ -1,13 +1,41 @@
 package com.example.multidevicechessapp.util;
 
+import android.content.Context;
+import android.media.MediaPlayer;
+
 import androidx.annotation.DrawableRes;
 
 import com.example.multidevicechessapp.R;
 import com.example.multidevicechessapp.engine.ChessType;
 
+/**
+ * Static helper class, used to get appropriate resources depending on context and app settings
+ * @see #getMoveSound
+ * @see #getPieceImage
+ * @see com.example.multidevicechessapp.settings.SettingsActivity SettingsActivity
+ */
 public class ResourceHandler {
 
+
+    /**
+     * Gets appropriate audio resource for MAKEMOVE event
+     * @param context The Context to use
+     * @return A {@link MediaPlayer} object, or null if creation failed
+     */
+    public static MediaPlayer getMoveSound(Context context) {
+        return MediaPlayer.create(context, R.raw.chess_move_2);
+    }
+
+
+    /** Tracks whether to use borders for contrast against background*/
     public static boolean drawBorders = false;
+
+    /**
+     * Gets appropriate image resource for a piece of given chess type and colour
+     * @param type {@link ChessType Type} of piece
+     * @param isWhite Boolean, whether White or Black
+     * @return ID pointing to appropriate resource
+     */
     public static @DrawableRes int getPieceImage(ChessType type, boolean isWhite) {
         int resID;
         if (drawBorders) {
@@ -18,6 +46,12 @@ public class ResourceHandler {
         return resID;
     }
 
+    /**
+     * Handles fetching Piece image resources with no border
+     * @param type {@link ChessType Type} of piece
+     * @param isWhite Boolean, whether White or Black
+     * @return ID pointing to appropriate resource
+     */
     private static int getNoBorderPieceImage(ChessType type, boolean isWhite) {
         int resID;
         switch (type) {
@@ -42,6 +76,12 @@ public class ResourceHandler {
         return resID;
     }
 
+    /**
+     * Handles fetching Piece image resources with no border
+     * @param type {@link ChessType Type} of piece
+     * @param isWhite Boolean, whether White or Black
+     * @return ID pointing to appropriate resource
+     */
     private static int getBorderPieceImage(ChessType type, boolean isWhite) {
         int resID;
         switch (type) {
