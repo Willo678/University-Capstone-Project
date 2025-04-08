@@ -64,6 +64,8 @@ public class MainActivity extends BaseActivity {
                 requestBluetoothPermissions();
             }
         });
+
+        logTag = "Home Activity";
     }
 
     /**
@@ -121,10 +123,10 @@ public class MainActivity extends BaseActivity {
      */
     private boolean BluetoothEnabled(){
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED){
-            Log.i("Is Bluetooth Enabled: ", "True");
+            Log.i(logTag, "Is Bluetooth Enabled: True");
             return true;
         }else {
-            Log.i("Is Bluetooth Enabled: ", "False");
+            Log.i(logTag, "Is Bluetooth Enabled: False");
             return false;}
     }
 

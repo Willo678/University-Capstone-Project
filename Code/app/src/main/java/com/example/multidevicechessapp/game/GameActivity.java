@@ -52,6 +52,7 @@ import java.util.Objects;
  */
 public abstract class GameActivity extends BaseActivity {
 
+
     /** Reference to {@link MediaPlayer} for playing sfx on {@link #MakeMove}*/
     protected MediaPlayer sfx_move;
     /** Tracks whether this is the first run of this activity*/
@@ -146,6 +147,7 @@ public abstract class GameActivity extends BaseActivity {
     @SuppressLint("MissingInflatedId")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        logTag = "Base Game Activity";
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_game);
@@ -166,14 +168,14 @@ public abstract class GameActivity extends BaseActivity {
 
         //Gets preferences
         Map<String, ?> preferences = PreferenceManager.getDefaultSharedPreferences(getBaseContext()).getAll();
-        Log.i("Preferences", preferences.toString());
+        Log.i(logTag, "Preferences: "+preferences.toString());
 
 
         String username = (baseApplication.isHost) ? "HOST" : "CLIENT";
         if (preferences.containsKey("displayName")) {username = (String) preferences.get("displayName");}
         boolean prefersWhite = true;
         if (preferences.containsKey("chosenColour")) {prefersWhite = Objects.equals(preferences.get("chosenColour"), "1");}
-        Log.i("Preferred colour", (preferences.get("chosenColour") + ": " +prefersWhite));
+        Log.i(logTag, "Preferred colour: "+(preferences.get("chosenColour") + ": " +prefersWhite));
         selfInfo = new String[] {
                 username,                                               //Username
                 String.valueOf(baseApplication.isHost),                 //isHost
@@ -274,7 +276,7 @@ public abstract class GameActivity extends BaseActivity {
     protected void updateInfo() {
 
         if (this instanceof game_Bluetooth) {
-            Log.i("Updating info", "Is opponent host: "+opponentInfo[1]);
+            Log.i(logTag+" Updating Info", "Is opponent host: "+opponentInfo[1]);
             if (Objects.equals(opponentInfo[1], "true")){
                 playingAsWhite = !Boolean.parseBoolean(opponentInfo[2]);
             } else {playingAsWhite = Boolean.parseBoolean(selfInfo[2]);}
@@ -289,7 +291,7 @@ public abstract class GameActivity extends BaseActivity {
             ((TextView) findViewById(R.id.game_SelfName)).setText("White");
         }
 
-        Log.i("Updating info", "Changed playingAsWhite to: " + playingAsWhite);
+        Log.i(logTag+" Updating Info", "Changed playingAsWhite to: " + playingAsWhite);
 
 
 
@@ -319,7 +321,7 @@ public abstract class GameActivity extends BaseActivity {
 
         boolean isMyTurn = playingAsWhite==isWhiteTurn;
 
-        Log.i("Turn", "isWhiteTurn: "+isWhiteTurn+" , playingAsWhite:"+playingAsWhite+" , isMyTurn:"+isMyTurn);
+        Log.i(logTag+" Turn", "isWhiteTurn: "+isWhiteTurn+" , playingAsWhite:"+playingAsWhite+" , isMyTurn:"+isMyTurn);
 
         opponentIndicator.setVisibility((isMyTurn) ? g : v);
         selfIndicator.setVisibility((isMyTurn) ? v : g);
@@ -435,8 +437,8 @@ public abstract class GameActivity extends BaseActivity {
 
         updateTurnDisplay();
 
-        Log.i("Selection Highlight", "X: "+boardXY[0] + (squareSize * (xSquare)));
-        Log.i("Selection Highlight", "Y: "+boardXY[1] + (squareSize * (ySquare)));
+        Log.i(logTag+" Selection Highlight", "X: "+boardXY[0] + (squareSize * (xSquare)));
+        Log.i(logTag+" Selection Highlight", "Y: "+boardXY[1] + (squareSize * (ySquare)));
 
 
         if (this instanceof game_passandplay) {
@@ -620,8 +622,7 @@ public abstract class GameActivity extends BaseActivity {
 
 
         btnPromoteQueen.setOnClickListener(v -> {
-            //Call promotion method
-            Log.i("Dialogue Testing", "Attempting to promote to queen");
+            Log.i(logTag+" Promoting", "Attempting to promote to queen");
             m.moveType = 3;
             MakeMove(m);
             dialog.dismiss();
@@ -629,8 +630,7 @@ public abstract class GameActivity extends BaseActivity {
 
 
         btnPromoteKnight.setOnClickListener(v -> {
-            //Call promotion method
-            Log.i("Dialogue Testing", "Attempting to promote to knight");
+            Log.i(logTag+" Promoting", "Attempting to promote to knight");
             m.moveType = 4;
             MakeMove(m);
             dialog.dismiss();
@@ -638,8 +638,7 @@ public abstract class GameActivity extends BaseActivity {
 
 
         btnPromoteRook.setOnClickListener(v -> {
-            //Call promotion method
-            Log.i("Dialogue Testing", "Attempting to promote to rook");
+            Log.i(logTag+" Promoting", "Attempting to promote to rook");
             m.moveType = 5;
             MakeMove(m);
             dialog.dismiss();
@@ -647,15 +646,14 @@ public abstract class GameActivity extends BaseActivity {
 
 
         btnPromoteBishop.setOnClickListener(v -> {
-            //Call promotion method
-            Log.i("Dialogue Testing", "Attempting to promote to bishop");
+            Log.i(logTag+" Promoting", "Attempting to promote to bishop");
             m.moveType = 6;
             MakeMove(m);
             dialog.dismiss();
         });
 
 
-        dialog.setOnCancelListener(dialog1 -> {selectingSelf=true; Log.i("Dialogue Testing", "Cancelled");});
+        dialog.setOnCancelListener(dialog1 -> {selectingSelf=true; Log.i(logTag+" Promoting", "Dialogue Cancelled");});
 
         dialog.show();
     }

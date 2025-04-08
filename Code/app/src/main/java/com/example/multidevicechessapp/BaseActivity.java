@@ -20,6 +20,8 @@ import java.util.concurrent.Executor;
  */
 public class BaseActivity extends AppCompatActivity {
 
+    /** String to be used as the tag whilst logging - should be overridden for each activity*/
+    protected static String logTag = "multidevicechessapp";
 
     /** Listener that triggers whenever {@link SharedPreferences} is updated, calls {@link #updateOptions()} and recreates {@link android.app.Activity Activity}*/
     private final SharedPreferences.OnSharedPreferenceChangeListener preferenceChangeListener = (sharedPreferences, key) -> {

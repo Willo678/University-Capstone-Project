@@ -37,8 +37,6 @@ import java.util.UUID;
  */
 public class bluetoothConnectionActivity extends BaseActivity {
 
-    protected static final String logTag = "Bluetooth Connection Page";
-
 
     /** Reference to button for hosting*/
     private Button hostButton;
@@ -77,6 +75,7 @@ public class bluetoothConnectionActivity extends BaseActivity {
      */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        logTag = "Bluetooth Connection Page";
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_bluetooth_connection_page);

@@ -55,6 +55,7 @@ public class game_Bluetooth extends GameActivity {
         socket = baseApplication.getBtConnection();
         opponentThread = new Thread(new btThread());
         outgoing.add(new TransmissionPair("INFO", selfInfo));
+        logTag = "Bluetooth Game";
     }
 
 
@@ -167,7 +168,7 @@ public class game_Bluetooth extends GameActivity {
                 writer.writeObject("QUIT");
                 Log.i("Outgoing Bluetooth Thread", "Interrupted, shutting down");
             } catch (Exception e){
-                Log.e("Outgoing Bluetooth Thread", e.toString());
+                Log.e("Outgoing Bluetooth Thread", "Error", e);
                 runOnUiThread(()->showEndDialogue("Disconnect", "Connection Error!", "Ah well, you were probably going to win anyway ;)"));
             }
         }
@@ -226,7 +227,7 @@ public class game_Bluetooth extends GameActivity {
 
                 } Log.i("Incoming Bluetooth Thread", "Interrupted, shutting down");
             } catch (Exception e){
-                Log.e("Incoming Bluetooth Thread", e.toString());
+                Log.e("Incoming Bluetooth Thread", "Error", e);
                 runOnUiThread(()->showEndDialogue("Disconnect", "Connection Error!", "Ah well, you were probably going to win anyway ;)"));
             }
         }

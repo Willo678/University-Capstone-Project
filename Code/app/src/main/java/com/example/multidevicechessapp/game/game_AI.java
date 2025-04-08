@@ -8,6 +8,7 @@ import com.example.multidevicechessapp.engine.Move;
 public class game_AI extends GameActivity {
 
 
+
     /**
      * Contains code to be executed on first run
      * <br>
@@ -17,6 +18,7 @@ public class game_AI extends GameActivity {
     protected void onFirstRun() {
         opponentThread = new Thread(new game_AI.AI_Thread());
         super.onFirstRun();
+        logTag = "AI Game";
     }
 
 

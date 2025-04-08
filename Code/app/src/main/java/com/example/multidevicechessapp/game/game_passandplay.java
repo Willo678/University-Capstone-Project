@@ -14,7 +14,7 @@ public class game_passandplay extends GameActivity {
     @Override
     protected void onFirstRun() {
         playingAsWhite = true;
-        super.onFirstRun();
+        logTag = "Pass and Play Game";
     }
 
 
