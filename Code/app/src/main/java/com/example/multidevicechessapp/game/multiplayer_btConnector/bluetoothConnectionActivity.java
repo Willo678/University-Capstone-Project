@@ -4,18 +4,9 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.bluetooth.BluetoothAdapter;
-import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothManager;
 import android.bluetooth.BluetoothSocket;
-import android.companion.AssociationInfo;
-import android.companion.AssociationRequest;
-import android.companion.BluetoothDeviceFilter;
-import android.companion.CompanionDeviceManager;
-import android.content.BroadcastReceiver;
-import android.content.Context;
 import android.content.Intent;
-import android.content.IntentFilter;
-import android.content.IntentSender;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.util.Log;
@@ -24,9 +15,7 @@ import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
-import androidx.annotation.NonNull;
 import androidx.constraintlayout.widget.ConstraintLayout;
-import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -38,54 +27,26 @@ import com.example.multidevicechessapp.baseApplication;
 import com.example.multidevicechessapp.game.game_Bluetooth;
 import com.example.multidevicechessapp.settings.SettingsWheel;
 
-import java.util.HashSet;
-import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.Executor;
-import java.util.regex.Pattern;
 
 public class bluetoothConnectionActivity extends BaseActivity {
 
-    private baseApplication app;
+    private static final String logTag = "Bluetooth Connection Page";
 
-    private final bluetoothConnectionActivity self = this;
     private Button hostButton;
     private Button clientButton;
     private ConstraintLayout loadingDisplay;
     private TextView loadingText;
 
 
-    protected BluetoothManager btManager;
+
     protected BluetoothAdapter btAdapter;
     protected static UUID uuid = UUID.fromString("fa87c0d0-afac-11de-8a39-0800200c9a66");
 
-    private btThread thread;
+    private Thread thread;
 
-
-    private final String btNameFilter = "Chess Host";
     public int btMode = 0;
 
-    Set<BluetoothDevice> foundBTDevices = new HashSet<>();
-    private final BroadcastReceiver btReceiver = new BroadcastReceiver() {
-
-        @Override
-        public void onReceive(Context context, Intent intent) {
-            BluetoothDevice device = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
-
-            //If missing permission, return
-            if (ActivityCompat.checkSelfPermission(bluetoothConnectionActivity.this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
-                missingBTPermissions("Please Enable Bluetooth", "This part of the app requires Bluetooth functionality. Please enable Bluetooth to proceed.");
-            }
-
-            Log.i("BT Device found", device.getName());
-
-            //If device matching regex filter, add it to set of found devices
-            if (device != null && device.getName().matches(btNameFilter)) {
-                foundBTDevices.add(device);
-                Log.i("Found matching BT Devices", foundBTDevices.toString());
-            }
-        }
-    };
 
 
 
@@ -101,10 +62,9 @@ public class bluetoothConnectionActivity extends BaseActivity {
             return insets;
         });
 
-        btManager = getSystemService(BluetoothManager.class);
-        btAdapter = btManager.getAdapter();
 
-        app = (baseApplication) getApplication();
+        btAdapter = getSystemService(BluetoothManager.class).getAdapter();
+
 
         //Device does not support Bluetooth
         if (btAdapter == null) {
@@ -113,8 +73,6 @@ public class bluetoothConnectionActivity extends BaseActivity {
         if (!BluetoothEnabled()){
             missingBTPermissions("Please Enable Bluetooth", "This part of the app requires Bluetooth functionality. Please enable Bluetooth to proceed.");
         }
-
-        registerReceiver(btReceiver, new IntentFilter(BluetoothDevice.ACTION_FOUND));
 
 
         //Perhaps modify this to only be for hosting?
@@ -142,18 +100,9 @@ public class bluetoothConnectionActivity extends BaseActivity {
     }
 
     @SuppressLint("MissingPermission")
-    private void buttonPress(int source){
+    protected void buttonPress(int source){
         killallThreads();
-        switch (source){
-            case 1:
-                if (btMode == 1){btMode = 0;} else {btMode = 1;}
-                break;
-            case 2:
-                if (btMode == 2){btMode = 0;} else {btMode = 2;}
-                break;
-            default:
-                btMode = 0;
-        }
+        btMode = (btMode==source) ? 0 : source;
 
         loadingDisplay.setVisibility(View.GONE);
         hostButton.setPressed(false);
@@ -162,15 +111,16 @@ public class bluetoothConnectionActivity extends BaseActivity {
         if (btAdapter.isDiscovering()) {btAdapter.cancelDiscovery();}
 
         if (btMode == 1) {
-            app.isHost = true;
+            Log.i(logTag, "Begun Hosting");
+            baseApplication.isHost = true;
             loadingDisplay.setVisibility(View.VISIBLE);
             loadingText.setText(R.string.btConn_hosting);
             hostButton.setPressed(true);
             bt_Host();
-            Log.i("Bluetooth Visibility", String.valueOf(btAdapter.isEnabled()));
 
         } else if (btMode == 2) {
-            app.isHost = false;
+            Log.i(logTag, "Begun Searching");
+            baseApplication.isHost = false;
             loadingDisplay.setVisibility(View.VISIBLE);
             loadingText.setText(R.string.btConn_searching);
             clientButton.setPressed(true);
@@ -180,10 +130,10 @@ public class bluetoothConnectionActivity extends BaseActivity {
 
     private boolean BluetoothEnabled(){
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED){
-            Log.i("Is Bluetooth Enabled: ", "True");
+            Log.i(logTag, "Is Bluetooth Enabled: True");
             return true;
-        }else {
-            Log.i("Is Bluetooth Enabled: ", "False");
+        } else {
+            Log.i(logTag, "Is Bluetooth Enabled: False");
             return false;}
     }
 
@@ -196,76 +146,28 @@ public class bluetoothConnectionActivity extends BaseActivity {
 
 
     private void bt_Host(){
-        try {
-            thread.cancel();
-        } catch (Exception e){Log.e("Error closing thread", e.getMessage());}
-        thread = new HostBluetoothThread(self);
+        thread = new HostBluetoothThread(this);
         thread.start();
     }
 
-    @SuppressLint("NewApi")
     private void bt_Client(){
-        BluetoothDeviceFilter dv = new BluetoothDeviceFilter.Builder()
-                .setNamePattern(Pattern.compile("Chess Host"))
-                .build();
-        AssociationRequest pairingRequest = new AssociationRequest.Builder()
-                .addDeviceFilter(dv)
-                .build();
-
-        CompanionDeviceManager deviceManager = (CompanionDeviceManager) getSystemService(Context.COMPANION_DEVICE_SERVICE);
-        Executor executor = Runnable::run;
-        deviceManager.associate(pairingRequest, executor, new CompanionDeviceManager.Callback() {
-            // Called when a device is found. Launch the IntentSender so the user can
-            // select the device they want to pair with.
-            @Override
-            public void onDeviceFound(@NonNull IntentSender chooserLauncher) {
-                try {
-                    startIntentSenderForResult(
-                            chooserLauncher, 0, null, 0, 0, 0
-                    );
-                } catch (IntentSender.SendIntentException e) {
-                    Log.e("MainActivity", "Failed to send intent");
-                }
-            }
-
-
-            @Override
-            public void onAssociationCreated(@NonNull AssociationInfo associationInfo) {
-                // An association is created.
-                BluetoothDevice btD = associationInfo.getAssociatedDevice().getBluetoothDevice();
-                killallThreads();
-                try {
-                    thread.cancel();
-                } catch (Exception e){Log.e("Error closing thread", e.getMessage());}
-                thread = new ConnectBluetoothThread(self, btD);
-                thread.start();
-            }
-
-            @Override
-            public void onFailure(CharSequence errorMessage) {
-                // To handle the failure.
-                buttonPress(0);
-            }
-
-        });
+        thread = new ConnectBluetoothThread(this);
+        thread.start();
     }
 
     private void killallThreads(){
         try {
-            thread.cancel();
-        } catch (Exception e){Log.e("Error closing thread", e.getMessage());}
+            thread.interrupt();
+        } catch (Exception e){Log.e(logTag, "Error closing thread", e);}
         thread = null;
     }
 
     //to be called by a thread upon successful creation and takes an instance of the socket
-    public void successfulConnection(btThread bt){
-        successfulConnection(btThread.connection);
-    }
     public void successfulConnection(BluetoothSocket socket) {
         if (socket != null) {
-            app.setBtConnection(socket);
+            baseApplication.setBtConnection(socket);
             startActivity(new Intent(bluetoothConnectionActivity.this, game_Bluetooth.class));
-        } else {Log.i("btConnectionPage - Success", "btDevice was null");}
+        } else {Log.e(logTag, "Error initiating successful connection - btDevice was null");}
     }
 
     private void missingBTPermissions(String messageTitle, String message) {
