@@ -126,6 +126,7 @@ public class game_Bluetooth extends GameActivity {
             Log.i("Bluetooth Control Thread", "Starting communication threads");
             in.start(); out.start();
 
+
             while (true) {
                 if (Thread.currentThread().isInterrupted()) {
                     Log.i("Bluetooth Control Thread", "Interrupted, shutting down communication threads");
@@ -167,6 +168,7 @@ public class game_Bluetooth extends GameActivity {
                 Log.i("Outgoing Bluetooth Thread", "Interrupted, shutting down");
             } catch (Exception e){
                 Log.e("Outgoing Bluetooth Thread", e.toString());
+                runOnUiThread(()->showEndDialogue("Disconnect", "Connection Error!", "Ah well, you were probably going to win anyway ;)"));
             }
         }
     }
@@ -225,6 +227,7 @@ public class game_Bluetooth extends GameActivity {
                 } Log.i("Incoming Bluetooth Thread", "Interrupted, shutting down");
             } catch (Exception e){
                 Log.e("Incoming Bluetooth Thread", e.toString());
+                runOnUiThread(()->showEndDialogue("Disconnect", "Connection Error!", "Ah well, you were probably going to win anyway ;)"));
             }
         }
     }
