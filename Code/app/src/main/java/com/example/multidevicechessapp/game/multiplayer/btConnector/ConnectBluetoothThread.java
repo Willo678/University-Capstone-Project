@@ -14,14 +14,14 @@ public class ConnectBluetoothThread extends Thread implements btThread {
     private final BluetoothSocket btClientSocket;
 
     private final BluetoothAdapter btAdapter;
-    private final bluetoothConnectionPage hostProcess;
+    private final bluetoothConnectionActivity hostProcess;
 
     private final String TAG = "Bluetooth Client";
 
     public BluetoothSocket connection;
 
     @SuppressLint("MissingPermission")
-    public ConnectBluetoothThread(bluetoothConnectionPage hostProcess, BluetoothDevice device){
+    public ConnectBluetoothThread(bluetoothConnectionActivity hostProcess, BluetoothDevice device){
 
 
         this.device = device;
@@ -29,7 +29,7 @@ public class ConnectBluetoothThread extends Thread implements btThread {
         this.btAdapter = hostProcess.btAdapter;
         BluetoothSocket tmp = null;
         try {
-            tmp = device.createRfcommSocketToServiceRecord(bluetoothConnectionPage.uuid);
+            tmp = device.createRfcommSocketToServiceRecord(bluetoothConnectionActivity.uuid);
         } catch (IOException e) {
             Log.e(TAG, "Error creating Bluetooth Socket");
         }

@@ -17,13 +17,22 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.example.multidevicechessapp.game.multiplayer.btConnector.bluetoothConnectionPage;
+import com.example.multidevicechessapp.game.multiplayer.btConnector.bluetoothConnectionActivity;
 import com.example.multidevicechessapp.game.passandplay.passandplay_game;
 import com.example.multidevicechessapp.game.singleplayer.singleplayer_game;
 import com.example.multidevicechessapp.settings.SettingsWheel;
 
+/**
+ * Homescreen Activity for the application, allows for user to select game mode and ensures Bluetooth permissions for Multiplayer mode
+ */
 public class MainActivity extends BaseActivity {
 
+    /**
+     * onCreate method for {@link MainActivity} - Sets button listeners and creates settings wheel object
+     * @param savedInstanceState If the activity is being re-initialized after
+     *     previously being shut down then this Bundle contains the data it most
+     *     recently supplied in {@link #onSaveInstanceState}.  <b><i>Note: Otherwise it is null.</i></b>
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -49,13 +58,17 @@ public class MainActivity extends BaseActivity {
 
         multiplayerButton.setOnClickListener(v -> {
             if (BluetoothEnabled()) {
-                startActivity(new Intent(MainActivity.this, bluetoothConnectionPage.class));
+                startActivity(new Intent(MainActivity.this, bluetoothConnectionActivity.class));
             } else {
                 requestBluetoothPermissions();
             }
         });
     }
 
+    /**
+     * Requests Bluetooth permissions from the user; displays appropriate message if denied or device does not support the feature
+     * @see #onRequestPermissionsResult
+     */
     private void requestBluetoothPermissions(){
         BluetoothManager btManager = getSystemService(BluetoothManager.class);
         BluetoothAdapter btAdapter = btManager.getAdapter();
@@ -63,17 +76,27 @@ public class MainActivity extends BaseActivity {
         //Device does not support Bluetooth
         if (btAdapter == null) {
             showDialogue("This device does not support Bluetooth", "Unfortunately, your device does not support Bluetooth functionality. As such, this part of the app will not work.");
-        }
-        String[] permissions = new String[] {
-                "android.permission.BLUETOOTH_SCAN",
-                "android.permission.BLUETOOTH_ADVERTISE",
-                "android.permission.BLUETOOTH_CONNECT",
-                "android.permission.BLUETOOTH_ADMIN",
+        } else {
+            String[] permissions = new String[] {
+                    "android.permission.BLUETOOTH_SCAN",
+                    "android.permission.BLUETOOTH_ADVERTISE",
+                    "android.permission.BLUETOOTH_CONNECT",
+                    "android.permission.BLUETOOTH_ADMIN",
 
-        };
-        requestPermissions(permissions, 1);
+            };
+            requestPermissions(permissions, 1);
+        }
     }
 
+    /**
+     * Handles the result of requesting Bluetooth permissions from the user
+     * @param requestCode The request code passed in {@link #requestPermissions}
+     * @param permissions The requested permissions. Never null.
+     * @param grantResults The grant results for the corresponding permissions
+     *     which is either {@link android.content.pm.PackageManager#PERMISSION_GRANTED}
+     *     or {@link android.content.pm.PackageManager#PERMISSION_DENIED}. Never null.
+     * @see #requestBluetoothPermissions
+     */
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults){
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
@@ -86,11 +109,15 @@ public class MainActivity extends BaseActivity {
                 }
             }
             if (success) {
-                startActivity(new Intent(MainActivity.this, bluetoothConnectionPage.class));
+                startActivity(new Intent(MainActivity.this, bluetoothConnectionActivity.class));
             } else {showDialogue("Please Enable Bluetooth", "This part of the app requires Bluetooth functionality. Please accept the requested permissions to proceed.");}
         }
     }
 
+    /**
+     * Helper method; checks whether Bluetooth permissions have been enabled
+     * @return Boolean - whether enabled
+     */
     private boolean BluetoothEnabled(){
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED){
             Log.i("Is Bluetooth Enabled: ", "True");
@@ -100,6 +127,11 @@ public class MainActivity extends BaseActivity {
             return false;}
     }
 
+    /**
+     * Helper method; shows an {@link AlertDialog} with a given title and message
+     * @param title Given title
+     * @param message Given message
+     */
     private void showDialogue(String title, String message){
         new AlertDialog.Builder(this)
                 .setTitle(title)

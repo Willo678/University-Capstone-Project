@@ -49,7 +49,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".game.multiplayer.btConnector.bluetoothConnectionPage"
+            android:name=".game.multiplayer.btConnector.bluetoothConnectionActivity"
             android:exported="true" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

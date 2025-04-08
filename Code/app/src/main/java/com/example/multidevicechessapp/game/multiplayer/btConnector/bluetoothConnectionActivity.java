@@ -44,11 +44,11 @@ import java.util.UUID;
 import java.util.concurrent.Executor;
 import java.util.regex.Pattern;
 
-public class bluetoothConnectionPage extends BaseActivity {
+public class bluetoothConnectionActivity extends BaseActivity {
 
     private baseApplication app;
 
-    private final bluetoothConnectionPage self = this;
+    private final bluetoothConnectionActivity self = this;
     private Button hostButton;
     private Button clientButton;
     private ConstraintLayout loadingDisplay;
@@ -73,7 +73,7 @@ public class bluetoothConnectionPage extends BaseActivity {
             BluetoothDevice device = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
 
             //If missing permission, return
-            if (ActivityCompat.checkSelfPermission(bluetoothConnectionPage.this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
+            if (ActivityCompat.checkSelfPermission(bluetoothConnectionActivity.this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
                 missingBTPermissions("Please Enable Bluetooth", "This part of the app requires Bluetooth functionality. Please enable Bluetooth to proceed.");
             }
 
@@ -264,7 +264,7 @@ public class bluetoothConnectionPage extends BaseActivity {
     public void successfulConnection(BluetoothSocket socket) {
         if (socket != null) {
             app.setBtConnection(socket);
-            startActivity(new Intent(bluetoothConnectionPage.this, multiplayer_game.class));
+            startActivity(new Intent(bluetoothConnectionActivity.this, multiplayer_game.class));
         } else {Log.i("btConnectionPage - Success", "btDevice was null");}
     }
 

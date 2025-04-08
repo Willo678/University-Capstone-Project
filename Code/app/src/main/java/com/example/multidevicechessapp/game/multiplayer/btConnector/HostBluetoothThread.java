@@ -20,7 +20,7 @@ import kotlin.random.Random;
 public class HostBluetoothThread extends Thread implements btThread {
 
     baseApplication app;
-    private final bluetoothConnectionPage hostProcess;
+    private final bluetoothConnectionActivity hostProcess;
 
     private final BluetoothServerSocket btServerSocket;
     private final String TAG = "Bluetooth Host";
@@ -30,7 +30,7 @@ public class HostBluetoothThread extends Thread implements btThread {
     public BluetoothSocket connection;
 
     @SuppressLint("MissingPermission")
-    public HostBluetoothThread(bluetoothConnectionPage hostProcess){ //Sets up bluetooth server socket
+    public HostBluetoothThread(bluetoothConnectionActivity hostProcess){ //Sets up bluetooth server socket
         this.hostProcess = hostProcess;
         BluetoothServerSocket tmp = null;
         app = (baseApplication) hostProcess.getApplication();
@@ -40,7 +40,7 @@ public class HostBluetoothThread extends Thread implements btThread {
         hostProcess.btAdapter.setName("Chess Host" + " : " + name);
 
         try {
-            tmp = hostProcess.btAdapter.listenUsingRfcommWithServiceRecord(("Chess Host"), bluetoothConnectionPage.uuid);
+            tmp = hostProcess.btAdapter.listenUsingRfcommWithServiceRecord(("Chess Host"), bluetoothConnectionActivity.uuid);
             Log.i(TAG, tmp.toString());
         } catch (IOException e) {
             Log.e(TAG, "Socket's listen() method failed", e);
