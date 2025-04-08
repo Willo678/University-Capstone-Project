@@ -17,11 +17,25 @@ import androidx.annotation.RequiresPermission;
 import java.util.concurrent.Executor;
 import java.util.regex.Pattern;
 
+/**
+ * Class responsible for searching for a host and establishing a connection
+ * @see HostBluetoothThread
+ * @see bluetoothConnectionActivity
+ */
 public class ConnectBluetoothThread extends Thread {
 
+    /** Tag used for Logging*/
     private static final String logTag = "Bluetooth Connection Thread";
+
+    /** Reference to parent Activity*/
     private final bluetoothConnectionActivity parent;
+    /** Stores association request used when searching, filters for specific names*/
     private final AssociationRequest pairingRequest;
+
+    /**
+     * Constructor, instantiates {@link #pairingRequest}
+     * @param parent {@link #parent}
+     */
     public ConnectBluetoothThread(bluetoothConnectionActivity parent) {
         this.parent = parent;
         BluetoothDeviceFilter dv = new BluetoothDeviceFilter.Builder()
@@ -32,6 +46,15 @@ public class ConnectBluetoothThread extends Thread {
                 .build();
     }
 
+    /**
+     * Firstly, uses {@link CompanionDeviceManager} to search for a device to associate with and presents this to the user
+     * <br>
+     * Once a device is found and the user chooses to associate with it, attempts to form a connection
+     * <br>
+     * If successful, returns the {@link BluetoothSocket} object to the {@link bluetoothConnectionActivity#successfulConnection Parent}
+     * @see CompanionDeviceManager#associate
+     * @see BluetoothDevice#createRfcommSocketToServiceRecord
+     */
     @Override
     public void run() {
         CompanionDeviceManager deviceManager = (CompanionDeviceManager) parent.getSystemService(Context.COMPANION_DEVICE_SERVICE);
@@ -48,7 +71,6 @@ public class ConnectBluetoothThread extends Thread {
                 }
             }
 
-
             @Override // Called when the user selects a device and creates an association
             @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
             public void onAssociationCreated(@NonNull AssociationInfo associationInfo) {
@@ -60,8 +82,10 @@ public class ConnectBluetoothThread extends Thread {
                     assert btD != null;
                     socket = btD.createRfcommSocketToServiceRecord(bluetoothConnectionActivity.uuid);
                     Log.i(logTag, "Attempting to connect");
+
                     socket.connect();
                     Log.i(logTag, "Connected");
+                    
                     parent.successfulConnection(socket);
                 } catch (Exception e) {
                     Log.e(logTag, "Error", e);
@@ -71,7 +95,7 @@ public class ConnectBluetoothThread extends Thread {
             @Override
             public void onFailure(CharSequence errorMessage) {
                 // To handle the failure.
-                parent.buttonPress(0);
+                parent.switchMode(0);
             }
         });
     }

@@ -15,31 +15,48 @@ import java.io.IOException;
 import kotlin.random.Random;
 
 
+/**
+ * Class responsible for hosting and listening for a client to establish a connection with
+ * @see ConnectBluetoothThread
+ * @see bluetoothConnectionActivity
+ */
 public class HostBluetoothThread extends Thread {
 
-    private final bluetoothConnectionActivity hostProcess;
+    /** Tag used for Logging*/
     private static final String logTag = "Bluetooth Host";
 
+    /** Reference to parent Activity*/
+    private final bluetoothConnectionActivity parent;
 
+
+    /**
+     * Constructor, sets {@link android.bluetooth.BluetoothAdapter BluetoothAdapter} name
+     * @param parent {@link #parent}
+     */
     @SuppressLint("MissingPermission")
-    public HostBluetoothThread(bluetoothConnectionActivity hostProcess){ //Sets up bluetooth server socket
-        this.hostProcess = hostProcess;
+    public HostBluetoothThread(bluetoothConnectionActivity parent){
+        this.parent = parent;
 
-        String hostName = PreferenceManager.getDefaultSharedPreferences(hostProcess.getBaseContext()).getString("displayName", Integer.toString(Random.Default.nextInt(1000)));
-        hostProcess.btAdapter.setName("Chess Host" + " : " + hostName);
+        String hostName = PreferenceManager.getDefaultSharedPreferences(parent.getBaseContext()).getString("displayName", Integer.toString(Random.Default.nextInt(1000)));
+        parent.btAdapter.setName("Chess Host" + " : " + hostName);
     }
 
 
-    @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    /**
+     * Creates a {@link BluetoothServerSocket} object and listens for an incoming connection.
+     * <br>
+     * Upon accepted incoming connection, returns the {@link BluetoothSocket} object to the {@link bluetoothConnectionActivity#successfulConnection Parent}
+     * @see android.bluetooth.BluetoothAdapter#listenUsingRfcommWithServiceRecord
+     */
     @Override
+    @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
     public void run() {
         setName("acceptThread");
 
 
-
         BluetoothSocket socket = null;
 
-        try (BluetoothServerSocket btServerSocket = hostProcess.btAdapter.listenUsingRfcommWithServiceRecord(("Chess Host"), bluetoothConnectionActivity.uuid)) {
+        try (BluetoothServerSocket btServerSocket = parent.btAdapter.listenUsingRfcommWithServiceRecord(("Chess Host"), bluetoothConnectionActivity.uuid)) {
             while (!Thread.currentThread().isInterrupted() && socket == null) {
 
                 try {
@@ -54,7 +71,7 @@ public class HostBluetoothThread extends Thread {
                 if (socket != null) {
                     //Manage connection
                     Log.i(logTag, "Successfully connected");
-                    hostProcess.successfulConnection(socket);
+                    parent.successfulConnection(socket);
                 }
             }
         } catch (Exception e) {Log.e(logTag, "Error", e);}

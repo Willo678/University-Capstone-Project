@@ -1,7 +1,6 @@
 package com.example.multidevicechessapp.game.multiplayer_btConnector;
 
 import android.Manifest;
-import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothManager;
@@ -29,28 +28,53 @@ import com.example.multidevicechessapp.settings.SettingsWheel;
 
 import java.util.UUID;
 
+/**
+ * Activity responsible for negotiating a Bluetooth connection
+ * <br>
+ * User can either choose to host or search for a multiplayer session
+ * @see ConnectBluetoothThread
+ * @see HostBluetoothThread
+ */
 public class bluetoothConnectionActivity extends BaseActivity {
 
-    private static final String logTag = "Bluetooth Connection Page";
+    protected static final String logTag = "Bluetooth Connection Page";
 
+
+    /** Reference to button for hosting*/
     private Button hostButton;
+    /** Reference to button for searching */
     private Button clientButton;
+    /** Reference to loading display*/
     private ConstraintLayout loadingDisplay;
+    /** Reference to loading display text*/
     private TextView loadingText;
 
 
-
+    /** Reference to {@link BluetoothAdapter}*/
     protected BluetoothAdapter btAdapter;
     protected static UUID uuid = UUID.fromString("fa87c0d0-afac-11de-8a39-0800200c9a66");
 
+    /**
+     * Stores either an instance of {@link ConnectBluetoothThread} or {@link HostBluetoothThread}
+     */
     private Thread thread;
 
+    /** Tracks the current mode:
+     * <ul>
+     *     <li>Idle - 0</li>
+     *     <li>Hosting - 1</li>
+     *     <li>Searching - 2</li>
+     * </ul>
+     */
     public int btMode = 0;
 
 
-
-
-    @SuppressLint("MissingPermission")
+    /**
+     * onCreate method - Instantiates certain fields and performs permission checks
+     * @param savedInstanceState If the activity is being re-initialized after
+     *     previously being shut down then this Bundle contains the data it most
+     *     recently supplied in {@link #onSaveInstanceState}.  <b><i>Note: Otherwise it is null.</i></b>
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -94,21 +118,56 @@ public class bluetoothConnectionActivity extends BaseActivity {
         loadingDisplay.setVisibility(View.GONE);
 
 
-        hostButton.setOnClickListener(v -> buttonPress(1));
-        clientButton.setOnClickListener(v -> buttonPress(2));
+        hostButton.setOnClickListener(v -> switchMode(1));
+        clientButton.setOnClickListener(v -> switchMode(2));
 
     }
 
-    @SuppressLint("MissingPermission")
-    protected void buttonPress(int source){
-        killallThreads();
-        btMode = (btMode==source) ? 0 : source;
+    /**
+     * Helper method, detects whether Bluetooth connection permissions have been granted
+     * @return Whether granted or not
+     */
+    private boolean BluetoothEnabled(){
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED){
+            Log.i(logTag, "Is Bluetooth Enabled: True");
+            return true;
+        } else {
+            Log.i(logTag, "Is Bluetooth Enabled: False");
+            return false;}
+    }
+
+    /**
+     * Called when required permissions are lacking
+     * <br>
+     * Shows an appropriate message dialogue, then finishes
+     * @param messageTitle Message Title
+     * @param message Message Text
+     */
+    private void missingBTPermissions(String messageTitle, String message) {
+        new AlertDialog.Builder(this)
+                .setTitle(messageTitle)
+                .setMessage(message)
+                .setNeutralButton(android.R.string.ok, (dialog, which) -> finish()).show();
+        finish();
+    }
+
+
+
+    /**
+     * Handles switching between idle, hosting and searching
+     * @param newMode Mode to switch to
+     * @see #btMode
+     * @see #bt_Host()
+     * @see #bt_Client()
+     */
+    protected void switchMode(int newMode){
+        killThreads();
+        btMode = (btMode==newMode) ? 0 : newMode;
 
         loadingDisplay.setVisibility(View.GONE);
         hostButton.setPressed(false);
         clientButton.setPressed(false);
 
-        if (btAdapter.isDiscovering()) {btAdapter.cancelDiscovery();}
 
         if (btMode == 1) {
             Log.i(logTag, "Begun Hosting");
@@ -128,41 +187,34 @@ public class bluetoothConnectionActivity extends BaseActivity {
         }
     }
 
-    private boolean BluetoothEnabled(){
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED){
-            Log.i(logTag, "Is Bluetooth Enabled: True");
-            return true;
-        } else {
-            Log.i(logTag, "Is Bluetooth Enabled: False");
-            return false;}
-    }
 
-    private void showDialogue(String title, String message){
-        new AlertDialog.Builder(this)
-                .setTitle(title)
-                .setMessage(message)
-                .setNeutralButton(android.R.string.ok, (dialog, which) -> finish()).show();
-    }
-
-
+    /** Starts {@link HostBluetoothThread}*/
     private void bt_Host(){
         thread = new HostBluetoothThread(this);
         thread.start();
     }
 
+    /** Starts {@link ConnectBluetoothThread}*/
     private void bt_Client(){
         thread = new ConnectBluetoothThread(this);
         thread.start();
     }
 
-    private void killallThreads(){
+    /** Attempts to stop {@link #thread} if running*/
+    private void killThreads(){
         try {
             thread.interrupt();
         } catch (Exception e){Log.e(logTag, "Error closing thread", e);}
         thread = null;
     }
 
-    //to be called by a thread upon successful creation and takes an instance of the socket
+
+    /**
+     * Called by a thread upon successful negotiation of a connection
+     * <br>
+     * Launches the multiplayer {@link game_Bluetooth game}
+     * @param socket Connection Instance
+     */
     public void successfulConnection(BluetoothSocket socket) {
         if (socket != null) {
             baseApplication.setBtConnection(socket);
@@ -170,13 +222,6 @@ public class bluetoothConnectionActivity extends BaseActivity {
         } else {Log.e(logTag, "Error initiating successful connection - btDevice was null");}
     }
 
-    private void missingBTPermissions(String messageTitle, String message) {
-        showDialogue(messageTitle, message);
-        missingBTPermissions();
-    }
-    private void missingBTPermissions() {
-        finish();
-    }
 
 }
 
