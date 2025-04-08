@@ -81,10 +81,10 @@ public class game_Bluetooth extends GameActivity {
 
 
     //Handles input events within the board area of the screen
-    protected void inputEvent(int xSquare, int ySquare){
+    protected void boardInputEvent(int xSquare, int ySquare){
         if (playingAsWhite!=isWhiteTurn){return;}
 
-        super.inputEvent(xSquare, ySquare);
+        super.boardInputEvent(xSquare, ySquare);
     }
 
     @Override
@@ -101,8 +101,8 @@ public class game_Bluetooth extends GameActivity {
 
         super.MakeMove(selfOriginating, m);
 
-        if (MoveGenerator.isCheckMated(b, true)) {showEndDialogue(false);}
-        if (MoveGenerator.isCheckMated(b, false)) {showEndDialogue(true);}
+        if (MoveGenerator.isCheckMated(internalBoard, true)) {showEndDialogue(false);}
+        if (MoveGenerator.isCheckMated(internalBoard, false)) {showEndDialogue(true);}
     }
 
 

@@ -32,6 +32,7 @@ import com.example.multidevicechessapp.engine.Board;
 import com.example.multidevicechessapp.engine.ChessType;
 import com.example.multidevicechessapp.engine.Move;
 import com.example.multidevicechessapp.engine.MoveGenerator;
+import com.example.multidevicechessapp.engine.Piece;
 import com.example.multidevicechessapp.engine.Point;
 import com.example.multidevicechessapp.util.ResourceHandler;
 
@@ -51,54 +52,97 @@ import java.util.Objects;
  */
 public abstract class GameActivity extends BaseActivity {
 
+    /** Reference to {@link MediaPlayer} for playing sfx on {@link #MakeMove}*/
     protected MediaPlayer sfx_move;
+    /** Tracks whether this is the first run of this activity*/
     protected boolean firstRun = true;
+    /** Reference to thread for handling opponent if applicable*/
     protected Thread opponentThread = new Thread(()->{});
 
 
     // Board Information
-    protected Board b = new Board();
+    /** The {@link Board} object used in the backend of the application*/
+    protected Board internalBoard = new Board();
+    /** Reference to the Board background image displayed on the frontend*/
     protected ImageView boardDisplay;
+    /** Size of the board in px, calculated if {@link #firstRun} in {@link #onWindowFocusChanged}*/
     protected int boardSize = 0;
+
+    /** Size of the board in px, calculated at the same time as {@link #boardSize}*/
     protected int squareSize = 0;
+    /** Top-left X&Y coordinates of the board, calculated at the same time as {@link #boardSize}*/
     protected int[] boardXY = new int[2];
+    /** Colour of the board, derived from app theme*/
     protected int boardColor;
 
 
 
     // Board Overlay Display Information
+    /** Stores each ImageView used to render {@link Piece Pieces}*/
     protected Map<Integer, ImageView> boardPieces = new HashMap<>(32);
-    protected ArrayList<ImageView> boardMoves = new ArrayList<>();
+    /** Stores each ImageView used to render available {@link Move Moves}*/
+    protected ArrayList<ImageView> possibleMoveIcons = new ArrayList<>();
+    /** Tracks the number of each kind of taken piece; e.g. <code>{"wPAWN":3, "bPAWN":1}</code>*/
     protected Map<String, Integer> takenPieces = new HashMap<>();
+    /** Stores both ImageViews used to render start and end {@link Point Points} after {@link #MakeMove}*/
     protected ImageView[] pastMoveHighlights = new ImageView[2];
+
+    /** Stores the ImageView used to render the currently selected grid location on {@link #boardInputEvent}*/
     protected ImageView boardSelectionHighlight;
+    /** Colour of the overlay, used for {@link #pastMoveHighlights}*/
     protected int pastMoveHighlightColour = Color.argb(100, 255, 255, 0);
 
 
 
     // Move Making Information
+    /** Whether the player is playing as White (true) or Black (false)*/
     protected boolean playingAsWhite = true;
+    /** Whether it is White's turn*/
     protected boolean isWhiteTurn = true;
+    /** Used during move selection, whether the player is selecting a piece to move (true), or a destination (false)*/
     protected boolean selectingSelf = true;
-    protected Point start;
+    /** Used during move selection, tracks starting move*/
+    protected Point move_start;
+    /** Used during move selection, available moves from {@link #move_start}*/
     protected ArrayList<Move> possibleMoves;
 
 
 
     // Player Information
+    /** Reference to ConstraintLayout storing opponents information*/
     protected ConstraintLayout opponentInfoView;
+    /** Reference to ConstraintLayout storing own information*/
     protected ConstraintLayout selfInfoView;
+    /** Reference to ImageView storing opponents profile picture*/
     protected ImageView opponentImage;
+    /** Reference to ImageView storing own profile picture*/
     protected ImageView selfImage;
 
     // Info follows format: Name, isHost, isWhite, etc.
+    /**
+     * Array of Strings, storing information relating to self.
+     * <br>
+     * Follows the format: Name, isHost, isWhite, etc.
+     * @see #opponentInfo
+     */
     protected String[] selfInfo = new String[10];
+    /**
+     * Array of Strings, storing information relating to opponent.
+     * <br>
+     * Follows the same format as own information.
+     * @see #selfInfo
+     */
     protected String[] opponentInfo = new String[10];
 
 
-
-
-
+    /**
+     * Super onCreate method for all game activities, sets fields such as {@link #opponentInfoView}, {@link #boardDisplay}, etc. now that layout has been loaded
+     * <br>
+     * Also responsible for initialising the board object and appropriately setting {@link #selfInfo}
+     * @param savedInstanceState If the activity is being re-initialized after
+     *     previously being shut down then this Bundle contains the data it most
+     *     recently supplied in {@link #onSaveInstanceState}.  <b><i>Note: Otherwise it is null.</i></b>
+     */
     @SuppressLint("MissingInflatedId")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -117,7 +161,7 @@ public abstract class GameActivity extends BaseActivity {
         getTheme().resolveAttribute(com.google.android.material.R.attr.colorAccent, val, true);
         pastMoveHighlightColour = val.data;
 
-        b.init_Board();
+        internalBoard.init_Board();
 
 
         //Gets preferences
@@ -132,7 +176,7 @@ public abstract class GameActivity extends BaseActivity {
         Log.i("Preferred colour", (preferences.get("chosenColour") + ": " +prefersWhite));
         selfInfo = new String[] {
                 username,                                               //Username
-                String.valueOf(baseApplication.isHost),                             //isHost
+                String.valueOf(baseApplication.isHost),                 //isHost
                 String.valueOf(prefersWhite)                            //preferred colour
         };
 
@@ -154,8 +198,18 @@ public abstract class GameActivity extends BaseActivity {
     }
 
 
+    /** Abstract method, contains non-shared code to be executed on first run*/
     protected abstract void onFirstRun();
 
+    /**
+     * Detects whether window focus changed
+     * <br>
+     * Used to initialise some variables on {@link #firstRun}, such as {@link #boardSize} and {@link #boardXY}. Also calls {@link #onFirstRun}.
+     * <br>
+     * This is done here rather than in onCreate, because the layout has not properly inflated by that point.
+     * @param hasFocus Whether the window of this activity has focus.
+     *
+     */
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
@@ -187,8 +241,15 @@ public abstract class GameActivity extends BaseActivity {
     }
 
 
-    //Overrides default touch event handling, detects if touch was within bounds of board
-    //If so, calculates which square of the board the input was on
+
+    /**
+     * Overrides default touch event handling, and calculates whether the input event was within bounds of the {@link #boardDisplay}
+     * <br>
+     * If so, calculates which square of the board said input was on and calls {@link #boardInputEvent}
+     * @param event The touch screen event being processed.
+     *
+     * @return Standard value returned by {@link android.app.Activity#onTouchEvent Super}
+     */
     @Override
     public boolean onTouchEvent(MotionEvent event) {
 
@@ -197,13 +258,18 @@ public abstract class GameActivity extends BaseActivity {
             int xSquare = (int) (event.getX()-boardXY[0])/squareSize;
             int ySquare = (int) (event.getY()-boardXY[1])/squareSize;
 
-            inputEvent(xSquare, ySquare);
+            boardInputEvent(xSquare, ySquare);
         }
 
         return super.onTouchEvent(event);
     }
 
 
+    /**
+     * Responsible for updating player information, setting appropriate profile images (Slightly different behaviour depending on game instance)
+     * <br>
+     * Calls {@link #displayBoard} and {@link #updateTurnDisplay} after updating information
+     */
     @SuppressLint("SetTextI18n")
     protected void updateInfo() {
 
@@ -237,6 +303,12 @@ public abstract class GameActivity extends BaseActivity {
         updateTurnDisplay();
     }
 
+    /**
+     * Updates the turn display indicator to indicate to the user which player's turn it is
+     * @see #updateInfo
+     * @see #boardInputEvent
+     * @see #MakeMove
+     */
     protected void updateTurnDisplay() {
         TextView opponentIndicator = findViewById(R.id.game_opponent_turnIndicator);
         TextView selfIndicator = findViewById(R.id.game_self_turnIndicator);
@@ -254,10 +326,18 @@ public abstract class GameActivity extends BaseActivity {
     }
 
 
-
+    /**
+     * Displays the current state of the {@link #internalBoard} object graphically from the correct perspective of the user
+     * <br>
+     * Called whenever the state of the board is updated
+     * @see #boardXY
+     * @see #boardSize
+     * @see #boardPieces
+     * @see #pastMoveHighlights
+     */
     protected void displayBoard(){
 
-        //Initialise board
+        //Initialise piece icons
         if (boardPieces.isEmpty()){
             for (int i=0; i<32; i++){
                 boardPieces.put(i, new ImageView(this));
@@ -268,21 +348,21 @@ public abstract class GameActivity extends BaseActivity {
 
         //Places piece icons (32 total)
         for (int i=0; i<32; i++){
-            int x = b.pieceList_Get(i).getX();
-            int y = b.pieceList_Get(i).getY();
-            boolean isWhite = b.pieceList_Get(i).isWhite();
+            int x = internalBoard.pieceList_Get(i).getX();
+            int y = internalBoard.pieceList_Get(i).getY();
+            boolean isWhite = internalBoard.pieceList_Get(i).isWhite();
 
 
             ImageView im = boardPieces.get(i);
 
             //If piece has been taken or is null, hides icon and skips
-            if (b.pieceList_Get(i)==null) {continue;}
+            if (internalBoard.pieceList_Get(i)==null) {continue;}
 
             if (im!=null) {
-                if (b.pieceList_Get(i).getX()==-1){im.setVisibility(View.GONE); continue;}
+                if (internalBoard.pieceList_Get(i).getX()==-1){im.setVisibility(View.GONE); continue;}
 
                 //Allocates appropriate image resource for the piece type in question
-                int resourceID = ResourceHandler.getPieceImage(b.pieceList_Get(i).getType(), isWhite);
+                int resourceID = ResourceHandler.getPieceImage(internalBoard.pieceList_Get(i).getType(), isWhite);
                 im.setImageResource(resourceID);
 
                 //Sets appropriate image location on the board
@@ -298,19 +378,25 @@ public abstract class GameActivity extends BaseActivity {
     }
 
 
+    /**
+     * Displays the list of {@link #possibleMoves} using {@link #possibleMoveIcons}
+     * @see #boardXY
+     * @see #boardSize
+     * @see #boardInputEvent
+     */
     protected void displayMoves() {
 
         //If arraylist of ImageViews is empty, initialises 32 new image views
-        if (boardMoves.isEmpty()){
+        if (possibleMoveIcons.isEmpty()){
             for (int i=0; i<32; i++){
-                boardMoves.add(new ImageView(this));
-                this.addContentView(boardMoves.get(i), new ViewGroup.LayoutParams(squareSize, squareSize));
-                boardMoves.get(i).setImageResource(R.drawable.possiblemove_0);
+                possibleMoveIcons.add(new ImageView(this));
+                this.addContentView(possibleMoveIcons.get(i), new ViewGroup.LayoutParams(squareSize, squareSize));
+                possibleMoveIcons.get(i).setImageResource(R.drawable.possiblemove_0);
             }
         }
 
         //Hides each image view, just to be safe
-        for (ImageView v : boardMoves){
+        for (ImageView v : possibleMoveIcons){
             v.setVisibility(View.GONE);
         }
 
@@ -318,19 +404,33 @@ public abstract class GameActivity extends BaseActivity {
         if (!selectingSelf) {
             for (int i=0; i<possibleMoves.size(); i++){
                 Move m = possibleMoves.get(i);
-                boardMoves.get(i).setX(boardXY[0] + (squareSize * (m.end.x)));
-                boardMoves.get(i).setY(boardXY[1] + (squareSize * ((playingAsWhite) ? 7-m.end.y : m.end.y)));
-                boardMoves.get(i).setVisibility(View.VISIBLE);
+                possibleMoveIcons.get(i).setX(boardXY[0] + (squareSize * (m.end.x)));
+                possibleMoveIcons.get(i).setY(boardXY[1] + (squareSize * ((playingAsWhite) ? 7-m.end.y : m.end.y)));
+                possibleMoveIcons.get(i).setVisibility(View.VISIBLE);
             }
         }
 
     }
 
 
-    protected void inputEvent(int xSquare, int ySquare) {
+    /**
+     * Responsible for handling input within the board area of the screen
+     * <br> <br>
+     * Firstly {@link #selectingSelf} is true, allows the user to select a piece owned by themself, then displays available moves and sets {@link #selectingSelf} to false
+     * <br>
+     * Next, allows the user to selecting a move to make and either calls {@link #MakeMove} or sets {@link #selectingSelf} to true in the event of an invalid selection
+     * @param xSquare The X-Coordinate of the input
+     * @param ySquare The Y-Coordinate of the input
+     * Note that input X&Y coordinates do not necessarily correspond to {@link Board} coordinates, as they depend on the perspective of the user
+     * @see #MakeMove
+     * @see #onTouchEvent
+     * @see #boardSelectionHighlight
+     * @see #displayMoves()
+     */
+    protected void boardInputEvent(int xSquare, int ySquare) {
         int y = (playingAsWhite || (this instanceof game_passandplay)) ? 7 - ySquare : ySquare;
 
-        Point p = b.mailbox_Get(xSquare, y);
+        Point p = internalBoard.mailbox_Get(xSquare, y);
         boolean isSelfSelection = true;
 
         updateTurnDisplay();
@@ -346,20 +446,20 @@ public abstract class GameActivity extends BaseActivity {
         }
 
 
-        if (isSelfSelection == selectingSelf || (start!=null && start.holding!=null && p!=null && p.holding!=null && start.holding.getType()==ChessType.KING && p.holding.getType()==ChessType.ROOK)) {
+        if (isSelfSelection == selectingSelf || (move_start !=null && move_start.holding!=null && p!=null && p.holding!=null && move_start.holding.getType()==ChessType.KING && p.holding.getType()==ChessType.ROOK)) {
 
             boardSelectionHighlight.setX(boardXY[0] + (squareSize * (xSquare)));
             boardSelectionHighlight.setY(boardXY[1] + (squareSize * (ySquare)));
             boardSelectionHighlight.setVisibility(View.VISIBLE);
 
             if (selectingSelf) {
-                start = p;
-                possibleMoves = MoveGenerator.getPossibleLegalMoves(b, xSquare, y);
+                move_start = p;
+                possibleMoves = MoveGenerator.getPossibleLegalMoves(internalBoard, xSquare, y);
                 if (!possibleMoves.isEmpty()) {
                     selectingSelf = false;
                 }
             } else {
-                int moveIndex = possibleMoves.indexOf(new Move(start, p));
+                int moveIndex = possibleMoves.indexOf(new Move(move_start, p));
 
                 if (moveIndex!=-1){
 
@@ -384,7 +484,11 @@ public abstract class GameActivity extends BaseActivity {
     }
 
 
-
+    /**
+     * Updates display of taken pieces next to each player's profile
+     * @see #takenPieces
+     * @see #MakeMove
+     */
     protected void updateTakenDisplay() {
         LinearLayout selfTakenPieces = findViewById(R.id.game_selfInfoTakenPieces);
         LinearLayout opponentTakenPieces = findViewById(R.id.game_opponentInfoTakenPieces);
@@ -414,13 +518,30 @@ public abstract class GameActivity extends BaseActivity {
     }
 
 
+    /**
+     * Abstract method for making moves to be overridden by each mode
+     * @param m Move to be made
+     */
     protected abstract void MakeMove(Move m);
+
+    /**
+     * <ul>
+     *     <li>Makes a given {@link Move}</li>
+     *     <li>Updates {@link #takenPieces} tracker</li>
+     *     <li>Puts highlighted overlays over start and end position for UX</li>
+     *     <li>Plays move sfx</li>
+     *     <li>Checks for draw</li>
+     *     <li>Toggles {@link #isWhiteTurn}</li>
+     * </ul>
+     * @param selfOriginating Whether the move originated from user input or was
+     * @param m Move to be made
+     */
     protected void MakeMove(boolean selfOriginating, Move m) {
         int x1 = m.start.x; int y1 = m.start.y;
         int x2 = m.end.x; int y2 = m.end.y;
 
 
-        String taken = b.makeMove(x1, y1, x2, y2, m.moveType);
+        String taken = internalBoard.makeMove(x1, y1, x2, y2, m.moveType);
         if (!taken.isEmpty()){takenPieces.merge(taken, 1, Integer::sum); updateTakenDisplay();}
 
 
@@ -441,7 +562,7 @@ public abstract class GameActivity extends BaseActivity {
 
         sfx_move.start();
 
-        if (b.n_half_moves>=50) {
+        if (internalBoard.n_half_moves>=50) {
             showEndDialogue("Game Draw", "Fifty moves have been played without capture or pawn movement", "The game has come to a draw");
         }
 
@@ -449,6 +570,7 @@ public abstract class GameActivity extends BaseActivity {
     }
 
 
+    /** onDestroy method, releases resources and interrupts any running threads*/
     @Override
     protected void onDestroy() {
         this.sfx_move.release();
@@ -457,6 +579,19 @@ public abstract class GameActivity extends BaseActivity {
     }
 
     //Handles promotion of pieces
+
+    /**
+     * This method is called if a move is to be made in which a {@link ChessType#PAWN Pawn} is to be promoted
+     * <br>
+     * Displays an overlay to the user, presenting them with options as to which {@link ChessType type} to promote to.
+     * <br><br>
+     * In the case of selection, then calls {@link #MakeMove}.
+     * <br>
+     * In the case of closing the dialogue, the user can choose to make a different move.
+     * @param m Move to be made
+     * @see #boardInputEvent
+     * @see #MakeMove
+     */
     protected void showPromotionDialogue(Move m) {
         //Creates new dialogue and gives it the appropriate layout
         Dialog dialog = new Dialog(this);
@@ -511,11 +646,19 @@ public abstract class GameActivity extends BaseActivity {
         });
 
 
-        dialog.setOnCancelListener(dialog1 -> Log.i("Dialogue Testing", "Cancelled"));
+        dialog.setOnCancelListener(dialog1 -> {selectingSelf=true; Log.i("Dialogue Testing", "Cancelled");});
 
         dialog.show();
     }
 
+    /**
+     * Displays a 'game over' dialogue to the user, with given title and two messages
+     * <br><br>
+     * Upon exiting dialogue, finishes activity.
+     * @param title Given title
+     * @param msg1 Line 1
+     * @param msg2 Line 2
+     */
     protected void showEndDialogue(String title, String msg1, String msg2) {
         //Creates new dialogue and gives it the appropriate layout
         Dialog dialog = new Dialog(this);

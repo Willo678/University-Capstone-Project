@@ -65,10 +65,10 @@ public class game_AI extends GameActivity {
 
 
     //Handles input events within the board area of the screen
-    protected void inputEvent(int xSquare, int ySquare){
+    protected void boardInputEvent(int xSquare, int ySquare){
         if (!isPlayerTurn){return;}
 
-        super.inputEvent(xSquare, ySquare);
+        super.boardInputEvent(xSquare, ySquare);
     }
 
     @Override
@@ -81,8 +81,8 @@ public class game_AI extends GameActivity {
     protected void MakeMove(boolean selfOriginating, Move m){
         super.MakeMove(selfOriginating, m);
 
-        if (MoveGenerator.isCheckMated(b, true)) {showEndDialogue(false);}
-        if (MoveGenerator.isCheckMated(b, false)) {showEndDialogue(true);}
+        if (MoveGenerator.isCheckMated(internalBoard, true)) {showEndDialogue(false);}
+        if (MoveGenerator.isCheckMated(internalBoard, false)) {showEndDialogue(true);}
 
         isPlayerTurn = !selfOriginating;
     }
@@ -132,7 +132,7 @@ public class game_AI extends GameActivity {
             while (true) {
                 if (!isPlayerTurn) {
                     Log.i("AI Opponent", "Searching for move");
-                    Move m = ai.search(b.toFEN());
+                    Move m = ai.search(internalBoard.toFEN());
                     if (m==null) {break;}
                     runOnUiThread(() -> MakeMove(false, m));
                     isPlayerTurn = true;
