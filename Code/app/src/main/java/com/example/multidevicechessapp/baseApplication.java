@@ -3,15 +3,15 @@ package com.example.multidevicechessapp;
 import android.app.Application;
 import android.bluetooth.BluetoothSocket;
 
+import com.example.multidevicechessapp.game.multiplayer.bluetooth_game;
 import com.example.multidevicechessapp.game.multiplayer.btConnector.bluetoothConnectionActivity;
-import com.example.multidevicechessapp.game.multiplayer.multiplayer_game;
 
 /**
  * Base {@link Application} class for the app
  * <br>
  * Tracks information for multiplayer over Bluetooth: {@link #isHost Whether Hosting} and {@link #btSocket Socket Instance}
  * @see bluetoothConnectionActivity
- * @see multiplayer_game
+ * @see bluetooth_game
  */
 public class baseApplication extends Application {
 

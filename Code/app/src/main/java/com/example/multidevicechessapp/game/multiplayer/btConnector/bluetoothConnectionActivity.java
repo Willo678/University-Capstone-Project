@@ -35,7 +35,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.multidevicechessapp.BaseActivity;
 import com.example.multidevicechessapp.R;
 import com.example.multidevicechessapp.baseApplication;
-import com.example.multidevicechessapp.game.multiplayer.multiplayer_game;
+import com.example.multidevicechessapp.game.multiplayer.bluetooth_game;
 import com.example.multidevicechessapp.settings.SettingsWheel;
 
 import java.util.HashSet;
@@ -264,7 +264,7 @@ public class bluetoothConnectionActivity extends BaseActivity {
     public void successfulConnection(BluetoothSocket socket) {
         if (socket != null) {
             app.setBtConnection(socket);
-            startActivity(new Intent(bluetoothConnectionActivity.this, multiplayer_game.class));
+            startActivity(new Intent(bluetoothConnectionActivity.this, bluetooth_game.class));
         } else {Log.i("btConnectionPage - Success", "btDevice was null");}
     }
 

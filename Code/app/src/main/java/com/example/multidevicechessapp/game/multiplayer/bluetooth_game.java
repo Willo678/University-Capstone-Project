@@ -17,7 +17,7 @@ import java.util.Objects;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedDeque;
 
-public class multiplayer_game extends GameActivity {
+public class bluetooth_game extends GameActivity {
 
     private static class TransmissionPair {
         public String left;

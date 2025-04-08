@@ -1,4 +1,4 @@
-package com.example.multidevicechessapp.game.passandplay;
+package com.example.multidevicechessapp.game.multiplayer;
 
 import android.annotation.SuppressLint;
 import android.os.Bundle;

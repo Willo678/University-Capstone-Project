@@ -27,17 +27,17 @@
          >
 
         <activity
-            android:name=".game.singleplayer.singleplayer_game"
+            android:name=".game.singleplayer.AI_game"
             android:exported="false" />
         <activity
-            android:name=".game.passandplay.passandplay_game"
+            android:name=".game.multiplayer.passandplay_game"
             android:exported="false" />
         <activity
             android:name=".settings.SettingsActivity"
             android:exported="false"
             android:label="@string/settings_title" />
         <activity
-            android:name=".game.multiplayer.multiplayer_game"
+            android:name=".game.multiplayer.bluetooth_game"
             android:exported="false" />
         <activity
             android:name=".MainActivity"

@@ -33,9 +33,9 @@ import com.example.multidevicechessapp.engine.ChessType;
 import com.example.multidevicechessapp.engine.Move;
 import com.example.multidevicechessapp.engine.MoveGenerator;
 import com.example.multidevicechessapp.engine.Point;
-import com.example.multidevicechessapp.game.multiplayer.multiplayer_game;
-import com.example.multidevicechessapp.game.passandplay.passandplay_game;
-import com.example.multidevicechessapp.game.singleplayer.singleplayer_game;
+import com.example.multidevicechessapp.game.multiplayer.bluetooth_game;
+import com.example.multidevicechessapp.game.multiplayer.passandplay_game;
+import com.example.multidevicechessapp.game.singleplayer.AI_game;
 import com.example.multidevicechessapp.util.ResourceHandler;
 
 import java.util.ArrayList;
@@ -44,6 +44,12 @@ import java.util.Map;
 import java.util.Objects;
 
 
+/**
+ * Abstract base class for all game Activities
+ * @see AI_game
+ * @see passandplay_game
+ * @see bluetooth_game
+ */
 public abstract class GameActivity extends BaseActivity {
 
 
@@ -205,14 +211,14 @@ public abstract class GameActivity extends BaseActivity {
     @SuppressLint("SetTextI18n")
     protected void updateInfo() {
 
-        if (this instanceof multiplayer_game) {
+        if (this instanceof bluetooth_game) {
             Log.i("Updating info", "Is opponent host: "+opponentInfo[1]);
             if (Objects.equals(opponentInfo[1], "true")){
                 playingAsWhite = !Boolean.parseBoolean(opponentInfo[2]);
             } else {playingAsWhite = Boolean.parseBoolean(selfInfo[2]);}
             ((TextView) findViewById(R.id.game_OpponentName)).setText("Opponent - "+opponentInfo[0]);
             ((TextView) findViewById(R.id.game_SelfName)).setText("You - "+selfInfo[0]);
-        } else if (this instanceof singleplayer_game){
+        } else if (this instanceof AI_game){
             playingAsWhite = Boolean.parseBoolean(selfInfo[2]);
             ((TextView) findViewById(R.id.game_OpponentName)).setText("Opponent - AI");
             ((TextView) findViewById(R.id.game_SelfName)).setText("You - "+selfInfo[0]);
