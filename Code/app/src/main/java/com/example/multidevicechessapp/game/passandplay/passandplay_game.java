@@ -1,4 +1,4 @@
-package com.example.multidevicechessapp.game.singleplayer;
+package com.example.multidevicechessapp.game.passandplay;
 
 import android.annotation.SuppressLint;
 import android.os.Bundle;
@@ -8,7 +8,7 @@ import com.example.multidevicechessapp.engine.Move;
 import com.example.multidevicechessapp.engine.MoveGenerator;
 import com.example.multidevicechessapp.game.GameActivity;
 
-public class singleplayer_passandplay extends GameActivity {
+public class passandplay_game extends GameActivity {
 
 
     @SuppressLint("MissingInflatedId")

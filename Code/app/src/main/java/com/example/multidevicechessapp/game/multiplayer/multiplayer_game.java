@@ -138,6 +138,7 @@ public class multiplayer_game extends GameActivity {
     @Override
     protected void onDestroy() {
         opponentThread.interrupt();
+        app.setBtConnection(null);
         super.onDestroy();
     }
 

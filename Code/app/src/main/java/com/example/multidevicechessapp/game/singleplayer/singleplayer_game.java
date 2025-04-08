@@ -10,7 +10,7 @@ import com.example.multidevicechessapp.engine.Move;
 import com.example.multidevicechessapp.engine.MoveGenerator;
 import com.example.multidevicechessapp.game.GameActivity;
 
-public class singleplayer_ai extends GameActivity {
+public class singleplayer_game extends GameActivity {
 
 
 
@@ -25,7 +25,7 @@ public class singleplayer_ai extends GameActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        opponentThread = new Thread(new singleplayer_ai.AI_Thread());
+        opponentThread = new Thread(new singleplayer_game.AI_Thread());
     }
 
 
