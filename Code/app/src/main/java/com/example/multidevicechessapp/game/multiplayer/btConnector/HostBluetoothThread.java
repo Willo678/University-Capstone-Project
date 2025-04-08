@@ -9,7 +9,7 @@ import android.util.Log;
 
 import androidx.preference.PreferenceManager;
 
-import com.example.multidevicechessapp.btApplication;
+import com.example.multidevicechessapp.baseApplication;
 
 import java.io.IOException;
 import java.util.Map;
@@ -19,7 +19,7 @@ import kotlin.random.Random;
 
 public class HostBluetoothThread extends Thread implements btThread {
 
-    btApplication app;
+    baseApplication app;
     private final bluetoothConnectionPage hostProcess;
 
     private final BluetoothServerSocket btServerSocket;
@@ -33,7 +33,7 @@ public class HostBluetoothThread extends Thread implements btThread {
     public HostBluetoothThread(bluetoothConnectionPage hostProcess){ //Sets up bluetooth server socket
         this.hostProcess = hostProcess;
         BluetoothServerSocket tmp = null;
-        app = (btApplication) hostProcess.getApplication();
+        app = (baseApplication) hostProcess.getApplication();
 
         Map<String, ?> preferences = PreferenceManager.getDefaultSharedPreferences(hostProcess.getBaseContext()).getAll();
         String name = preferences.containsKey("displayName") ? (String) preferences.get("displayName") : Integer.toString(Random.Default.nextInt(4));
@@ -46,7 +46,7 @@ public class HostBluetoothThread extends Thread implements btThread {
             Log.e(TAG, "Socket's listen() method failed", e);
         }
         btServerSocket = tmp;
-        Log.i(TAG, tmp.toString());
+        Log.i(TAG, (tmp!=null)?tmp.toString():"Server socket is null");
     }
 
 

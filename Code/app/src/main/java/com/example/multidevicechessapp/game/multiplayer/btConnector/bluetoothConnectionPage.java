@@ -34,7 +34,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.example.multidevicechessapp.BaseActivity;
 import com.example.multidevicechessapp.R;
-import com.example.multidevicechessapp.btApplication;
+import com.example.multidevicechessapp.baseApplication;
 import com.example.multidevicechessapp.game.multiplayer.multiplayer_game;
 import com.example.multidevicechessapp.settings.SettingsWheel;
 
@@ -46,7 +46,7 @@ import java.util.regex.Pattern;
 
 public class bluetoothConnectionPage extends BaseActivity {
 
-    private btApplication app;
+    private baseApplication app;
 
     private final bluetoothConnectionPage self = this;
     private Button hostButton;
@@ -104,7 +104,7 @@ public class bluetoothConnectionPage extends BaseActivity {
         btManager = getSystemService(BluetoothManager.class);
         btAdapter = btManager.getAdapter();
 
-        app = (btApplication) getApplication();
+        app = (baseApplication) getApplication();
 
         //Device does not support Bluetooth
         if (btAdapter == null) {

@@ -27,15 +27,15 @@ import androidx.preference.PreferenceManager;
 
 import com.example.multidevicechessapp.BaseActivity;
 import com.example.multidevicechessapp.R;
-import com.example.multidevicechessapp.btApplication;
+import com.example.multidevicechessapp.baseApplication;
 import com.example.multidevicechessapp.engine.Board;
 import com.example.multidevicechessapp.engine.ChessType;
 import com.example.multidevicechessapp.engine.Move;
 import com.example.multidevicechessapp.engine.MoveGenerator;
 import com.example.multidevicechessapp.engine.Point;
 import com.example.multidevicechessapp.game.multiplayer.multiplayer_game;
-import com.example.multidevicechessapp.game.singleplayer.singleplayer_ai;
-import com.example.multidevicechessapp.game.singleplayer.singleplayer_passandplay;
+import com.example.multidevicechessapp.game.passandplay.passandplay_game;
+import com.example.multidevicechessapp.game.singleplayer.singleplayer_game;
 import com.example.multidevicechessapp.util.ResourceHandler;
 
 import java.util.ArrayList;
@@ -47,7 +47,7 @@ import java.util.Objects;
 public abstract class GameActivity extends BaseActivity {
 
 
-    protected btApplication app;
+    protected baseApplication app;
     protected MediaPlayer sfx_move;
     protected boolean firstRun = true;
     protected Thread opponentThread = new Thread(()->{});
@@ -114,7 +114,7 @@ public abstract class GameActivity extends BaseActivity {
         getTheme().resolveAttribute(com.google.android.material.R.attr.colorAccent, val, true);
         pastMoveHighlightColour = val.data;
 
-        app = (btApplication) getApplication();
+        app = (baseApplication) getApplication();
         b.init_Board();
 
 
@@ -212,7 +212,7 @@ public abstract class GameActivity extends BaseActivity {
             } else {playingAsWhite = Boolean.parseBoolean(selfInfo[2]);}
             ((TextView) findViewById(R.id.game_OpponentName)).setText("Opponent - "+opponentInfo[0]);
             ((TextView) findViewById(R.id.game_SelfName)).setText("You - "+selfInfo[0]);
-        } else if (this instanceof singleplayer_ai){
+        } else if (this instanceof singleplayer_game){
             playingAsWhite = Boolean.parseBoolean(selfInfo[2]);
             ((TextView) findViewById(R.id.game_OpponentName)).setText("Opponent - AI");
             ((TextView) findViewById(R.id.game_SelfName)).setText("You - "+selfInfo[0]);
@@ -326,7 +326,7 @@ public abstract class GameActivity extends BaseActivity {
 
 
     protected void inputEvent(int xSquare, int ySquare) {
-        int y = (playingAsWhite || (this instanceof singleplayer_passandplay)) ? 7 - ySquare : ySquare;
+        int y = (playingAsWhite || (this instanceof passandplay_game)) ? 7 - ySquare : ySquare;
 
         Point p = b.mailbox_Get(xSquare, y);
         boolean isSelfSelection = true;
@@ -337,7 +337,7 @@ public abstract class GameActivity extends BaseActivity {
         Log.i("Selection Highlight", "Y: "+boardXY[1] + (squareSize * (ySquare)));
 
 
-        if (this instanceof singleplayer_passandplay) {
+        if (this instanceof passandplay_game) {
             if (p == null || p.holding == null || p.holding.isWhite() != isWhiteTurn) {isSelfSelection=false;}
         } else {
             if (p == null || p.holding == null || p.holding.isWhite() != playingAsWhite) {isSelfSelection=false;}

@@ -9,9 +9,17 @@ import androidx.preference.PreferenceManager;
 
 import com.example.multidevicechessapp.util.ResourceHandler;
 
+/**
+ * Base class for all activities within the app.
+ * <br>
+ * Responsible for automatically refreshing and applying options, such as Theme or Bordered-Pieces
+ * @see #updateOptions()
+ * @see SharedPreferences.OnSharedPreferenceChangeListener
+ */
 public class BaseActivity extends AppCompatActivity {
 
 
+    /** Listener that triggers whenever {@link SharedPreferences} is updated, calls {@link #updateOptions()} and recreates {@link android.app.Activity Activity}*/
     private final SharedPreferences.OnSharedPreferenceChangeListener preferenceChangeListener = (sharedPreferences, key) -> {
         Handler h = new Handler();
         h.postDelayed(() -> {
@@ -23,6 +31,13 @@ public class BaseActivity extends AppCompatActivity {
     };
 
 
+    /**
+     * Called upon {@link SharedPreferences} update, performs the following:
+     * <ul>
+     *     <li>Gets and sets new value of {@link R.style Theme}</li>
+     *     <li>Gets and sets new value of {@link ResourceHandler#drawBorders}</li>
+     * </ul>
+     */
     private void updateOptions() {
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getBaseContext());
         int resourceID;
@@ -50,11 +65,17 @@ public class BaseActivity extends AppCompatActivity {
         ResourceHandler.drawBorders = !preferences.getString("border", "0").equals("0");
     }
 
+    /**
+     * Default onCreate method for all activities; updates options then registers {@link #preferenceChangeListener}
+     * @param savedInstanceState If the activity is being re-initialized after
+     *     previously being shut down then this Bundle contains the data it most
+     *     recently supplied in {@link #onSaveInstanceState}.  <b><i>Note: Otherwise it is null.</i></b>
+     *
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         updateOptions();
-        
 
         PreferenceManager.getDefaultSharedPreferences(this).registerOnSharedPreferenceChangeListener(preferenceChangeListener);
 
