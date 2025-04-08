@@ -560,9 +560,6 @@ public abstract class GameActivity extends BaseActivity {
         pastMoveHighlights[1].setVisibility(View.VISIBLE);
 
 
-        displayBoard();
-        updateTakenDisplay();
-        updateTurnDisplay();
 
         sfx_move.start();
 
@@ -576,6 +573,10 @@ public abstract class GameActivity extends BaseActivity {
 
 
         isWhiteTurn = !isWhiteTurn;
+
+        displayBoard();
+        updateTakenDisplay();
+        updateTurnDisplay();
     }
 
 
