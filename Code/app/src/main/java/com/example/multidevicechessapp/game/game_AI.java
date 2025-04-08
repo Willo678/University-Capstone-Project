@@ -1,25 +1,36 @@
-package com.example.multidevicechessapp.game.multiplayer;
+package com.example.multidevicechessapp.game;
 
 import android.annotation.SuppressLint;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.MotionEvent;
 
+import com.example.multidevicechessapp.engine.ArtificialOpponent;
 import com.example.multidevicechessapp.engine.Move;
 import com.example.multidevicechessapp.engine.MoveGenerator;
-import com.example.multidevicechessapp.game.GameActivity;
 
-public class passandplay_game extends GameActivity {
+public class game_AI extends GameActivity {
+
+
+
+    boolean isPlayerTurn = true;
+
+
+
+
 
 
     @SuppressLint("MissingInflatedId")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        playingAsWhite = true;
+        opponentThread = new Thread(new game_AI.AI_Thread());
     }
+
 
     @Override
     protected void onFirstRun() {}
+
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
@@ -46,6 +57,7 @@ public class passandplay_game extends GameActivity {
     }
 
 
+
     //Displays a 'dot' overlay above available moves upon move selection
     protected void displayMoves(){
         super.displayMoves();
@@ -54,12 +66,15 @@ public class passandplay_game extends GameActivity {
 
     //Handles input events within the board area of the screen
     protected void inputEvent(int xSquare, int ySquare){
+        if (!isPlayerTurn){return;}
+
         super.inputEvent(xSquare, ySquare);
     }
 
     @Override
     protected void MakeMove(Move m){
         MakeMove(true, m);
+        isWhiteTurn = !isWhiteTurn;
     }
 
     @Override
@@ -68,6 +83,8 @@ public class passandplay_game extends GameActivity {
 
         if (MoveGenerator.isCheckMated(b, true)) {showEndDialogue(false);}
         if (MoveGenerator.isCheckMated(b, false)) {showEndDialogue(true);}
+
+        isPlayerTurn = !selfOriginating;
     }
 
 
@@ -78,21 +95,18 @@ public class passandplay_game extends GameActivity {
 
 
     @SuppressLint("MissingPermission")
-    public void updateInfo(){
+    protected void updateInfo(){
         super.updateInfo();
-    }
 
-
-    //Handles promotion of pieces
-    protected void showPromotionDialogue(Move m) {
-        super.showPromotionDialogue(m);
+        isPlayerTurn = playingAsWhite;
+        Log.i("Updating info", "Status: "+ isPlayerTurn);
     }
 
 
     //Displays victory / loss message upon checkmate
     private void showEndDialogue(boolean whiteWon) {
         String msg1 = ((whiteWon) ? "White" : "Black")+" won!";
-        String msg2 = "Well Played!";
+        String msg2 = (whiteWon==playingAsWhite) ? "Congratulations!" :"Better luck next time!";
 
         super.showEndDialogue("Game Over", msg1, msg2);
     }
@@ -103,4 +117,29 @@ public class passandplay_game extends GameActivity {
         opponentThread.interrupt();
         super.onDestroy();
     }
+
+
+    private class AI_Thread implements Runnable {
+        private final ArtificialOpponent ai;
+
+        public AI_Thread() {ai = new ArtificialOpponent(2);}
+        public AI_Thread(int depth) {
+            ai = new ArtificialOpponent(depth);
+        }
+
+        @Override
+        public void run() {
+            while (true) {
+                if (!isPlayerTurn) {
+                    Log.i("AI Opponent", "Searching for move");
+                    Move m = ai.search(b.toFEN());
+                    if (m==null) {break;}
+                    runOnUiThread(() -> MakeMove(false, m));
+                    isPlayerTurn = true;
+                }
+            }
+            Log.i("AI Opponent", "Unable to find valid move");
+        }
+    }
+
 }

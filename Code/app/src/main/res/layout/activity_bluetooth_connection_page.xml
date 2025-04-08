@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?colorSecondary"
-    tools:context=".game.multiplayer.btConnector.bluetoothConnectionActivity">
+    tools:context=".game.multiplayer_btConnector.bluetoothConnectionActivity">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/connection_TitleLayout"

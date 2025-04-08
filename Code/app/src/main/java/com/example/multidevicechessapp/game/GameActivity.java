@@ -33,9 +33,6 @@ import com.example.multidevicechessapp.engine.ChessType;
 import com.example.multidevicechessapp.engine.Move;
 import com.example.multidevicechessapp.engine.MoveGenerator;
 import com.example.multidevicechessapp.engine.Point;
-import com.example.multidevicechessapp.game.multiplayer.bluetooth_game;
-import com.example.multidevicechessapp.game.multiplayer.passandplay_game;
-import com.example.multidevicechessapp.game.singleplayer.AI_game;
 import com.example.multidevicechessapp.util.ResourceHandler;
 
 import java.util.ArrayList;
@@ -46,14 +43,14 @@ import java.util.Objects;
 
 /**
  * Abstract base class for all game Activities
- * @see AI_game
- * @see passandplay_game
- * @see bluetooth_game
+ * <br>
+ * Stores all shared fields and code between the various activities
+ * @see game_AI
+ * @see game_passandplay
+ * @see game_Bluetooth
  */
 public abstract class GameActivity extends BaseActivity {
 
-
-    protected baseApplication app;
     protected MediaPlayer sfx_move;
     protected boolean firstRun = true;
     protected Thread opponentThread = new Thread(()->{});
@@ -120,7 +117,6 @@ public abstract class GameActivity extends BaseActivity {
         getTheme().resolveAttribute(com.google.android.material.R.attr.colorAccent, val, true);
         pastMoveHighlightColour = val.data;
 
-        app = (baseApplication) getApplication();
         b.init_Board();
 
 
@@ -129,14 +125,14 @@ public abstract class GameActivity extends BaseActivity {
         Log.i("Preferences", preferences.toString());
 
 
-        String username = (app.isHost) ? "HOST" : "CLIENT";
+        String username = (baseApplication.isHost) ? "HOST" : "CLIENT";
         if (preferences.containsKey("displayName")) {username = (String) preferences.get("displayName");}
         boolean prefersWhite = true;
         if (preferences.containsKey("chosenColour")) {prefersWhite = Objects.equals(preferences.get("chosenColour"), "1");}
         Log.i("Preferred colour", (preferences.get("chosenColour") + ": " +prefersWhite));
         selfInfo = new String[] {
                 username,                                               //Username
-                String.valueOf(app.isHost),                             //isHost
+                String.valueOf(baseApplication.isHost),                             //isHost
                 String.valueOf(prefersWhite)                            //preferred colour
         };
 
@@ -211,14 +207,14 @@ public abstract class GameActivity extends BaseActivity {
     @SuppressLint("SetTextI18n")
     protected void updateInfo() {
 
-        if (this instanceof bluetooth_game) {
+        if (this instanceof game_Bluetooth) {
             Log.i("Updating info", "Is opponent host: "+opponentInfo[1]);
             if (Objects.equals(opponentInfo[1], "true")){
                 playingAsWhite = !Boolean.parseBoolean(opponentInfo[2]);
             } else {playingAsWhite = Boolean.parseBoolean(selfInfo[2]);}
             ((TextView) findViewById(R.id.game_OpponentName)).setText("Opponent - "+opponentInfo[0]);
             ((TextView) findViewById(R.id.game_SelfName)).setText("You - "+selfInfo[0]);
-        } else if (this instanceof AI_game){
+        } else if (this instanceof game_AI){
             playingAsWhite = Boolean.parseBoolean(selfInfo[2]);
             ((TextView) findViewById(R.id.game_OpponentName)).setText("Opponent - AI");
             ((TextView) findViewById(R.id.game_SelfName)).setText("You - "+selfInfo[0]);
@@ -332,7 +328,7 @@ public abstract class GameActivity extends BaseActivity {
 
 
     protected void inputEvent(int xSquare, int ySquare) {
-        int y = (playingAsWhite || (this instanceof passandplay_game)) ? 7 - ySquare : ySquare;
+        int y = (playingAsWhite || (this instanceof game_passandplay)) ? 7 - ySquare : ySquare;
 
         Point p = b.mailbox_Get(xSquare, y);
         boolean isSelfSelection = true;
@@ -343,7 +339,7 @@ public abstract class GameActivity extends BaseActivity {
         Log.i("Selection Highlight", "Y: "+boardXY[1] + (squareSize * (ySquare)));
 
 
-        if (this instanceof passandplay_game) {
+        if (this instanceof game_passandplay) {
             if (p == null || p.holding == null || p.holding.isWhite() != isWhiteTurn) {isSelfSelection=false;}
         } else {
             if (p == null || p.holding == null || p.holding.isWhite() != playingAsWhite) {isSelfSelection=false;}

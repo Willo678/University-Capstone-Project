@@ -1,4 +1,4 @@
-package com.example.multidevicechessapp.game.multiplayer;
+package com.example.multidevicechessapp.game;
 
 import android.annotation.SuppressLint;
 import android.bluetooth.BluetoothSocket;
@@ -6,9 +6,9 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.MotionEvent;
 
+import com.example.multidevicechessapp.baseApplication;
 import com.example.multidevicechessapp.engine.Move;
 import com.example.multidevicechessapp.engine.MoveGenerator;
-import com.example.multidevicechessapp.game.GameActivity;
 
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -17,7 +17,7 @@ import java.util.Objects;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedDeque;
 
-public class bluetooth_game extends GameActivity {
+public class game_Bluetooth extends GameActivity {
 
     private static class TransmissionPair {
         public String left;
@@ -41,7 +41,7 @@ public class bluetooth_game extends GameActivity {
 
     @Override
     protected void onFirstRun() {
-        socket = app.getBtConnection();
+        socket = baseApplication.getBtConnection();
         opponentThread = new Thread(new btThread());
         outgoing.add(new TransmissionPair("INFO", selfInfo));
     }
@@ -138,7 +138,7 @@ public class bluetooth_game extends GameActivity {
     @Override
     protected void onDestroy() {
         opponentThread.interrupt();
-        app.setBtConnection(null);
+        baseApplication.setBtConnection(null);
         super.onDestroy();
     }
 

@@ -1,4 +1,4 @@
-package com.example.multidevicechessapp.game.multiplayer.btConnector;
+package com.example.multidevicechessapp.game.multiplayer_btConnector;
 
 import android.annotation.SuppressLint;
 import android.bluetooth.BluetoothAdapter;

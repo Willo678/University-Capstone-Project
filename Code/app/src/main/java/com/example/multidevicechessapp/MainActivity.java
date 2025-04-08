@@ -17,9 +17,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.example.multidevicechessapp.game.multiplayer.btConnector.bluetoothConnectionActivity;
-import com.example.multidevicechessapp.game.multiplayer.passandplay_game;
-import com.example.multidevicechessapp.game.singleplayer.AI_game;
+import com.example.multidevicechessapp.game.game_AI;
+import com.example.multidevicechessapp.game.game_passandplay;
+import com.example.multidevicechessapp.game.multiplayer_btConnector.bluetoothConnectionActivity;
 import com.example.multidevicechessapp.settings.SettingsWheel;
 
 /**
@@ -53,9 +53,9 @@ public class MainActivity extends BaseActivity {
         Button passplayButton = findViewById(R.id.main_PassplayButton);
         Button multiplayerButton = findViewById(R.id.main_MultiplayerButton);
 
-        singleplayerButton.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, AI_game.class)));
+        singleplayerButton.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, game_AI.class)));
 
-        passplayButton.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, passandplay_game.class)));
+        passplayButton.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, game_passandplay.class)));
 
         multiplayerButton.setOnClickListener(v -> {
             if (BluetoothEnabled()) {

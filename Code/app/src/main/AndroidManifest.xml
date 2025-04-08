@@ -27,17 +27,17 @@
          >
 
         <activity
-            android:name=".game.singleplayer.AI_game"
+            android:name=".game.game_AI"
             android:exported="false" />
         <activity
-            android:name=".game.multiplayer.passandplay_game"
+            android:name=".game.game_passandplay"
             android:exported="false" />
         <activity
             android:name=".settings.SettingsActivity"
             android:exported="false"
             android:label="@string/settings_title" />
         <activity
-            android:name=".game.multiplayer.bluetooth_game"
+            android:name=".game.game_Bluetooth"
             android:exported="false" />
         <activity
             android:name=".MainActivity"
@@ -49,7 +49,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".game.multiplayer.btConnector.bluetoothConnectionActivity"
+            android:name=".game.multiplayer_btConnector.bluetoothConnectionActivity"
             android:exported="true" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
