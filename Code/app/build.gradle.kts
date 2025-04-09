@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.multidevicechessapp"
+    namespace = "com.multidevicechessapp"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.example.multidevicechessapp"
+        applicationId = "com.multidevicechessapp"
         minSdk = 34
         targetSdk = 35
         versionCode = 1
