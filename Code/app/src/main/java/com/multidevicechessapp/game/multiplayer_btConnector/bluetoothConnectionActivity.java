@@ -21,7 +21,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.multidevicechessapp.BaseActivity;
-import com.example.multidevicechessapp.R;
+import com.multidevicechessapp.R;
 import com.multidevicechessapp.baseApplication;
 import com.multidevicechessapp.game.game_Bluetooth;
 import com.multidevicechessapp.settings.SettingsWheel;

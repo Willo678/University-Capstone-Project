@@ -26,7 +26,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.preference.PreferenceManager;
 
 import com.multidevicechessapp.BaseActivity;
-import com.example.multidevicechessapp.R;
+import com.multidevicechessapp.R;
 import com.multidevicechessapp.baseApplication;
 import com.multidevicechessapp.engine.Board;
 import com.multidevicechessapp.engine.ChessType;

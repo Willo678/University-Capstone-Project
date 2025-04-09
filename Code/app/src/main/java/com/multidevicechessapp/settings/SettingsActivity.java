@@ -7,7 +7,7 @@ import androidx.appcompat.app.ActionBar;
 import androidx.preference.PreferenceFragmentCompat;
 
 import com.multidevicechessapp.BaseActivity;
-import com.example.multidevicechessapp.R;
+import com.multidevicechessapp.R;
 
 /**
  * Activity for the app settings page, features a back button and {@link SettingsFragment}

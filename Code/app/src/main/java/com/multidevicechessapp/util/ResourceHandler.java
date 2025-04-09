@@ -5,7 +5,7 @@ import android.media.MediaPlayer;
 
 import androidx.annotation.DrawableRes;
 
-import com.example.multidevicechessapp.R;
+import com.multidevicechessapp.R;
 import com.multidevicechessapp.engine.ChessType;
 import com.multidevicechessapp.settings.SettingsActivity;
 

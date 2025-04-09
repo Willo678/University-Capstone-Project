@@ -7,7 +7,7 @@ import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 
-import com.example.multidevicechessapp.R;
+import com.multidevicechessapp.R;
 
 /**
  * A class that acts as entry to the {@link SettingsActivity}
