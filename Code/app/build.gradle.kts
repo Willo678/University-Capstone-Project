@@ -28,6 +28,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.kotlin.stdlib)
 
     implementation(libs.appcompat)
     implementation(libs.material)
