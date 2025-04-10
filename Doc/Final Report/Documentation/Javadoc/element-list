@@ -1,4 +1,5 @@
 com.multidevicechessapp
+com.multidevicechessapp.base
 com.multidevicechessapp.engine
 com.multidevicechessapp.game
 com.multidevicechessapp.game.multiplayer_btConnector
