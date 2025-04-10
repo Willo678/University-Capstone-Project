@@ -24,7 +24,7 @@ import com.multidevicechessapp.BaseActivity;
 import com.multidevicechessapp.R;
 import com.multidevicechessapp.baseApplication;
 import com.multidevicechessapp.game.game_Bluetooth;
-import com.multidevicechessapp.settings.SettingsWheel;
+import com.multidevicechessapp.util.SettingsWheelView;
 
 import java.util.UUID;
 
@@ -103,7 +103,7 @@ public class bluetoothConnectionActivity extends BaseActivity {
 
 
 
-        SettingsWheel settingsWheel = new SettingsWheel(this);
+        SettingsWheelView settingsWheel = new SettingsWheelView(this);
         this.addContentView(settingsWheel, settingsWheel.getLayoutParams());
 
 

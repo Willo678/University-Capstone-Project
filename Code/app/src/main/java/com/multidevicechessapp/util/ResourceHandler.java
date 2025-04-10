@@ -7,7 +7,6 @@ import androidx.annotation.DrawableRes;
 
 import com.multidevicechessapp.R;
 import com.multidevicechessapp.engine.ChessType;
-import com.multidevicechessapp.settings.SettingsActivity;
 
 /**
  * Static helper class, used to get appropriate resources depending on context and app settings

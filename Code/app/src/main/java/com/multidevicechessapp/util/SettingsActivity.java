@@ -1,4 +1,4 @@
-package com.multidevicechessapp.settings;
+package com.multidevicechessapp.util;
 
 import android.os.Bundle;
 import android.widget.ImageButton;

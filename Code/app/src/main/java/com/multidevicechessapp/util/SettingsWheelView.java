@@ -1,4 +1,4 @@
-package com.multidevicechessapp.settings;
+package com.multidevicechessapp.util;
 
 import android.content.Context;
 import android.content.Intent;
@@ -13,16 +13,16 @@ import com.multidevicechessapp.R;
  * A class that acts as entry to the {@link SettingsActivity}
  * <br>
  * Upon creating a new instance, will automatically set its image to the settings icon and place itself in the top right
- * @see SettingsWheel
+ * @see SettingsWheelView
  * @see android.widget.ImageButton
  */
-public class SettingsWheel extends androidx.appcompat.widget.AppCompatImageButton {
+public class SettingsWheelView extends androidx.appcompat.widget.AppCompatImageButton {
 
     /**
      * Constructor, takes context of parent activity and automatically places itself in the top-right corner
      * @param context {@link Context} of parent {@link android.app.Activity Activity}
      */
-    public SettingsWheel(@NonNull Context context) {
+    public SettingsWheelView(@NonNull Context context) {
         super(context);
 
 

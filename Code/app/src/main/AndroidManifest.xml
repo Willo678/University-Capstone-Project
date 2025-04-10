@@ -33,7 +33,7 @@
             android:name=".game.game_passandplay"
             android:exported="false" />
         <activity
-            android:name=".settings.SettingsActivity"
+            android:name=".util.SettingsActivity"
             android:exported="false"
             android:label="@string/settings_title" />
         <activity

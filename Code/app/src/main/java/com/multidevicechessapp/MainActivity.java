@@ -20,7 +20,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.multidevicechessapp.game.game_AI;
 import com.multidevicechessapp.game.game_passandplay;
 import com.multidevicechessapp.game.multiplayer_btConnector.bluetoothConnectionActivity;
-import com.multidevicechessapp.settings.SettingsWheel;
+import com.multidevicechessapp.util.SettingsWheelView;
 
 /**
  * Homescreen Activity for the application, allows for user to select game mode and ensures Bluetooth permissions for Multiplayer mode
@@ -45,7 +45,7 @@ public class MainActivity extends BaseActivity {
             return insets;
         });
 
-        SettingsWheel settingsWheel = new SettingsWheel(this);
+        SettingsWheelView settingsWheel = new SettingsWheelView(this);
         this.addContentView(settingsWheel, settingsWheel.getLayoutParams());
 
 
