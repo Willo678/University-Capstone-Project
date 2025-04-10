@@ -7,7 +7,8 @@ import com.multidevicechessapp.engine.Move;
 
 public class game_AI extends GameActivity {
 
-
+    /** Tracks whether it is the AIs turn*/
+    protected boolean isAiTurn = playingAsWhite!=isWhiteTurn;
 
     /**
      * Contains code to be executed on first run
@@ -48,7 +49,11 @@ public class game_AI extends GameActivity {
         super.showEndDialogue("Game Over", msg1, msg2);
     }
 
-
+    @Override
+    protected void MakeMove(boolean selfOriginating, Move m) {
+        super.MakeMove(selfOriginating, m);
+        if (selfOriginating) {isAiTurn=true;}
+    }
 
 
     //Threads
@@ -73,7 +78,7 @@ public class game_AI extends GameActivity {
         public void run() {
             try {
                 while (!Thread.currentThread().isInterrupted()) {
-                    if (isWhiteTurn != playingAsWhite) {
+                    if (isAiTurn) {
                         Log.i("AI Opponent", "Searching for move");
                         Move m = ai.search(internalBoard.toFEN());
                         if (m == null) {
@@ -82,6 +87,7 @@ public class game_AI extends GameActivity {
                         if (!Thread.currentThread().isInterrupted()) {
                             runOnUiThread(() -> MakeMove(false, m));
                         }
+                        isAiTurn = false;
                     }
                 }
             } catch (NullPointerException e) {
