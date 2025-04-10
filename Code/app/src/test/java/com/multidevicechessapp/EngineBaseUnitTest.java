@@ -98,8 +98,8 @@ public class EngineBaseUnitTest {
         assertFalse(empty.holding(ChessType.PAWN));
         assertFalse(replace.holding(ChessType.PAWN));
         assertTrue(replace.holding(ChessType.KNIGHT));
-        assertTrue(replace.holding(ChessType.KNIGHT, false));
-        assertFalse(replace.holding(ChessType.KNIGHT, true));
+        assertTrue(replace.holding(ChessType.KNIGHT, true));
+        assertFalse(replace.holding(ChessType.KNIGHT, false));
 
 
         //Test Clone method
