@@ -1,9 +1,14 @@
 package com.multidevicechessapp.base;
 
+import android.Manifest;
+import android.app.AlertDialog;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.util.Log;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.preference.PreferenceManager;
 
 import com.multidevicechessapp.R;
@@ -85,6 +90,32 @@ public class BaseActivity extends AppCompatActivity {
         PreferenceManager.getDefaultSharedPreferences(this).registerOnSharedPreferenceChangeListener(preferenceChangeListener);
 
 
+    }
+
+    /**
+     * Helper method; shows an {@link AlertDialog} with a given title and message
+     * @param title Given title
+     * @param message Given message
+     */
+    protected void showAlertDialog(String title, String message){
+        new AlertDialog.Builder(this)
+                .setTitle(title)
+                .setMessage(message)
+                .setNeutralButton(android.R.string.ok, (dialog, which) -> finish()).show();
+    }
+
+
+    /**
+     * Helper method; checks whether Bluetooth permissions have been enabled
+     * @return Boolean - whether enabled
+     */
+    protected boolean isBluetoothEnabled(){
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED){
+            Log.i(logTag, "Is Bluetooth Enabled: True");
+            return true;
+        }else {
+            Log.i(logTag, "Is Bluetooth Enabled: False");
+            return false;}
     }
 
 }

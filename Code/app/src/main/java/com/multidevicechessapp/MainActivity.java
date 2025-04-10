@@ -1,7 +1,6 @@
 package com.multidevicechessapp;
 
 import android.Manifest;
-import android.app.AlertDialog;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothManager;
 import android.content.Intent;
@@ -59,7 +58,7 @@ public class MainActivity extends BaseActivity {
         passplayButton.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, game_passandplay.class)));
 
         multiplayerButton.setOnClickListener(v -> {
-            if (BluetoothEnabled()) {
+            if (isBluetoothEnabled()) {
                 startActivity(new Intent(MainActivity.this, bluetoothConnectionActivity.class));
             } else {
                 requestBluetoothPermissions();
@@ -79,7 +78,7 @@ public class MainActivity extends BaseActivity {
 
         //Device does not support Bluetooth
         if (btAdapter == null) {
-            showDialogue("This device does not support Bluetooth", "Unfortunately, your device does not support Bluetooth functionality. As such, this part of the app will not work.");
+            showAlertDialog("This device does not support Bluetooth", "Unfortunately, your device does not support Bluetooth functionality. As such, this part of the app will not work.");
         } else {
             String[] permissions = new String[] {
                     "android.permission.BLUETOOTH_SCAN",
@@ -114,32 +113,9 @@ public class MainActivity extends BaseActivity {
             }
             if (success) {
                 startActivity(new Intent(MainActivity.this, bluetoothConnectionActivity.class));
-            } else {showDialogue("Please Enable Bluetooth", "This part of the app requires Bluetooth functionality. Please accept the requested permissions to proceed.");}
+            } else {
+                showAlertDialog("Please Enable Bluetooth", "This part of the app requires Bluetooth functionality. Please accept the requested permissions to proceed.");}
         }
     }
 
-    /**
-     * Helper method; checks whether Bluetooth permissions have been enabled
-     * @return Boolean - whether enabled
-     */
-    private boolean BluetoothEnabled(){
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED){
-            Log.i(logTag, "Is Bluetooth Enabled: True");
-            return true;
-        }else {
-            Log.i(logTag, "Is Bluetooth Enabled: False");
-            return false;}
-    }
-
-    /**
-     * Helper method; shows an {@link AlertDialog} with a given title and message
-     * @param title Given title
-     * @param message Given message
-     */
-    private void showDialogue(String title, String message){
-        new AlertDialog.Builder(this)
-                .setTitle(title)
-                .setMessage(message)
-                .setNeutralButton(android.R.string.ok, (dialog, which) -> finish()).show();
-    }
 }

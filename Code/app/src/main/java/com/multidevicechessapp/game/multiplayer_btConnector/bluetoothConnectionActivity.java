@@ -93,7 +93,7 @@ public class bluetoothConnectionActivity extends BaseActivity {
         if (btAdapter == null) {
             missingBTPermissions("This device does not support Bluetooth", "Unfortunately, your device does not support Bluetooth functionality. As such, this part of the app will not work.");
         }
-        if (!BluetoothEnabled()){
+        if (!isBluetoothEnabled()){
             missingBTPermissions("Please Enable Bluetooth", "This part of the app requires Bluetooth functionality. Please enable Bluetooth to proceed.");
         }
 
@@ -122,18 +122,6 @@ public class bluetoothConnectionActivity extends BaseActivity {
 
     }
 
-    /**
-     * Helper method, detects whether Bluetooth connection permissions have been granted
-     * @return Whether granted or not
-     */
-    private boolean BluetoothEnabled(){
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED){
-            Log.i(logTag, "Is Bluetooth Enabled: True");
-            return true;
-        } else {
-            Log.i(logTag, "Is Bluetooth Enabled: False");
-            return false;}
-    }
 
     /**
      * Called when required permissions are lacking
@@ -142,7 +130,7 @@ public class bluetoothConnectionActivity extends BaseActivity {
      * @param messageTitle Message Title
      * @param message Message Text
      */
-    private void missingBTPermissions(String messageTitle, String message) {
+    protected void missingBTPermissions(String messageTitle, String message) {
         new AlertDialog.Builder(this)
                 .setTitle(messageTitle)
                 .setMessage(message)
