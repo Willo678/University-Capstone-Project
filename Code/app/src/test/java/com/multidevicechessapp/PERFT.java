@@ -1,9 +1,15 @@
-package com.multidevicechessapp.engine;
+package com.multidevicechessapp;
+
+import com.multidevicechessapp.engine.Board;
+import com.multidevicechessapp.engine.Move;
+import com.multidevicechessapp.engine.MoveGenerator;
 
 import java.util.ArrayList;
 
+/** PERFT function for chess engine testing*/
 public class PERFT {
 
+    /** @see PERFT*/
     public static void main(String[] args) {
 
         ArrayList<String> boards = new ArrayList<>();
@@ -34,7 +40,8 @@ public class PERFT {
         }
 
     }
-/* Expected Results:
+/*
+  Expected Results:
     1) 20
     2) 400
     3) 8902
