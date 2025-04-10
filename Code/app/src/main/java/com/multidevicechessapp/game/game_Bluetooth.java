@@ -3,7 +3,7 @@ package com.multidevicechessapp.game;
 import android.bluetooth.BluetoothSocket;
 import android.util.Log;
 
-import com.multidevicechessapp.baseApplication;
+import com.multidevicechessapp.BaseApplication;
 import com.multidevicechessapp.engine.Move;
 
 import java.io.ObjectInputStream;
@@ -52,7 +52,7 @@ public class game_Bluetooth extends GameActivity {
      */
     @Override
     protected void onFirstRun() {
-        socket = baseApplication.getBtConnection();
+        socket = BaseApplication.getBtConnection();
         opponentThread = new Thread(new btThread());
         outgoing.add(new TransmissionPair("INFO", selfInfo));
         logTag = "Bluetooth Game";
@@ -104,7 +104,7 @@ public class game_Bluetooth extends GameActivity {
 
     @Override
     protected void onDestroy() {
-        baseApplication.setBtConnection(null);
+        BaseApplication.setBtConnection(null);
         super.onDestroy();
     }
 

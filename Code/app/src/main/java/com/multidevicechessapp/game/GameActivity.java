@@ -27,7 +27,7 @@ import androidx.preference.PreferenceManager;
 
 import com.multidevicechessapp.BaseActivity;
 import com.multidevicechessapp.R;
-import com.multidevicechessapp.baseApplication;
+import com.multidevicechessapp.BaseApplication;
 import com.multidevicechessapp.engine.Board;
 import com.multidevicechessapp.engine.ChessType;
 import com.multidevicechessapp.engine.Move;
@@ -171,14 +171,14 @@ public abstract class GameActivity extends BaseActivity {
         Log.i(logTag, "Preferences: "+preferences.toString());
 
 
-        String username = (baseApplication.isHost) ? "HOST" : "CLIENT";
+        String username = (BaseApplication.isHost) ? "HOST" : "CLIENT";
         if (preferences.containsKey("displayName")) {username = (String) preferences.get("displayName");}
         boolean prefersWhite = true;
         if (preferences.containsKey("chosenColour")) {prefersWhite = Objects.equals(preferences.get("chosenColour"), "1");}
         Log.i(logTag, "Preferred colour: "+(preferences.get("chosenColour") + ": " +prefersWhite));
         selfInfo = new String[] {
                 username,                                               //Username
-                String.valueOf(baseApplication.isHost),                 //isHost
+                String.valueOf(BaseApplication.isHost),                 //isHost
                 String.valueOf(prefersWhite)                            //preferred colour
         };
 

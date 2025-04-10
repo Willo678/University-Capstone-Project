@@ -22,7 +22,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.multidevicechessapp.BaseActivity;
 import com.multidevicechessapp.R;
-import com.multidevicechessapp.baseApplication;
+import com.multidevicechessapp.BaseApplication;
 import com.multidevicechessapp.game.game_Bluetooth;
 import com.multidevicechessapp.util.SettingsWheelView;
 
@@ -170,7 +170,7 @@ public class bluetoothConnectionActivity extends BaseActivity {
 
         if (btMode == 1) {
             Log.i(logTag, "Begun Hosting");
-            baseApplication.isHost = true;
+            BaseApplication.isHost = true;
             loadingDisplay.setVisibility(View.VISIBLE);
             loadingText.setText(R.string.btConn_hosting);
             hostButton.setPressed(true);
@@ -178,7 +178,7 @@ public class bluetoothConnectionActivity extends BaseActivity {
 
         } else if (btMode == 2) {
             Log.i(logTag, "Begun Searching");
-            baseApplication.isHost = false;
+            BaseApplication.isHost = false;
             loadingDisplay.setVisibility(View.VISIBLE);
             loadingText.setText(R.string.btConn_searching);
             clientButton.setPressed(true);
@@ -216,7 +216,7 @@ public class bluetoothConnectionActivity extends BaseActivity {
      */
     public void successfulConnection(BluetoothSocket socket) {
         if (socket != null) {
-            baseApplication.setBtConnection(socket);
+            BaseApplication.setBtConnection(socket);
             startActivity(new Intent(bluetoothConnectionActivity.this, game_Bluetooth.class));
         } else {Log.e(logTag, "Error initiating successful connection - btDevice was null");}
     }
