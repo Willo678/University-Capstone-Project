@@ -1,4 +1,4 @@
-*.iml
+*.tmp
 .gradle
 /Code/local.properties
 /Code/.idea/caches
