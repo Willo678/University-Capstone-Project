@@ -1,4 +1,4 @@
-package com.multidevicechessapp;
+package com.multidevicechessapp.base;
 
 import android.content.SharedPreferences;
 import android.os.Bundle;
@@ -6,6 +6,7 @@ import android.os.Bundle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.preference.PreferenceManager;
 
+import com.multidevicechessapp.R;
 import com.multidevicechessapp.util.ResourceHandler;
 
 import java.util.concurrent.Executor;

@@ -6,7 +6,7 @@ import android.widget.ImageButton;
 import androidx.appcompat.app.ActionBar;
 import androidx.preference.PreferenceFragmentCompat;
 
-import com.multidevicechessapp.BaseActivity;
+import com.multidevicechessapp.base.BaseActivity;
 import com.multidevicechessapp.R;
 
 /**

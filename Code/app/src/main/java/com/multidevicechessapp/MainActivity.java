@@ -17,6 +17,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.multidevicechessapp.base.BaseActivity;
 import com.multidevicechessapp.game.game_AI;
 import com.multidevicechessapp.game.game_passandplay;
 import com.multidevicechessapp.game.multiplayer_btConnector.bluetoothConnectionActivity;

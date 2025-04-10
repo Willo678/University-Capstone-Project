@@ -3,7 +3,7 @@ package com.multidevicechessapp.game;
 import android.bluetooth.BluetoothSocket;
 import android.util.Log;
 
-import com.multidevicechessapp.BaseApplication;
+import com.multidevicechessapp.base.BaseApplication;
 import com.multidevicechessapp.engine.Move;
 
 import java.io.ObjectInputStream;

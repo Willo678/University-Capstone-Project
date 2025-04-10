@@ -20,9 +20,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.multidevicechessapp.BaseActivity;
+import com.multidevicechessapp.base.BaseActivity;
 import com.multidevicechessapp.R;
-import com.multidevicechessapp.BaseApplication;
+import com.multidevicechessapp.base.BaseApplication;
 import com.multidevicechessapp.game.game_Bluetooth;
 import com.multidevicechessapp.util.SettingsWheelView;
 

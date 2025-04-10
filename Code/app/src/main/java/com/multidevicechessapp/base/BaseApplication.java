@@ -1,4 +1,4 @@
-package com.multidevicechessapp;
+package com.multidevicechessapp.base;
 
 import android.app.Application;
 import android.bluetooth.BluetoothSocket;
