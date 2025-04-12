@@ -1,12 +1,10 @@
-package com.multidevicechessapp.game.multiplayer_btConnector;
+package com.multidevicechessapp.game.multiplayerConnector;
 
-import android.Manifest;
 import android.app.AlertDialog;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothManager;
 import android.bluetooth.BluetoothSocket;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -15,7 +13,6 @@ import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.constraintlayout.widget.ConstraintLayout;
-import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -46,10 +43,9 @@ public class bluetoothConnectionActivity extends BaseActivity {
     private ConstraintLayout loadingDisplay;
     /** Reference to loading display text*/
     private TextView loadingText;
-
-
     /** Reference to {@link BluetoothAdapter}*/
     protected BluetoothAdapter btAdapter;
+    /** UUID used for Bluetooth Server socket*/
     protected static UUID uuid = UUID.fromString("fa87c0d0-afac-11de-8a39-0800200c9a66");
 
     /**
@@ -64,7 +60,7 @@ public class bluetoothConnectionActivity extends BaseActivity {
      *     <li>Searching - 2</li>
      * </ul>
      */
-    public int btMode = 0;
+    protected int mode = 0;
 
 
     /**
@@ -143,20 +139,20 @@ public class bluetoothConnectionActivity extends BaseActivity {
     /**
      * Handles switching between idle, hosting and searching
      * @param newMode Mode to switch to
-     * @see #btMode
+     * @see #mode
      * @see #bt_Host()
      * @see #bt_Client()
      */
     protected void switchMode(int newMode){
         killThreads();
-        btMode = (btMode==newMode) ? 0 : newMode;
+        mode = (mode ==newMode) ? 0 : newMode;
 
         loadingDisplay.setVisibility(View.GONE);
         hostButton.setPressed(false);
         clientButton.setPressed(false);
 
 
-        if (btMode == 1) {
+        if (mode == 1) {
             Log.i(logTag, "Begun Hosting");
             BaseApplication.isHost = true;
             loadingDisplay.setVisibility(View.VISIBLE);
@@ -164,7 +160,7 @@ public class bluetoothConnectionActivity extends BaseActivity {
             hostButton.setPressed(true);
             bt_Host();
 
-        } else if (btMode == 2) {
+        } else if (mode == 2) {
             Log.i(logTag, "Begun Searching");
             BaseApplication.isHost = false;
             loadingDisplay.setVisibility(View.VISIBLE);

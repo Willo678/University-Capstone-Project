@@ -16,12 +16,12 @@ public class Piece implements Serializable {
     /**
      * ID of piece: the range 0-15 correspond to white pieces; 16-31 correspond to black pieces
      * <br>
-     * -1 corresponds to passant
+     * -1 and 32 correspond to passant
      */
-    int ID = -1;
+    protected int ID = -1;
 
     /** {@link ChessType Type} of piece*/
-    ChessType type;
+    protected ChessType type;
 
     /**
      * X-coordinate of piece

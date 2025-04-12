@@ -4,9 +4,11 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * 
+ * Class containing static methods used for evaluating the state of a Board or value of a Move
  */
 public class Evaluator {
+
+    private Evaluator(){}
 
     /** How the score returned from {@link #evaluateMaterial} is weighed in final calculation*/
     public static double materialWeight = 1.5;
@@ -50,13 +52,15 @@ public class Evaluator {
     /**
      * Evaluates the state of game from a FEN string
      * <br>
+     * Calls each respective method for different aspects of evaluation, weighs them, and sums the result
+     * <br>
      * Result is in White's favour if positive, black's if negative
      *
      * @param fen String containing FEN representation of the {@link Board}
      * @return Float - evaluated score of the board
-     * @see #EvaluateBoard
+     * @see #EvaluateBoard(Board b)
      */
-    public static float EvaluateFEN(String fen) {
+    public static float EvaluateBoard(String fen) {
         return EvaluateBoard(new Board(fen));
     }
 
@@ -102,7 +106,7 @@ public class Evaluator {
     /**
      * Evaluates benefit a given {@link Move} brings
      * <br>
-     * Result is positive irrespective of for which colour the move is made
+     * Result is positive irrespective of colour for which the move is made
      * @param board FEN string of {@link Board} to be used in evaluation
      * @param m {@link Move} to be evaluated
      * @return Positive {@link Float} representing the degree of improvement this move brings
@@ -113,7 +117,7 @@ public class Evaluator {
     /**
      * Evaluates benefit a given {@link Move} brings, by comparing the evaluation of the {@link Board} before and after a move
      * <br>
-     * Result is positive irrespective of for which colour the move is made
+     * Result is positive irrespective of colour for which the move is made
      * @param board {@link Board} to be used in evaluation
      * @param m {@link Move} to be evaluated
      * @return Positive {@link Float} representing the degree of improvement this move brings
@@ -330,7 +334,7 @@ public class Evaluator {
      * <ul>
      *      <li>Decreasing value as pawns disappear</li>
      *      <li>Is current space defended by pawn?</li>
-     *      <li>//Is target space controlled by opponent?</li>
+     *      <li>Is target space controlled by opponent?</li>
      * </ul>
      * @param b {@link Board} to be evaluated
      * @return {@link Float} result (positive if white advantage, negative if black advantage)
@@ -478,7 +482,7 @@ public class Evaluator {
 
 
     /**
-     * Evaluates the state of a Board in terms of {@link ChessType#QUEEN Queen} structure
+     * Evaluates the state of a Board in terms of {@link ChessType#KING King} structure
      * <br>
      * Currently only evaluates whether kings are checked
      * @param b {@link Board} to be evaluated

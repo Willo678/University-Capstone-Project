@@ -16,6 +16,7 @@ import com.multidevicechessapp.engine.ChessType;
  */
 public class ResourceHandler {
 
+    private ResourceHandler(){}
 
     /**
      * Gets appropriate audio resource for MAKEMOVE event

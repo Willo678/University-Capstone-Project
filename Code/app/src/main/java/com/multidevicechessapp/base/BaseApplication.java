@@ -4,7 +4,7 @@ import android.app.Application;
 import android.bluetooth.BluetoothSocket;
 
 import com.multidevicechessapp.game.game_Bluetooth;
-import com.multidevicechessapp.game.multiplayer_btConnector.bluetoothConnectionActivity;
+import com.multidevicechessapp.game.multiplayerConnector.bluetoothConnectionActivity;
 
 /**
  * Base {@link Application} class for the app

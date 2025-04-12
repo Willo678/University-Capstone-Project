@@ -46,7 +46,7 @@ public class EngineEvaluatorUnitTest {
 
 
     /**
-     * Tests {@link Evaluator#EvaluateFEN} method
+     * Tests {@link Evaluator#EvaluateBoard} method
      */
     @Test
     public void EvaluateFENTest() {
@@ -54,9 +54,9 @@ public class EngineEvaluatorUnitTest {
         String whiteAdvantage = "rnbqkbnr/ppppp2p/5p2/6pQ/8/4P3/PPPP1PPP/RNB1KBNR b kqKQ - 2 1";
         String blackAdvantage = "rnb1kbnr/pppp1ppp/4p3/8/6Pq/5P2/PPPPP2P/RNBQKBNR w kqKQ - 2 1";
 
-        float score = Evaluator.EvaluateFEN(even);
-        float wScore = Evaluator.EvaluateFEN(whiteAdvantage);
-        float bScore = Evaluator.EvaluateFEN(blackAdvantage);
+        float score = Evaluator.EvaluateBoard(even);
+        float wScore = Evaluator.EvaluateBoard(whiteAdvantage);
+        float bScore = Evaluator.EvaluateBoard(blackAdvantage);
 
 
         assertEquals(0, score, Double.MIN_VALUE);

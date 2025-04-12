@@ -1,4 +1,4 @@
-package com.multidevicechessapp.game.multiplayer_btConnector;
+package com.multidevicechessapp.game.multiplayerConnector;
 
 import android.Manifest;
 import android.bluetooth.BluetoothDevice;

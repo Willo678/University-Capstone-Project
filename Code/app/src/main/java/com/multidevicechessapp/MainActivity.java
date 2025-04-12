@@ -1,17 +1,13 @@
 package com.multidevicechessapp;
 
-import android.Manifest;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothManager;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.os.Bundle;
-import android.util.Log;
 import android.widget.Button;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -19,7 +15,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.multidevicechessapp.base.BaseActivity;
 import com.multidevicechessapp.game.game_AI;
 import com.multidevicechessapp.game.game_passandplay;
-import com.multidevicechessapp.game.multiplayer_btConnector.bluetoothConnectionActivity;
+import com.multidevicechessapp.game.multiplayerConnector.bluetoothConnectionActivity;
 import com.multidevicechessapp.util.SettingsWheelView;
 
 /**
@@ -69,7 +65,7 @@ public class MainActivity extends BaseActivity {
     }
 
     /**
-     * Requests Bluetooth permissions from the user; displays appropriate message if denied or device does not support the feature
+     * Called upon selecting multiplayer option - requests Bluetooth permissions from the user
      * @see #onRequestPermissionsResult
      */
     private void requestBluetoothPermissions(){
@@ -92,7 +88,7 @@ public class MainActivity extends BaseActivity {
     }
 
     /**
-     * Handles the result of requesting Bluetooth permissions from the user
+     * Handles the result of requesting Bluetooth permissions from the user - displays appropriate message if denied or device does not support the feature
      * @param requestCode The request code passed in {@link #requestPermissions}
      * @param permissions The requested permissions. Never null.
      * @param grantResults The grant results for the corresponding permissions

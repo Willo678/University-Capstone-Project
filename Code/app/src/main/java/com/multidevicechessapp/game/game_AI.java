@@ -5,6 +5,9 @@ import android.util.Log;
 import com.multidevicechessapp.engine.ArtificialOpponent;
 import com.multidevicechessapp.engine.Move;
 
+/**
+ * Singleplayer VS AI mode derived from {@link GameActivity}
+ */
 public class game_AI extends GameActivity {
 
     /** Tracks whether it is the AIs turn*/

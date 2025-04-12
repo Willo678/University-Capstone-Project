@@ -7,7 +7,7 @@ import java.util.stream.Collectors;
 /**
  * Class used to generate valid moves
  * <br>
- * Methods include for:
+ * Methods include:
  * <ul>
  *     <li>{@link #getPossibleLegalMoves(Board, int, int) Generating legal moves for given point}</li>
  *     <li>{@link #getAllPossibleLegalMoves(Board, boolean)}  Generating all legal moves for given colour}</li>
@@ -19,6 +19,8 @@ import java.util.stream.Collectors;
  * @see ArtificialOpponent
  */
 public class MoveGenerator {
+
+    private MoveGenerator(){}
 
     /**
      * Gets all possible legal moves for a specific colour, given a FEN string
@@ -386,7 +388,7 @@ public class MoveGenerator {
      * @return An two-element array, with each element either a validated castling move or null
      * @see Board#castlingTracker
      */
-    public static Move[] canCastle(Board b, Point p){
+    private static Move[] canCastle(Board b, Point p){
         boolean isWhite = p.holding.ID < 16;
         int row = (isWhite) ? 0 : 7;
         int mod = (isWhite) ? 2 : 0;
