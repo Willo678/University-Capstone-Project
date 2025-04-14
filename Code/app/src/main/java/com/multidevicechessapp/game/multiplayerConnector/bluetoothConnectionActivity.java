@@ -205,7 +205,11 @@ public class bluetoothConnectionActivity extends BaseActivity {
         } else {Log.e(logTag, "Error initiating successful connection - btDevice was null");}
     }
 
-
+    @Override
+    protected void onResume() {
+        super.onResume();
+        switchMode(0);
+    }
 }
 
 
