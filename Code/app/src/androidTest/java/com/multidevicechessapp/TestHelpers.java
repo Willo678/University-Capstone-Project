@@ -19,8 +19,6 @@ import androidx.test.espresso.action.Tap;
 import androidx.test.espresso.matcher.BoundedMatcher;
 import androidx.test.internal.util.Checks;
 
-import com.multidevicechessapp.engine.Board;
-
 import org.hamcrest.BaseMatcher;
 import org.hamcrest.Description;
 import org.hamcrest.Matcher;
@@ -131,7 +129,13 @@ public class TestHelpers {
             if (f.isPresent()) {
                 try {
                     f.get().setAccessible(true);
-                    return (resultClass) f.get().get(instance);
+                    resultClass out;
+                    try {
+                        out = ((resultClass) f.get().get(instance));
+                    } catch (ClassCastException e) {
+                        throw new RuntimeException("Error: Successfully found class field of given name, could not be cast to expected type");
+                    }
+                    return out;
                 } catch (IllegalAccessException e) {
                     throw new RuntimeException(e);
                 }
