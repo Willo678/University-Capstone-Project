@@ -2,7 +2,7 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/bt_connectionPage"
+    android:id="@+id/homePage"
     style="@style/DefaultStyle"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -10,7 +10,7 @@
     tools:context=".MainActivity">
 
     <TextView
-        android:id="@+id/main_title"
+        android:id="@+id/home_title"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:clickable="false"
@@ -20,38 +20,38 @@
         android:textSize="48sp"
         android:textStyle="bold"
         android:textColor="?android:textColorPrimary"
-        app:layout_constraintBottom_toTopOf="@id/main_space1"
+        app:layout_constraintBottom_toTopOf="@id/home_space1"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <Space
-        android:id="@+id/main_space1"
+        android:id="@+id/home_space1"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginBottom="64dp"
-        app:layout_constraintBottom_toBottomOf="@id/main_title"
+        app:layout_constraintBottom_toBottomOf="@id/home_title"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="1.0"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@id/main_logo_border" />
+        app:layout_constraintTop_toTopOf="@id/home_logo_border" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/main_logo_border"
+        android:id="@+id/home_logo_border"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginStart="108dp"
         android:layout_marginEnd="108dp"
         android:background="@drawable/shape_circular"
         android:backgroundTint="#62000000"
-        app:layout_constraintBottom_toTopOf="@+id/main_button_holder"
+        app:layout_constraintBottom_toTopOf="@+id/home_button_holder"
         app:layout_constraintDimensionRatio="1:1"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/main_space1">
+        app:layout_constraintTop_toBottomOf="@id/home_space1">
 
         <ImageView
-            android:id="@+id/main_logo"
+            android:id="@+id/home_logo"
             android:layout_width="0dp"
             android:layout_height="0dp"
             android:layout_margin="0dp"
@@ -71,20 +71,20 @@
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <LinearLayout
-        android:id="@+id/main_button_holder"
+        android:id="@+id/home_button_holder"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginBottom="32dp"
         android:orientation="vertical"
-        app:layout_constraintBottom_toTopOf="@id/main_space3"
+        app:layout_constraintBottom_toTopOf="@id/home_space3"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/main_logo_border"
+        app:layout_constraintTop_toBottomOf="@+id/home_logo_border"
         tools:ignore="InefficientWeight">
 
         <Button
-            android:id="@+id/main_SinglePlayerButton"
+            android:id="@+id/home_SinglePlayerButton"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_marginHorizontal="30dp"
@@ -95,7 +95,7 @@
             android:text="@string/home_singleplayer_button" />
 
         <Button
-            android:id="@+id/main_PassplayButton"
+            android:id="@+id/home_PassplayButton"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_marginHorizontal="30dp"
@@ -106,7 +106,7 @@
             android:textColor="?android:textColorPrimary" />
 
         <Button
-            android:id="@+id/main_MultiplayerButton"
+            android:id="@+id/home_MultiplayerButton"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_marginHorizontal="30dp"
@@ -119,12 +119,12 @@
     </LinearLayout>
 
     <Space
-        android:id="@+id/main_space3"
+        android:id="@+id/home_space3"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/main_button_holder" />
+        app:layout_constraintTop_toBottomOf="@+id/home_button_holder" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

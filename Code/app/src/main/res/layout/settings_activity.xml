@@ -1,10 +1,23 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/linearLayout2"
+    android:id="@+id/settingsPage"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:alpha="50"
     android:background="?colorSecondary">
+
+    <TextView
+        android:id="@+id/textView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="@string/settings_title"
+        android:textAlignment="center"
+        android:textSize="32sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <FrameLayout
         android:id="@+id/settings"
@@ -20,6 +33,7 @@
         android:id="@+id/settings_exitButton"
         android:layout_width="0dp"
         android:layout_height="35dp"
+        android:layout_marginTop="16dp"
         android:layout_marginEnd="8dp"
         android:background="#00FFFFFF"
         android:contentDescription="@string/settings_contentDesc_exitButton"

@@ -34,8 +34,8 @@ public class MainActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_main);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.bt_connectionPage), (v, insets) -> {
+        setContentView(R.layout.activity_home);
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.homePage), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
@@ -45,9 +45,9 @@ public class MainActivity extends BaseActivity {
         this.addContentView(settingsWheel, settingsWheel.getLayoutParams());
 
 
-        Button singleplayerButton = findViewById(R.id.main_SinglePlayerButton);
-        Button passplayButton = findViewById(R.id.main_PassplayButton);
-        Button multiplayerButton = findViewById(R.id.main_MultiplayerButton);
+        Button singleplayerButton = findViewById(R.id.home_SinglePlayerButton);
+        Button passplayButton = findViewById(R.id.home_PassplayButton);
+        Button multiplayerButton = findViewById(R.id.home_MultiplayerButton);
 
         singleplayerButton.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, game_AI.class)));
 
