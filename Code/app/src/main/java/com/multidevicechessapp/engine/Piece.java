@@ -112,7 +112,7 @@ public class Piece implements Serializable {
         if (this == o) return true;
         if (!(o instanceof Piece)) return false;
         Piece piece = (Piece) o;
-        return ID == piece.ID && x == piece.x && y == piece.y && type == piece.type;
+        return isWhite() == piece.isWhite() && x == piece.x && y == piece.y && type == piece.type;
     }
 
     @Override
