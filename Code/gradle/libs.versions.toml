@@ -11,6 +11,7 @@ constraintlayout = "2.1.4"
 gridlayout = "1.0.0"
 preference = "1.2.0"
 runner = "1.6.1"
+uiautomator = "2.3.0"
 
 [libraries]
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -27,6 +28,7 @@ gridlayout = { group = "androidx.gridlayout", name = "gridlayout", version.ref =
 preference = { group = "androidx.preference", name = "preference", version.ref = "preference" }
 rules = { module = "androidx.test:rules", version.ref = "runner" }
 runner = { module = "androidx.test:runner", version.ref = "runner" }
+uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "uiautomator" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
