@@ -10,7 +10,7 @@ import androidx.test.espresso.action.ViewActions;
 import androidx.test.ext.junit.rules.ActivityScenarioRule;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import static com.multidevicechessapp.TestHelpers.*;
+import static com.multidevicechessapp.UITestHelpers.*;
 
 import com.multidevicechessapp.engine.Board;
 import com.multidevicechessapp.game.game_passandplay;

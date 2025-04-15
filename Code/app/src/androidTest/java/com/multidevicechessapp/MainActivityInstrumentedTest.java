@@ -18,7 +18,7 @@ import org.junit.runner.RunWith;
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.Assert.*;
 
-import static com.multidevicechessapp.TestHelpers.*;
+import static com.multidevicechessapp.UITestHelpers.*;
 import com.multidevicechessapp.util.SettingsWheelView;
 
 /**

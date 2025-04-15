@@ -28,7 +28,7 @@ import com.multidevicechessapp.util.SettingsWheelView;
 
 import junit.framework.AssertionFailedError;
 
-import static com.multidevicechessapp.TestHelpers.*;
+import static com.multidevicechessapp.UITestHelpers.*;
 
 import org.junit.Before;
 import org.junit.Rule;

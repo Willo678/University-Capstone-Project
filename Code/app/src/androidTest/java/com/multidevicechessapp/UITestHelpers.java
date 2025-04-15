@@ -35,9 +35,9 @@ import java.util.Optional;
 import java.util.function.UnaryOperator;
 
 /** Static class containing various helper methods used for instrumented tests*/
-public class TestHelpers {
+public class UITestHelpers {
 
-    private TestHelpers(){}
+    private UITestHelpers(){}
 
     /**
      * Performs a click on a given view, offset from the top left by a given number of pixels
@@ -129,7 +129,7 @@ public class TestHelpers {
             }
             @Override
             public void onActivityResumed(@NonNull Activity activity) {
-                TestHelpers.activity[0] = activity;
+                UITestHelpers.activity[0] = activity;
             }
             @Override
             public void onActivityPaused(@NonNull Activity activity) {
