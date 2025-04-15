@@ -95,7 +95,7 @@ public class ConnectBluetoothThread extends Thread {
             @Override
             public void onFailure(CharSequence errorMessage) {
                 // To handle the failure.
-                parent.switchMode(0);
+                parent.runOnUiThread(()-> parent.switchMode(0));
             }
         });
     }

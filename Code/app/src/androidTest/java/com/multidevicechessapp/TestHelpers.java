@@ -189,7 +189,8 @@ public class TestHelpers {
     }
 
 
-    public static void allowPermissionDialogue() {
+    /** Accepts any permission dialogue on screen*/
+    public static void acceptPermissionDialogue() {
         UiDevice device = UiDevice.getInstance(getInstrumentation());
         UiObject allowPermissions = device.findObject(new UiSelector().text("Allow"));
         if (allowPermissions.exists()) {

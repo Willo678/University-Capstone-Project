@@ -50,12 +50,14 @@ public class SingleplayerAiInstrumentedTest {
         activity -> activity.getApplication().registerActivityLifecycleCallbacks(ActivityCallback())
         );
 
+        //Set preferred colour to appropriate team via SharedPreferencesManager
+        SharedPreferences.Editor editor = PreferenceManager.getDefaultSharedPreferences(getInstrumentation().getTargetContext()).edit();
         if (!isWhite) {
-            //Set preferred colour to black via SharedPreferencesManager
-            SharedPreferences.Editor editor = PreferenceManager.getDefaultSharedPreferences(getInstrumentation().getTargetContext()).edit();
-            editor.putString("chosenColour", "Black");
-            editor.commit();
+            editor.putString("chosenColour", "0");
+        } else {
+            editor.putString("chosenColour", "1");
         }
+        editor.commit();
 
         //Gets singleplayer button and presses it
         onView(withText(R.string.home_singleplayer_button)).check(matches(isDisplayed()));
@@ -74,7 +76,7 @@ public class SingleplayerAiInstrumentedTest {
      * Makes a move and verifies board state, waits for AI to make move, then verifies AI in fact made move
      */
     @Test
-    public void startAsWhite() {
+    public void startAsWhite() throws InterruptedException {
         enterGame(true);
 
         final int[][] boardXY = new int[1][2];
@@ -91,6 +93,8 @@ public class SingleplayerAiInstrumentedTest {
 
         //Asserts board in initial state
         assertEquals("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w kqKQ - 0 0", board.toFEN());
+
+        Thread.sleep(2000);
 
         //Makes move with White piece
         onView(withId(R.id.game_boardImage)).perform(relativeClick((int) (squareSize[0]*1.5), (int) (squareSize[0]*7.5)));
