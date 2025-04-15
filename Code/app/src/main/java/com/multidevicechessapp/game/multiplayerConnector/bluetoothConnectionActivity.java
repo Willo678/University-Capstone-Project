@@ -104,10 +104,10 @@ public class bluetoothConnectionActivity extends BaseActivity {
 
 
 
-        loadingDisplay = findViewById(R.id.connection_loadingDisplay);
-        loadingText = findViewById(R.id.loadingText);
-        hostButton = findViewById(R.id.bt_hostButton);
-        clientButton = findViewById(R.id.bt_joinButton);
+        loadingDisplay = findViewById(R.id.btConnLoadingDisplay);
+        loadingText = findViewById(R.id.btConnLoadingText);
+        hostButton = findViewById(R.id.btConnHostButton);
+        clientButton = findViewById(R.id.btConnJoinButton);
 
 
         loadingDisplay.setVisibility(View.GONE);
