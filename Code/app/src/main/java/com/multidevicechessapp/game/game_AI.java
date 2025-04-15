@@ -11,7 +11,7 @@ import com.multidevicechessapp.engine.Move;
 public class game_AI extends GameActivity {
 
     /** Tracks whether it is the AIs turn*/
-    protected boolean isAiTurn = playingAsWhite!=isWhiteTurn;
+    protected boolean isAiTurn;
 
     /**
      * Contains code to be executed on first run
@@ -20,7 +20,8 @@ public class game_AI extends GameActivity {
      */
     @Override
     protected void onFirstRun() {
-        opponentThread = new Thread(new game_AI.AI_Thread());
+        isAiTurn = playingAsWhite!=isWhiteTurn;
+        opponentThread = new Thread(new AI_Thread());
         super.onFirstRun();
         logTag = "AI Game";
     }
@@ -79,6 +80,7 @@ public class game_AI extends GameActivity {
 
         @Override
         public void run() {
+            Log.i("AI Opponent", "Thread started");
             try {
                 while (!Thread.currentThread().isInterrupted()) {
                     if (isAiTurn) {

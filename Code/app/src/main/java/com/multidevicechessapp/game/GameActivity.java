@@ -163,8 +163,6 @@ public abstract class GameActivity extends BaseActivity {
         getTheme().resolveAttribute(com.google.android.material.R.attr.colorAccent, val, true);
         pastMoveHighlightColour = val.data;
 
-        internalBoard.init_Board();
-
 
         //Gets preferences
         Map<String, ?> preferences = PreferenceManager.getDefaultSharedPreferences(getBaseContext()).getAll();
@@ -230,6 +228,8 @@ public abstract class GameActivity extends BaseActivity {
                 pastMove.setLayoutParams(new ViewGroup.LayoutParams(squareSize, squareSize));
                 pastMove.setVisibility(View.INVISIBLE);
             }
+
+            internalBoard.init_Board();
 
             updateInfo();
             updateTurnDisplay();
