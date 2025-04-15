@@ -35,4 +35,29 @@ public class ArtificialOpponentUnitTest {
         assertNotNull(m2);
     }
 
+
+    /**
+     * Tests {@link ArtificialOpponent} to ensure it can play for either colour
+     */
+    @Test
+    public void playWhiteAndBlackTest() {
+        Board b = new Board();
+        b.init_Board();
+
+        ArtificialOpponent AI = new ArtificialOpponent(2);
+
+        //Makes White move
+        Move m1 = AI.search(b.toFEN());
+        b.makeMove(m1);
+
+        //Makes Black move
+        Move m2 = AI.search(b.toFEN());
+        b.makeMove(m2);
+
+
+        assertNotNull(b);
+        assertNotNull(m1);
+        assertNotNull(m2);
+    }
+
 }
