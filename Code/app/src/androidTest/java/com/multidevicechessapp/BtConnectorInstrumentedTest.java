@@ -53,6 +53,9 @@ public class BtConnectorInstrumentedTest {
             Manifest.permission.BLUETOOTH_ADMIN,
             Manifest.permission.BLUETOOTH_ADVERTISE);
 
+    /**
+     * Enters Bluetooth connection activity and accepts permission requests
+     */
     @Before
     public void enterActivity() throws InterruptedException {
         ActivityRule.getScenario().onActivity(
@@ -102,7 +105,7 @@ public class BtConnectorInstrumentedTest {
         onView(withClassName(containsString(SettingsWheelView.class.getSimpleName()))).check(matches(isDisplayed()));
     }
 
-    /** Tests pressing the button required for hosting; loading display visible, connection thread started*/
+    /** Tests pressing the button required for hosting; loading display visible, hosting connection thread started*/
     @Test
     public void selectHostTest() {
         //Clicks host button
@@ -116,7 +119,7 @@ public class BtConnectorInstrumentedTest {
     }
 
 
-    /** Tests pressing the button required for joining a match; loading display visible, connection thread started*/
+    /** Tests pressing the button required for joining a match; loading display visible, searching connection thread started*/
     @Test
     public void selectJoinTest() throws UiObjectNotFoundException, InterruptedException {
 

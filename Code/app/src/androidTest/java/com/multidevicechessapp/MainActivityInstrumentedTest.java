@@ -57,6 +57,7 @@ public class MainActivityInstrumentedTest {
         onView(withClassName(containsString(SettingsWheelView.class.getSimpleName()))).check(matches(isDisplayed()));
     }
 
+    /** Tests settings functionality - changes colour and verifies effect*/
     @Test
     public void testSettings() {
         //Get settings wheel view and click on it

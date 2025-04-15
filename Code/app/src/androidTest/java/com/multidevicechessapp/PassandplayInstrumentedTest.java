@@ -35,7 +35,7 @@ public class PassandplayInstrumentedTest {
     public ActivityScenarioRule<MainActivity> ActivityRule = new ActivityScenarioRule<>(MainActivity.class);
 
 
-    /** Enters appropriate Activity*/
+    /** Enters Pass and Play Activity*/
     @Before
     public void enterGame() {
         ActivityRule.getScenario().onActivity(
@@ -54,9 +54,7 @@ public class PassandplayInstrumentedTest {
     }
 
     /**
-     * Tests playing starting as white
-     * <br>
-     * Makes a move and verifies board state, waits for AI to make move, then verifies AI in fact made move
+     * Tests starting a new game and making several moves
      */
     @Test
     public void makeMoves() {
