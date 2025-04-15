@@ -19,7 +19,6 @@ import androidx.test.espresso.action.GeneralClickAction;
 import androidx.test.espresso.action.Press;
 import androidx.test.espresso.action.Tap;
 import androidx.test.espresso.matcher.BoundedMatcher;
-import androidx.test.ext.junit.rules.ActivityScenarioRule;
 import androidx.test.internal.util.Checks;
 import androidx.test.uiautomator.UiDevice;
 import androidx.test.uiautomator.UiObject;

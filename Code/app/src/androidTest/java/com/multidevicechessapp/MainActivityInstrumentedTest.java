@@ -24,7 +24,7 @@ import com.multidevicechessapp.util.SettingsWheelView;
 /**
  * Instrumented test, which will execute on an Android device.
  * <br>
- * Tests MainActivity
+ * Tests MainActivity and Settings functionality
  *
  * @see <a href="http://d.android.com/tools/testing">Testing documentation</a>
  */
@@ -36,7 +36,7 @@ public class MainActivityInstrumentedTest {
 
     /** Tests that every view on the homepage displays correctly*/
     @Test
-    public void displayTest() {
+    public void layoutTest() {
         Context appContext = InstrumentationRegistry.getInstrumentation().getTargetContext();
         assertEquals("com.multidevicechessapp", appContext.getPackageName());
 

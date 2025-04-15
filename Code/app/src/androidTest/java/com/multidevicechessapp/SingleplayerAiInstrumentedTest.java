@@ -3,12 +3,12 @@ package com.multidevicechessapp;
 import static androidx.test.espresso.Espresso.*;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.*;
+import static androidx.test.platform.app.InstrumentationRegistry.getInstrumentation;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 
 import androidx.preference.PreferenceManager;
-import androidx.test.InstrumentationRegistry;
 import androidx.test.espresso.action.ViewActions;
 import androidx.test.ext.junit.rules.ActivityScenarioRule;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -16,7 +16,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import static com.multidevicechessapp.TestHelpers.*;
 
 import android.content.SharedPreferences;
-import android.util.Log;
 
 import com.multidevicechessapp.engine.Board;
 import com.multidevicechessapp.engine.ChessType;
@@ -24,7 +23,6 @@ import com.multidevicechessapp.engine.Piece;
 import com.multidevicechessapp.engine.Point;
 import com.multidevicechessapp.game.game_AI;
 
-import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -54,7 +52,7 @@ public class SingleplayerAiInstrumentedTest {
 
         if (!isWhite) {
             //Set preferred colour to black via SharedPreferencesManager
-            SharedPreferences.Editor editor = PreferenceManager.getDefaultSharedPreferences(InstrumentationRegistry.getInstrumentation().getTargetContext()).edit();
+            SharedPreferences.Editor editor = PreferenceManager.getDefaultSharedPreferences(getInstrumentation().getTargetContext()).edit();
             editor.putString("chosenColour", "Black");
             editor.commit();
         }
@@ -136,7 +134,7 @@ public class SingleplayerAiInstrumentedTest {
         //Wait for AI to make first move
         try {
             Thread.sleep(15000);
-        } catch (InterruptedException ignored){throw new RuntimeException(ignored);}
+        } catch (InterruptedException ignored){}
         assertNotEquals("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w kqKQ - 0 0", board.toFEN());
 
 

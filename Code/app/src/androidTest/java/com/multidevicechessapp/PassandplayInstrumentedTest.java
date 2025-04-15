@@ -5,15 +5,12 @@ import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.*;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotEquals;
 
 import androidx.test.espresso.action.ViewActions;
 import androidx.test.ext.junit.rules.ActivityScenarioRule;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import static com.multidevicechessapp.TestHelpers.*;
-
-import android.util.Log;
 
 import com.multidevicechessapp.engine.Board;
 import com.multidevicechessapp.game.game_passandplay;
@@ -45,7 +42,7 @@ public class PassandplayInstrumentedTest {
                 activity -> activity.getApplication().registerActivityLifecycleCallbacks(ActivityCallback())
         );
 
-        //Gets singleplayer button and presses it
+        //Gets Pass and Play button and presses it
         onView(withText(R.string.home_passandplay_button)).check(matches(isDisplayed()));
         onView(withId(R.id.home_PassplayButton)).perform(ViewActions.click());
 
