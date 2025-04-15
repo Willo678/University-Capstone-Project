@@ -15,7 +15,7 @@ import java.util.ArrayList;
  *
  * @see <a href="http://d.android.com/tools/testing">Testing documentation</a>
  */
-public class EngineMoveGeneratorUnitTest {
+public class MoveGeneratorUnitTest {
 
     /**
      * Tests {@link MoveGenerator#getAllPossibleLegalMoves}

@@ -12,7 +12,7 @@ import com.multidevicechessapp.engine.ChessType;
  *
  * @see <a href="http://d.android.com/tools/testing">Testing documentation</a>
  */
-public class EngineBoardUnitTest {
+public class BoardUnitTest {
 
     /**
      * Tests {@link Board} initialisation
