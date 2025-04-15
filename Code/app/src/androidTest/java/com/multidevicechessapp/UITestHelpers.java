@@ -111,13 +111,13 @@ public class UITestHelpers {
     }
 
     /** Stores current activity within array - updated by {@link #ActivityCallback}*/
-    private static final Activity[] activity = new Activity[1];
+    private static final Activity[] currentActivity = new Activity[1];
 
     /**
      * A workaround, as Espresso doesn't provide utilities for getting the current activity on screen.
      * <br>
      * Provides a callback which can be attached to the application and updates the current activity tracker.
-     * @return Activity lifecycle callback which can be attached to an application and updates {@link #activity} with the current activity
+     * @return Activity lifecycle callback which can be attached to an application and updates {@link #currentActivity} with the current activity
      */
     public static Application.ActivityLifecycleCallbacks ActivityCallback() {
         return new Application.ActivityLifecycleCallbacks() {
@@ -129,7 +129,7 @@ public class UITestHelpers {
             }
             @Override
             public void onActivityResumed(@NonNull Activity activity) {
-                UITestHelpers.activity[0] = activity;
+                UITestHelpers.currentActivity[0] = activity;
             }
             @Override
             public void onActivityPaused(@NonNull Activity activity) {
@@ -152,11 +152,11 @@ public class UITestHelpers {
      * Note that {@link #ActivityCallback} must be attached to the application first in order for this to work
      * @return Current Activity
      */
-    public static Activity getCurrentActivity() {return activity[0];}
+    public static Activity getCurrentActivity() {return currentActivity[0];}
 
 
     /**
-     * Helper class, gets the value stored within a field of a given class instance via Reflection.
+     * Helper method, gets the value stored within a field of a given class instance via Reflection.
      * <br>
      * Checks all fields, including those inherited or private.
      * @param instance Instance of the class to get the value of given field
