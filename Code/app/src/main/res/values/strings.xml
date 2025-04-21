@@ -13,7 +13,7 @@
 
 
     <!-- Bluetooth Connection Page -->
-    <string name="btConn_Title">Connect over BlueTooth</string>
+    <string name="btConn_Title">Connect over Bluetooth</string>
     <string name="btConn_hostButton">Host Match</string>
     <string name="btConn_joinButton">Join Match</string>
     <string name="btConn_loading">Loading…</string>
