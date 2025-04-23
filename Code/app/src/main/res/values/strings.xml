@@ -63,6 +63,7 @@
         <string name="theme_name_dark">Eclipse</string>
         <string name="theme_name_green">Emerald</string>
         <string name="theme_name_gray">Charcoal</string>
+        <string name="theme_name_pink">Rose</string>
 
         <!-- Promotion Content Descriptions -->
         <string name="promotionDialogue_to_bishop">Promote Pawn to Bishop</string>

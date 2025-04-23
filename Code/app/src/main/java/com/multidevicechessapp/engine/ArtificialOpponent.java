@@ -1,5 +1,7 @@
 package com.multidevicechessapp.engine;
 
+import static java.lang.Math.abs;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -91,7 +93,7 @@ public class ArtificialOpponent {
     private float minimax(int depth, boolean whiteTurn, String board, float alpha, float beta) {
 
         boolean maximising = (whiteTurn==playingAsWhite);
-        //If 'turn' is True, playing as White
+        //If 'whiteTurn' is True, playing as White
 
         Board b = new Board(board);
 
@@ -101,7 +103,8 @@ public class ArtificialOpponent {
         //Gets all available points
         ArrayList<Move> movesAvailable = MoveGenerator.getAllPossibleLegalMoves(b, whiteTurn);
         //If no points available, or has reached max depth, returns the heuristic evaluation of the board
-        if (movesAvailable.isEmpty() || depth>maxDepth) return ( ((whiteTurn) ? 1 : -1) *Evaluator.EvaluateBoard(b));
+        // If it is not white's turn, negates the evaluated score
+        if (movesAvailable.isEmpty() || depth>maxDepth) return ( ((playingAsWhite) ? 1 : -1) * (Evaluator.EvaluateBoard(b)));
 
         //Stores best found move
         float bestScore = (maximising) ? -Float.MAX_VALUE : Float.MAX_VALUE;

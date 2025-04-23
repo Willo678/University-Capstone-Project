@@ -65,6 +65,9 @@ public class BaseActivity extends AppCompatActivity {
             case 3:
                 resourceID = R.style.GrayStyle;
                 break;
+            case 4:
+                resourceID = R.style.PinkStyle;
+                break;
             default:
                 resourceID = R.style.DefaultStyle;
                 break;
