@@ -79,9 +79,7 @@ public class MainActivity extends BaseActivity {
             String[] permissions = new String[] {
                     "android.permission.BLUETOOTH_SCAN",
                     "android.permission.BLUETOOTH_ADVERTISE",
-                    "android.permission.BLUETOOTH_CONNECT",
-                    "android.permission.BLUETOOTH_ADMIN",
-
+                    "android.permission.BLUETOOTH_CONNECT"
             };
             requestPermissions(permissions, 1);
         }

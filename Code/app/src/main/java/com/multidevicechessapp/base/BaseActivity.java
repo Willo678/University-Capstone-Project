@@ -104,7 +104,7 @@ public class BaseActivity extends AppCompatActivity {
         new AlertDialog.Builder(this)
                 .setTitle(title)
                 .setMessage(message)
-                .setNeutralButton(android.R.string.ok, (dialog, which) -> finish()).show();
+                .setNeutralButton(android.R.string.ok, (dialog, which) -> {}).show();
     }
 
 

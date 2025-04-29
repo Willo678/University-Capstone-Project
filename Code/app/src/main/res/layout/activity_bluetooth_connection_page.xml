@@ -42,7 +42,7 @@
         android:layout_marginEnd="32dp"
         android:layout_marginBottom="32dp"
         android:background="@drawable/shape_rounded"
-        android:backgroundTint="?colorSecondaryVariant"
+        android:backgroundTint="?colorPrimary"
         android:padding="5dp"
         android:visibility="visible"
         app:layout_constraintBottom_toTopOf="@+id/btConnButtonLayout"
@@ -50,40 +50,57 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/connection_TitleLayout">
 
-        <TextView
-            android:id="@+id/btConnLoadingText"
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/btConnLoadingInner"
+            android:background="?colorSecondaryVariant"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/btConn_loading"
-            android:textAlignment="center"
-            android:textColor="?android:textColorPrimary"
-            android:textSize="24sp"
-            app:layout_constraintBottom_toTopOf="@+id/btConnLoadingText2"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <ProgressBar
-            android:id="@+id/btConnLoadingSpinner"
-            style="?android:attr/progressBarStyle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/btConnLoadingText" />
-
-        <TextView
-            android:id="@+id/btConnLoadingText2"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/btConn_wait"
-            android:textAlignment="center"
-            android:textColor="?android:textColorPrimary"
-            android:textSize="24sp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="4dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="4dp"
+            android:layout_marginBottom="4dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/btConnLoadingText" />
+            app:layout_constraintTop_toTopOf="parent">
+
+            <TextView
+                android:id="@+id/btConnLoadingText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/btConn_loading"
+                android:textAlignment="center"
+                android:textColor="?android:textColorPrimary"
+                android:textSize="24sp"
+                app:layout_constraintBottom_toTopOf="@+id/btConnLoadingText2"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <ProgressBar
+                android:id="@+id/btConnLoadingSpinner"
+                style="?android:attr/progressBarStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/btConnLoadingText" />
+
+            <TextView
+                android:id="@+id/btConnLoadingText2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/btConn_wait"
+                android:textAlignment="center"
+                android:textColor="?android:textColorPrimary"
+                android:textSize="24sp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/btConnLoadingText" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
